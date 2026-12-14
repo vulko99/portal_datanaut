@@ -123,7 +123,7 @@
         <div>
           <span class="wk">{% trans "Weeks 1–2" %}</span>
           <h3>{% trans "Ingest and normalise" %}</h3>
-          <p>{% trans "Selected contracts, invoices and entitlement files loaded and mapped to your entity and desk structure." %}</p>
+          <p>{% trans "Contracts, invoices and user lists of your three largest vendors, mapped to your legal entities and departments." %}</p>
         </div>
         <div>
           <span class="wk">{% trans "Weeks 3–4" %}</span>
@@ -149,8 +149,8 @@
             <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:11px">
               <li class="dn-small" style="padding-left:18px;position:relative"><span style="position:absolute;left:0;top:.63em;width:8px;height:1px;background:var(--sig);display:block"></span>{% trans "Contracts and schedules for the vendors in scope" %}</li>
               <li class="dn-small" style="padding-left:18px;position:relative"><span style="position:absolute;left:0;top:.63em;width:8px;height:1px;background:var(--sig);display:block"></span>{% trans "Twelve months of invoices, in any format" %}</li>
-              <li class="dn-small" style="padding-left:18px;position:relative"><span style="position:absolute;left:0;top:.63em;width:8px;height:1px;background:var(--sig);display:block"></span>{% trans "A current entitlement export from each vendor" %}</li>
-              <li class="dn-small" style="padding-left:18px;position:relative"><span style="position:absolute;left:0;top:.63em;width:8px;height:1px;background:var(--sig);display:block"></span>{% trans "Your desk and legal entity structure" %}</li>
+              <li class="dn-small" style="padding-left:18px;position:relative"><span style="position:absolute;left:0;top:.63em;width:8px;height:1px;background:var(--sig);display:block"></span>{% trans "A current user list or usage export from each vendor" %}</li>
+              <li class="dn-small" style="padding-left:18px;position:relative"><span style="position:absolute;left:0;top:.63em;width:8px;height:1px;background:var(--sig);display:block"></span>{% trans "Your department and legal entity structure" %}</li>
               <li class="dn-small" style="padding-left:18px;position:relative"><span style="position:absolute;left:0;top:.63em;width:8px;height:1px;background:var(--sig);display:block"></span>{% trans "An hour with someone who knows the history" %}</li>
             </ul>
             <p class="dn-small" style="margin:20px 0 0;color:var(--ash-2)">
@@ -163,7 +163,7 @@
           <div class="dn-ph"><h4>{% trans "What we do not do" %}</h4></div>
           <div class="dn-pb">
             <p class="dn-small" style="margin:0 0 12px">
-              {% trans "We are not a market data vendor or reseller, and we have no commercial relationship with the vendors whose contracts we help you analyse." %}
+              {% trans "We are not a software or data vendor or a reseller, and we have no commercial relationship with the vendors whose contracts we help you analyse." %}
             </p>
             <p class="dn-small" style="margin:0">
               {% trans "That independence is the reason the analysis is worth reading — there is no version of this where we benefit from you buying more." %}
@@ -178,9 +178,9 @@
 
 <div class="dn-band">
   <div class="dn-shell">
-    <h2>{% trans "Start with a data cost assessment" %}</h2>
+    <h2>{% trans "Start with a cost assessment" %}</h2>
     <p class="dn-lede">
-      {% trans "Two vendors, a handful of desks, a fixed scope. You get a quantified savings range before committing to a platform." %}
+      {% trans "Your three largest vendors, six weeks, a fixed fee. You get a quantified savings range before committing to a platform." %}
     </p>
     <div class="dn-cta-row">
       <a href="{% url 'contact' %}" class="dn-btn dn-btn-solid dn-btn-lg"><span>{% trans "Book an assessment" %}</span></a>

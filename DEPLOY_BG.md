@@ -280,3 +280,30 @@ cd ~/portal_datanaut && /home/vulko99/.virtualenvs/portal_portal/bin/python mana
 ```
 
 Повторното пускане не дублира нищо.
+
+## 19. Правни страници, съгласие и домейн datanaut.space
+
+Нови страници: `/bg/privacy/`, `/bg/terms/`, `/bg/data-processing/` (линкове във footer-а). Формата за контакт и калкулаторът искат отметка за съгласие; датата се пази в `consent_at` (миграция `landing 0004`).
+
+Добави в `.env` на PythonAnywhere (празните ги попълни):
+
+```
+PUBLIC_CONTACT_EMAIL=hello@datanaut.space
+PRIVACY_EMAIL=hello@datanaut.space
+COMPANY_LEGAL_NAME=DataNaut
+COMPANY_REG_NUMBER=
+COMPANY_ADDRESS=Sofia, Bulgaria
+HOSTING_PROVIDER=PythonAnywhere
+FOUNDER_NAME=
+FOUNDER_LINKEDIN_URL=
+```
+
+Снимка на основателя: сложи квадратна снимка като `landing/static/landing/founder.jpg`, после `collectstatic` и Reload. Без снимка страницата „За DataNaut“ просто я пропуска.
+
+Преместване на сайта на datanaut.space:
+1. PythonAnywhere трябва да е платен план (Hacker или по-горе), за да има собствен домейн.
+2. Web → Add a new web app → Manual configuration → домейн `www.datanaut.space` (същият virtualenv и WSGI настройки като сега).
+3. При регистратора на домейна: CNAME запис `www` → `webapp-XXXX.pythonanywhere.com` (адресът го показва PythonAnywhere). За голия `datanaut.space` – пренасочване към `www.datanaut.space`.
+4. Web → HTTPS certificate → Let's Encrypt, после включи Force HTTPS.
+5. Създай пощата `hello@datanaut.space` (напр. Zoho Mail или Microsoft 365 при регистратора).
+6. За банки и енергийни компании е по-добре хостингът да е в ЕС: акаунт в eu.pythonanywhere.com.

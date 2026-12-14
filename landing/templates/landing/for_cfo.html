@@ -11,14 +11,14 @@
     <h1>{% trans "Turn opaque spend into a managed asset" %}</h1>
     <p class="dn-lede" style="margin-top:16px">
       {% blocktrans trimmed %}
-      Market data is one of the largest lines you cannot currently explain to the board. Not because
+      Software, data and mobile spend is one of the largest lines you cannot currently explain to the board. Not because
       anyone is careless — because the record of what was bought, billed and used sits in three
       systems that were never designed to agree.
       {% endblocktrans %}
     </p>
     <div class="dn-cta-row" style="margin-top:26px">
-      <a href="{% url 'roi_calculator' %}" class="dn-btn dn-btn-solid"><span>{% trans "Estimate your savings" %}</span></a>
-      <a href="{% url 'contact' %}" class="dn-btn dn-btn-ghost"><span>{% trans "Talk to us about ROI" %}</span></a>
+      <a href="{% url 'contact' %}" class="dn-btn dn-btn-solid"><span>{% trans "Book a cost assessment" %}</span></a>
+      <a href="{% url 'roi_calculator' %}" class="dn-btn dn-btn-ghost"><span>{% trans "See a first estimate" %}</span></a>
     </div>
   </div>
 </div>
@@ -102,7 +102,7 @@
         <div class="dn-ph"><h4>{% trans "Why it compounds" %}</h4></div>
         <div class="dn-pb">
           <p class="dn-small" style="margin:0 0 14px">
-            {% trans "Market data contracts renew automatically. A licence added for a three-month project four years ago is still billing today unless someone actively removed it." %}
+            {% trans "Software and data contracts renew automatically. A licence added for a three-month project four years ago is still billing today unless someone actively removed it." %}
           </p>
           <p class="dn-small" style="margin:0 0 14px">
             {% trans "Notice periods make it worse. Miss the window by a week and the cost is locked for another full term, whatever the usage data says." %}
@@ -117,7 +117,7 @@
     <div class="dn-legal rv" style="margin-top:44px">
       <h4>{% trans "On the numbers" %}</h4>
       <p>
-        {% trans "Savings ranges are indicative and depend on your contracts, your structure and how much of the recommendation you act on. The assessment exists precisely because the real number cannot be known from a slider." %}
+        {% trans "The calculator gives a first range from typical rates. The real number comes from your own contracts, invoices and user lists – that is what the six-week assessment produces." %}
       </p>
     </div>
 

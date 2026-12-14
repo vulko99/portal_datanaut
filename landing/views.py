@@ -10,6 +10,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.utils import timezone
 from django.utils.translation import gettext as _
 import logging
 
@@ -64,6 +65,7 @@ def contact(request):
 
     if request.method == "POST":
         data = {k: request.POST.get(k, "").strip() for k in ("name", "company", "role", "email", "persona", "message")}
+        data["consent"] = bool(request.POST.get("consent"))
 
         # simple honeypot: real visitors never see or fill this field
         if request.POST.get("website", "").strip():
@@ -77,6 +79,8 @@ def contact(request):
             validate_email(data["email"])
         except ValidationError:
             errors["email"] = _("Please enter a valid work email.")
+        if not request.POST.get("consent"):
+            errors["consent"] = _("Please confirm that you have read the privacy policy.")
         valid_personas = {c[0] for c in ContactRequest.PERSONA_CHOICES}
         if data["persona"] not in valid_personas:
             data["persona"] = ContactRequest.PERSONA_OTHER
@@ -90,6 +94,7 @@ def contact(request):
                 message=data["message"][:5000],
                 persona=data["persona"],
                 source="website",
+                consent_at=timezone.now(),
             )
             body = (
                 f"Name: {lead.name}\n"
@@ -117,6 +122,18 @@ def contact(request):
         "errors": errors,
         "persona_choices": ContactRequest.PERSONA_CHOICES,
     })
+
+
+def privacy(request):
+    return render(request, "landing/privacy.html")
+
+
+def terms(request):
+    return render(request, "landing/terms.html")
+
+
+def dpa(request):
+    return render(request, "landing/dpa.html")
 
 
 def industries(request):

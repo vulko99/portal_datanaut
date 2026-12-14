@@ -122,6 +122,7 @@ TEMPLATES = [
                 "portal.context_processors.acting_access_context",
                 "portal.context_processors.portal_role_context",
                 "portal.context_processors.provisioning_approvals_context",
+                "landing.context_processors.site",
             ],
         },
     },
@@ -244,6 +245,16 @@ BACKUP_KEEP = int(os.environ.get("BACKUP_KEEP", "14"))
 # Where new website leads are sent. Every lead is also stored in the database
 # (Django admin → Landing → Contact requests), so nothing is lost if email fails.
 CONTACT_NOTIFY_EMAIL = os.environ.get("CONTACT_NOTIFY_EMAIL", "clients.datanaut@outlook.com")
+
+# Public details shown on the website, in the legal pages and in exported reports (.env overrides).
+PUBLIC_CONTACT_EMAIL = os.environ.get("PUBLIC_CONTACT_EMAIL", "hello@datanaut.space")
+PRIVACY_EMAIL = os.environ.get("PRIVACY_EMAIL", PUBLIC_CONTACT_EMAIL)
+COMPANY_LEGAL_NAME = os.environ.get("COMPANY_LEGAL_NAME", "DataNaut")
+COMPANY_REG_NUMBER = os.environ.get("COMPANY_REG_NUMBER", "")  # ЕИК
+COMPANY_ADDRESS = os.environ.get("COMPANY_ADDRESS", "Sofia, Bulgaria")
+HOSTING_PROVIDER = os.environ.get("HOSTING_PROVIDER", "PythonAnywhere")
+FOUNDER_NAME = os.environ.get("FOUNDER_NAME", "")
+FOUNDER_LINKEDIN_URL = os.environ.get("FOUNDER_LINKEDIN_URL", "")
 
 # ---------- REPORTING CURRENCY ----------
 # EUR per 1 unit of each currency, used to show totals in EUR on the dashboard.

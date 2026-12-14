@@ -1,0 +1,112 @@
+{% extends "landing/_legal_base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Privacy policy · DataNaut" %}{% endblock %}
+{% block legal_title %}{% trans "Privacy policy" %}{% endblock %}
+{% block legal_updated %}{% trans "Last updated: 14 December 2026" %}{% endblock %}
+
+{% block legal_body %}
+{% if LANGUAGE_CODE == "bg" %}
+
+<h2>1. Кои сме ние</h2>
+<p>Администратор на личните данни, събирани чрез този сайт, е {{ site.company }}{% if site.reg_number %}, ЕИК {{ site.reg_number }}{% endif %}, {{ site.address }} („DataNaut“, „ние“). За всички въпроси относно личните данни: <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a>.</p>
+
+<h2>2. Какви данни събираме</h2>
+<ul>
+  <li><strong>Форма за контакт и калкулатор на спестяванията:</strong> име, компания, длъжност, служебен имейл, текстът на съобщението и въведените в калкулатора стойности.</li>
+  <li><strong>Технически данни:</strong> IP адрес, вид браузър, дата и час на заявката. Записват се в сървърните логове на хостинг доставчика за целите на сигурността.</li>
+  <li><strong>Бисквитки:</strong> използваме само строго необходими бисквитки – за сесията (<code>sessionid</code>), за защита на формите (<code>csrftoken</code>) и за избрания език (<code>django_language</code>). Не използваме бисквитки за анализ или реклама.</li>
+</ul>
+
+<h2>3. За какво ги използваме и на какво основание</h2>
+<table>
+  <thead><tr><th>Цел</th><th>Правно основание (ОРЗД)</th></tr></thead>
+  <tbody>
+    <tr><td>Отговор на запитването ви и изготвяне на оферта</td><td>Чл. 6, пар. 1, б. „б“ – стъпки по ваше искане преди сключване на договор</td></tr>
+    <tr><td>Водене на кореспонденцията и защита на сайта от злоупотреби</td><td>Чл. 6, пар. 1, б. „е“ – законен интерес</td></tr>
+    <tr><td>Счетоводство и данъци, когато сключим договор</td><td>Чл. 6, пар. 1, б. „в“ – законово задължение</td></tr>
+  </tbody>
+</table>
+<p>Не използваме данните ви за автоматизирано вземане на решения или профилиране и не ги продаваме.</p>
+
+<h2>4. Колко дълго ги пазим</h2>
+<ul>
+  <li>Запитвания, които не са довели до договор: до 24 месеца след последния контакт.</li>
+  <li>Договори и счетоводни документи: толкова, колкото изисква Законът за счетоводството.</li>
+  <li>Сървърни логове: според сроковете на хостинг доставчика, само за целите на сигурността.</li>
+</ul>
+
+<h2>5. На кого ги предоставяме</h2>
+<p>Само на доставчици, които обработват данни от наше име и по наши указания:</p>
+<ul>
+  <li>хостинг доставчик ({{ site.hosting }}) – сървърите, на които работят сайтът и платформата;</li>
+  <li>доставчик на имейл услуги – за известията за нови запитвания.</li>
+</ul>
+<p>Ако доставчик обработва данни извън Европейското икономическо пространство, предаването се извършва въз основа на решение на Европейската комисия за адекватно ниво на защита или на стандартни договорни клаузи.</p>
+
+<h2>6. Данни на служители на нашите клиенти (платформата)</h2>
+<p>Когато компания използва платформата DataNaut, тя качва списъци с потребители, договори и фактури. За тези данни компанията клиент е администратор, а DataNaut е обработващ лични данни по чл. 28 от ОРЗД, въз основа на писмен договор за обработване на данни. Ако сте служител на наш клиент, обърнете се първо към своя работодател. Подробности: <a href="{% url 'dpa' %}">Обработване на данни</a>.</p>
+
+<h2>7. Вашите права</h2>
+<p>Имате право на достъп, коригиране, изтриване, ограничаване на обработването, преносимост на данните и възражение срещу обработване на основание законен интерес. Пишете ни на <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a> – отговаряме до един месец.</p>
+<p>Имате право на жалба до Комисията за защита на личните данни: бул. „Проф. Цветан Лазаров“ № 2, София 1592, <a href="https://www.cpdp.bg" target="_blank" rel="noopener">www.cpdp.bg</a>.</p>
+
+<h2>8. Сигурност</h2>
+<p>Сайтът работи само през HTTPS. Данните на всеки клиент в платформата са отделени, достъпът е според ролята на потребителя, със защита с двуфакторно удостоверяване или вход с Microsoft акаунт, а базата данни се архивира ежедневно.</p>
+
+<h2>9. Промени</h2>
+<p>При промяна на тази политика ще обновим датата в началото на страницата. При съществени промени ще уведомим клиентите си по имейл.</p>
+
+{% else %}
+
+<h2>1. Who we are</h2>
+<p>The controller of personal data collected through this website is {{ site.company }}{% if site.reg_number %}, company no. {{ site.reg_number }}{% endif %}, {{ site.address }} ("DataNaut", "we"). For any question about personal data: <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a>.</p>
+
+<h2>2. What we collect</h2>
+<ul>
+  <li><strong>Contact form and savings calculator:</strong> name, company, role, work e-mail, the text of your message and the values entered in the calculator.</li>
+  <li><strong>Technical data:</strong> IP address, browser type, date and time of the request, recorded in the hosting provider's server logs for security.</li>
+  <li><strong>Cookies:</strong> strictly necessary cookies only – for the session (<code>sessionid</code>), form protection (<code>csrftoken</code>) and the chosen language (<code>django_language</code>). We use no analytics or advertising cookies.</li>
+</ul>
+
+<h2>3. Why we use it and on what legal basis</h2>
+<table>
+  <thead><tr><th>Purpose</th><th>Legal basis (GDPR)</th></tr></thead>
+  <tbody>
+    <tr><td>Answering your request and preparing an offer</td><td>Art. 6(1)(b) – steps at your request before entering into a contract</td></tr>
+    <tr><td>Keeping our correspondence and protecting the website from abuse</td><td>Art. 6(1)(f) – legitimate interest</td></tr>
+    <tr><td>Accounting and tax, once we have a contract</td><td>Art. 6(1)(c) – legal obligation</td></tr>
+  </tbody>
+</table>
+<p>We do not use your data for automated decision-making or profiling, and we do not sell it.</p>
+
+<h2>4. How long we keep it</h2>
+<ul>
+  <li>Requests that did not lead to a contract: up to 24 months after the last contact.</li>
+  <li>Contracts and accounting records: as long as the Bulgarian Accountancy Act requires.</li>
+  <li>Server logs: for the hosting provider's retention period, for security only.</li>
+</ul>
+
+<h2>5. Who we share it with</h2>
+<p>Only with providers that process data on our behalf and on our instructions:</p>
+<ul>
+  <li>hosting provider ({{ site.hosting }}) – the servers running the website and the platform;</li>
+  <li>e-mail provider – for notifications about new requests.</li>
+</ul>
+<p>Where a provider processes data outside the European Economic Area, the transfer is based on a European Commission adequacy decision or on standard contractual clauses.</p>
+
+<h2>6. Data of our clients' employees (the platform)</h2>
+<p>When a company uses the DataNaut platform, it uploads user lists, contracts and invoices. For that data the client company is the controller and DataNaut is a processor under Art. 28 GDPR, on the basis of a written data processing agreement. If you are an employee of one of our clients, please contact your employer first. Details: <a href="{% url 'dpa' %}">Data processing</a>.</p>
+
+<h2>7. Your rights</h2>
+<p>You have the right of access, rectification, erasure, restriction of processing, data portability and the right to object to processing based on legitimate interest. Write to <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a> – we reply within one month.</p>
+<p>You may lodge a complaint with the Bulgarian Commission for Personal Data Protection: 2 Prof. Tsvetan Lazarov Blvd, Sofia 1592, <a href="https://www.cpdp.bg" target="_blank" rel="noopener">www.cpdp.bg</a>.</p>
+
+<h2>8. Security</h2>
+<p>The website is served over HTTPS only. In the platform each client's data is kept separate, access depends on the user's role and is protected by two-factor authentication or Microsoft sign-in, and the database is backed up daily.</p>
+
+<h2>9. Changes</h2>
+<p>If this policy changes, we update the date at the top of the page. We tell our clients about material changes by e-mail.</p>
+
+{% endif %}
+{% endblock %}

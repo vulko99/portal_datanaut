@@ -11,8 +11,8 @@
     <h1>{% trans "Why DataNaut exists" %}</h1>
     <p class="dn-lede" style="margin-top:16px">
       {% blocktrans trimmed %}
-      Because the same conversation happens in every trading floor and finance team: spend is up,
-      nobody can say precisely why, and the vendor knows more about your usage than you do.
+      Because the same conversation happens in every finance team: licence spend is up, nobody can
+      say precisely why, and each vendor knows more about your usage than you do.
       {% endblocktrans %}
     </p>
   </div>
@@ -26,10 +26,10 @@
         <div class="dn-ph"><h4>{% trans "The problem" %}</h4></div>
         <div class="dn-pb">
           <p class="dn-small" style="margin:0 0 14px">
-            {% trans "Market data and technology contracts are negotiated by procurement, paid by finance, and used by desks — and none of those three hold the whole record." %}
+            {% trans "Software, data and mobile contracts are negotiated by procurement, paid by finance and used by the business – and none of the three holds the whole record." %}
           </p>
           <p class="dn-small" style="margin:0 0 14px">
-            {% trans "The result is predictable: duplicated coverage across entities, licences nobody has opened in a year, and renewals negotiated against a spreadsheet somebody rebuilt from a partial export." %}
+            {% trans "The result is predictable: the same product bought twice, licences nobody has opened in a year, and renewals negotiated against a spreadsheet rebuilt from a partial export." %}
           </p>
           <p class="dn-small" style="margin:0">
             {% trans "None of that is carelessness. It is what happens when a record is split three ways and reassembled by hand each quarter." %}
@@ -40,76 +40,54 @@
         <div class="dn-ph"><h4>{% trans "Our approach" %}</h4></div>
         <div class="dn-pb">
           <p class="dn-small" style="margin:0 0 14px">
-            {% trans "Contracts first. Everything else — usage, invoices, entitlements — is mapped back to the commercial terms that created the obligation." %}
+            {% trans "Contracts first. Usage, invoices and user lists are mapped back to the commercial terms that created the obligation." %}
           </p>
           <p class="dn-small" style="margin:0 0 14px">
-            {% trans "We do not resell data and we hold no commercial relationship with the vendors whose contracts we analyse. There is no version of this where we benefit from you buying more." %}
+            {% trans "We do not resell software or data and hold no commercial relationship with the vendors whose contracts we analyse. There is no version of this where we benefit from you buying more." %}
           </p>
           <p class="dn-small" style="margin:0">
-            {% trans "And we start small: a fixed-scope assessment on two vendors, so the method proves itself before anyone commits to a platform." %}
+            {% trans "And we start small: a fixed-fee assessment of your three largest vendors, completed in six weeks, so the method proves itself before anyone commits to a platform." %}
           </p>
         </div>
       </div>
     </div>
 
-    <div class="dn-sec-head rv" style="margin-top:clamp(50px,6vw,84px)">
-      <div class="dn-eyebrow">{% trans "Product roadmap" %}</div>
-      <h2>{% trans "Three phases, each earning the next" %}</h2>
-    </div>
-
-    <div class="dn-pipe rv">
-      <div class="dn-step">
-        <span class="n">{% trans "Phase 1 — MVP" %}</span>
-        <h3>{% trans "Contract & spend visibility" %}</h3>
-        <ul>
-          <li>{% trans "Import contracts, invoices and entitlement files" %}</li>
-          <li>{% trans "Normalised mapping by vendor, desk, user and entity" %}</li>
-          <li>{% trans "Dashboards with spend visibility and quick wins" %}</li>
-          <li>{% trans "Exports for finance and compliance (Excel / PDF)" %}</li>
-        </ul>
+    <div class="ab-founder rv">
+      {% if site.founder_photo %}
+        <img class="ab-photo" src="{% static site.founder_photo %}" alt="{{ site.founder_name }}" width="240" height="240">
+      {% endif %}
+      <div>
+        <div class="dn-eyebrow">{% trans "Who builds it" %}</div>
+        <h2>{% if site.founder_name %}{{ site.founder_name }}{% else %}{% trans "The founder" %}{% endif %}</h2>
+        {% if site.founder_name %}<p class="ab-role">{% trans "Founder" %}</p>{% endif %}
+        <p class="dn-lede">
+          {% blocktrans trimmed %}
+          Background in payments and risk at Paysafe and myPOS, and in energy trading at Axpo –
+          work where checking what was contracted against what was actually delivered is a daily
+          task, not an annual exercise.
+          {% endblocktrans %}
+        </p>
+        <p class="dn-small" style="margin-top:12px">
+          {% blocktrans trimmed %}
+          You work directly with the founder, from the first call to the final report. No account
+          managers in between.
+          {% endblocktrans %}
+        </p>
+        {% if site.founder_linkedin %}
+          <a class="dn-btn dn-btn-ghost" style="margin-top:18px" href="{{ site.founder_linkedin }}" target="_blank" rel="noopener">{% trans "LinkedIn profile" %}</a>
+        {% endif %}
       </div>
-      <div class="dn-step">
-        <span class="n">{% trans "Phase 2" %}</span>
-        <h3>{% trans "Usage & entitlement analytics" %}</h3>
-        <ul>
-          <li>{% trans "Deeper duplicate and dormancy detection across vendors" %}</li>
-          <li>{% trans "What-if scenarios for consolidation and renegotiation" %}</li>
-          <li>{% trans "APIs for integrating with internal BI tools" %}</li>
-          <li>{% trans "Governance-ready reporting for risk and compliance" %}</li>
-        </ul>
-      </div>
-      <div class="dn-step">
-        <span class="n">{% trans "Phase 3" %}</span>
-        <h3>{% trans "Optimisation engine" %}</h3>
-        <ul>
-          <li>{% trans "Data-driven recommendations at each renewal" %}</li>
-          <li>{% trans "Automated alerts for compliance and licence breaches" %}</li>
-          <li>{% trans "Playbooks for vendor negotiations" %}</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="dn-sec-head rv" style="margin-top:clamp(50px,6vw,84px)">
-      <div class="dn-eyebrow">{% trans "Who builds it" %}</div>
-      <h2>{% trans "People who have reconciled contracts for a living" %}</h2>
-      <p class="dn-lede">
-        {% blocktrans trimmed %}
-        A small team with a background in payments operations, risk and energy price analytics —
-        sectors where checking what was contracted against what was actually delivered is the daily
-        work rather than an annual exercise. Engagements are run directly, not through a layer of
-        account managers.
-        {% endblocktrans %}
-      </p>
     </div>
 
     <div class="dn-legal rv">
       <h4>{% trans "On client data" %}</h4>
       <p>
-        {% trans "Client files are handled under NDA, on infrastructure agreed with you, and only for the scope of the engagement. They are returned or destroyed at the end, at your choice." %}
+        {% trans "Client files are handled under NDA and a data processing agreement, only for the scope of the engagement. They are returned or destroyed at the end, at your choice." %}
       </p>
       <p>
         {% trans "We do not aggregate client contract terms into a benchmark product. Your negotiated pricing is not going to become someone else's leverage." %}
       </p>
+      <p><a href="{% url 'privacy' %}">{% trans "Privacy policy" %}</a> · <a href="{% url 'dpa' %}">{% trans "Data processing" %}</a></p>
     </div>
 
   </div>
@@ -128,4 +106,15 @@
   </div>
 </div>
 
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.ab-founder{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin:clamp(50px,6vw,84px) 0 44px;border-top:3px solid var(--ink);padding-top:28px}
+.ab-founder:not(:has(.ab-photo)){grid-template-columns:minmax(0,1fr)}
+.ab-photo{width:200px;height:200px;object-fit:cover;filter:grayscale(1);border:1px solid var(--ink)}
+.ab-role{font-weight:600;color:var(--mute);margin:-6px 0 14px}
+.ab-founder .dn-lede{max-width:720px}
+@media(max-width:700px){.ab-founder{grid-template-columns:1fr}}
+</style>
 {% endblock %}

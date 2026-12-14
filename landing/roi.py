@@ -21,6 +21,7 @@ from datetime import date
 from io import BytesIO
 from pathlib import Path
 
+from django.conf import settings
 from django.utils.translation import get_language, gettext as _
 
 # ---------------------------------------------------------------- assumptions
@@ -339,7 +340,7 @@ def to_pdf(est: Estimate) -> bytes:
 
     pdf.setFont("DN", 8)
     pdf.setFillColor(mute)
-    pdf.drawString(mx, 12 * mm, "DataNaut · clients.datanaut@outlook.com")
+    pdf.drawString(mx, 12 * mm, f"DataNaut · {settings.PUBLIC_CONTACT_EMAIL}")
     pdf.showPage()
     pdf.save()
     return buf.getvalue()

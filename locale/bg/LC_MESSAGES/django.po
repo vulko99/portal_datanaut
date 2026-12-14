@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 18:16+0000\n"
+"POT-Creation-Date: 2026-12-14 18:36+0000\n"
 "PO-Revision-Date: 2025-11-30 17:30+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Bulgarian <LL@li.org>\n"
@@ -17,70 +17,70 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: datanaut_site/settings.py:191
+#: datanaut_site/settings.py:192
 msgid "English"
 msgstr "Английски"
 
-#: datanaut_site/settings.py:192
+#: datanaut_site/settings.py:193
 msgid "Bulgarian"
 msgstr "Български"
 
-#: datanaut_site/settings.py:193
+#: datanaut_site/settings.py:194
 msgid "German"
 msgstr "Немски"
 
-#: landing/roi.py:45
+#: landing/roi.py:46
 msgid "Software & SaaS licences"
 msgstr "Софтуерни и SaaS лицензи"
 
-#: landing/roi.py:46
+#: landing/roi.py:47
 msgid "Market data & information"
 msgstr "Пазарни данни и информация"
 
-#: landing/roi.py:47
+#: landing/roi.py:48
 msgid "Mobile & telecom plans"
 msgstr "Мобилни и телеком планове"
 
-#: landing/roi.py:48
+#: landing/roi.py:49
 msgid "Subscriptions & cloud"
 msgstr "Абонаменти и облак"
 
-#: landing/roi.py:54
+#: landing/roi.py:55
 msgid "No central list"
 msgstr "Няма централен списък"
 
-#: landing/roi.py:55
+#: landing/roi.py:56
 msgid "Spreadsheet"
 msgstr "В Excel таблица"
 
-#: landing/roi.py:56
+#: landing/roi.py:57
 msgid "A dedicated tool"
 msgstr "Със специализиран инструмент"
 
-#: landing/roi.py:106 landing/templates/landing/roi_calculator.html:129
+#: landing/roi.py:107 landing/templates/landing/roi_calculator.html:129
 #: landing/templates/landing/roi_calculator.html:136
 msgid "Your company"
 msgstr "Вашата компания"
 
-#: landing/roi.py:127 landing/views.py:47
+#: landing/roi.py:128 landing/views.py:48
 #, python-format
 msgid "Unused licences – %(category)s"
 msgstr "Неизползвани лицензи – %(category)s"
 
-#: landing/roi.py:128 landing/templates/landing/roi_calculator.html:282
+#: landing/roi.py:129 landing/templates/landing/roi_calculator.html:286
 msgid "The same product bought twice"
 msgstr "Един и същ продукт, купен два пъти"
 
-#: landing/roi.py:129 landing/templates/landing/roi_calculator.html:283
+#: landing/roi.py:130 landing/templates/landing/roi_calculator.html:287
 msgid "Invoices above the contracted price"
 msgstr "Фактури над договорената цена"
 
-#: landing/roi.py:136
+#: landing/roi.py:137
 #, python-format
 msgid "Unused share of spend: %(list)s."
 msgstr "Неизползван дял от разхода: %(list)s."
 
-#: landing/roi.py:138
+#: landing/roi.py:139
 #, python-format
 msgid ""
 "The same product bought twice: %(p)s%% of software, data and subscription "
@@ -89,22 +89,22 @@ msgstr ""
 "Един и същ продукт, купен два пъти: %(p)s%% от разходите за софтуер, данни и"
 " абонаменти."
 
-#: landing/roi.py:139
+#: landing/roi.py:140
 #, python-format
 msgid "Invoices above the contracted price: %(p)s%% of all spend."
 msgstr "Фактури над договорената цена: %(p)s%% от всички разходи."
 
-#: landing/roi.py:140
+#: landing/roi.py:141
 #, python-format
 msgid "Tracking today: %(m)s, so the rates above are multiplied by %(f)s."
 msgstr ""
 "Как се следи днес: %(m)s, затова процентите по-горе са умножени по %(f)s."
 
-#: landing/roi.py:141
+#: landing/roi.py:142
 msgid "Recovery scenarios: 50%, 70% and 90% of the exposure."
 msgstr "Сценарии за възстановяване: 50%, 70% и 90% от загубата."
 
-#: landing/roi.py:142
+#: landing/roi.py:143
 msgid ""
 "This is a directional estimate. An assessment of your own contracts, "
 "invoices and user lists gives the real figure."
@@ -112,87 +112,113 @@ msgstr ""
 "Това е ориентировъчна оценка. Реалната сума дава преглед на вашите договори,"
 " фактури и списъци с потребители."
 
-#: landing/roi.py:154
+#: landing/roi.py:155
 msgid "Estimate"
 msgstr "Оценка"
 
-#: landing/roi.py:162
+#: landing/roi.py:163
 msgid "DataNaut – savings estimate"
 msgstr "DataNaut – оценка на спестяванията"
 
-#: landing/roi.py:184 landing/roi.py:318
+#: landing/roi.py:185 landing/roi.py:319
 msgid "Annual spend"
 msgstr "Годишни разходи"
 
-#: landing/roi.py:188 landing/roi.py:322
+#: landing/roi.py:189 landing/roi.py:323
 msgid "Total"
 msgstr "Общо"
 
-#: landing/roi.py:189 landing/templates/landing/roi_calculator.html:140
+#: landing/roi.py:190 landing/templates/landing/roi_calculator.html:140
 msgid "Employees"
 msgstr "Служители"
 
-#: landing/roi.py:190
+#: landing/roi.py:191
 msgid "Tracking today"
 msgstr "Как се следи днес"
 
-#: landing/roi.py:194 landing/roi.py:324
+#: landing/roi.py:195 landing/roi.py:325
 msgid "Where the money leaks"
 msgstr "Къде изтичат парите"
 
-#: landing/roi.py:197 landing/roi.py:327
+#: landing/roi.py:198 landing/roi.py:328
 msgid "Estimated annual exposure"
 msgstr "Очаквана годишна загуба"
 
-#: landing/roi.py:198
+#: landing/roi.py:199
 msgid "Share of annual spend"
 msgstr "Дял от годишните разходи"
 
-#: landing/roi.py:201 landing/roi.py:329
+#: landing/roi.py:202 landing/roi.py:330
 msgid "Recoverable in 12 months"
 msgstr "Възстановимо за 12 месеца"
 
-#: landing/roi.py:202 landing/roi.py:330
+#: landing/roi.py:203 landing/roi.py:331
 msgid "Conservative (50%)"
 msgstr "Консервативен (50%)"
 
-#: landing/roi.py:202 landing/roi.py:330
+#: landing/roi.py:203 landing/roi.py:331
 msgid "Target (70%)"
 msgstr "Целеви (70%)"
 
-#: landing/roi.py:202 landing/roi.py:330
+#: landing/roi.py:203 landing/roi.py:331
 msgid "Optimistic (90%)"
 msgstr "Оптимистичен (90%)"
 
-#: landing/roi.py:206 landing/roi.py:334
+#: landing/roi.py:207 landing/roi.py:335
 msgid "Per employee per year (target)"
 msgstr "На служител годишно (целеви)"
 
-#: landing/roi.py:209 landing/roi.py:336
+#: landing/roi.py:210 landing/roi.py:337
 msgid "Assumptions"
 msgstr "Допускания"
 
-#: landing/roi.py:297
+#: landing/roi.py:298
 msgid "Savings estimate"
 msgstr "Оценка на спестяванията"
 
-#: landing/roi.py:307 landing/templates/landing/roi_calculator.html:184
+#: landing/roi.py:308 landing/templates/landing/roi_calculator.html:184
 msgid "Recoverable in 12 months (target)"
 msgstr "Възстановимо за 12 месеца (целеви сценарий)"
 
-#: landing/roi.py:314 landing/views.py:48
+#: landing/roi.py:315 landing/views.py:49
 #, python-format
 msgid "Estimated annual exposure %(amount)s – %(share)s of annual spend"
 msgstr "Очаквана годишна загуба %(amount)s – %(share)s от годишните разходи"
+
+#: landing/templates/landing/_legal_base.html:7
+#: landing/templates/landing/_legal_base.html:15
+#: landing/templates/landing/base.html:449
+msgid "Legal"
+msgstr "Правна информация"
+
+#: landing/templates/landing/_legal_base.html:16
+#: landing/templates/landing/about.html:90
+#: landing/templates/landing/base.html:450
+#: landing/templates/landing/privacy.html:5
+msgid "Privacy policy"
+msgstr "Политика за поверителност"
+
+#: landing/templates/landing/_legal_base.html:17
+#: landing/templates/landing/base.html:451
+#: landing/templates/landing/terms.html:5
+msgid "Terms of use"
+msgstr "Условия за ползване"
+
+#: landing/templates/landing/_legal_base.html:18
+#: landing/templates/landing/about.html:90
+#: landing/templates/landing/base.html:452
+#: landing/templates/landing/dpa.html:5
+msgid "Data processing"
+msgstr "Обработване на данни"
 
 #: landing/templates/landing/about.html:4
 msgid "About · DataNaut"
 msgstr "За DataNaut · DataNaut"
 
 #: landing/templates/landing/about.html:10
-#: landing/templates/landing/base.html:358
-#: landing/templates/landing/base.html:394
-#: landing/templates/landing/base.html:437
+#: landing/templates/landing/base.html:364
+#: landing/templates/landing/base.html:399
+#: landing/templates/landing/base.html:441
 msgid "About"
 msgstr "За DataNaut"
 
@@ -202,13 +228,13 @@ msgstr "Защо съществува DataNaut"
 
 #: landing/templates/landing/about.html:13
 msgid ""
-"Because the same conversation happens in every trading floor and finance "
-"team: spend is up, nobody can say precisely why, and the vendor knows more "
-"about your usage than you do."
+"Because the same conversation happens in every finance team: licence spend "
+"is up, nobody can say precisely why, and each vendor knows more about your "
+"usage than you do."
 msgstr ""
-"Защото един и същ разговор се води във всеки дилинг и всеки финансов екип: "
-"разходите растат, никой не може да каже точно защо, а доставчикът знае "
-"повече за вашето потребление от вас."
+"Защото един и същ разговор се случва във всеки финансов екип: разходите за "
+"лицензи растат, никой не може да каже точно защо, а всеки доставчик знае "
+"повече за ползването ви, отколкото вие."
 
 #: landing/templates/landing/about.html:26
 msgid "The problem"
@@ -216,21 +242,22 @@ msgstr "Проблемът"
 
 #: landing/templates/landing/about.html:29
 msgid ""
-"Market data and technology contracts are negotiated by procurement, paid by "
-"finance, and used by desks — and none of those three hold the whole record."
+"Software, data and mobile contracts are negotiated by procurement, paid by "
+"finance and used by the business – and none of the three holds the whole "
+"record."
 msgstr ""
-"Договорите за пазарни данни и технологии се договарят от „Снабдяване“, "
-"плащат се от „Финанси“ и се ползват от дилърските бюра — и никой от тримата "
-"не държи цялата картина."
+"Договорите за софтуер, данни и мобилни услуги се договарят от снабдяването, "
+"плащат се от финансите и се ползват от бизнеса – и никой от тримата няма "
+"пълната картина."
 
 #: landing/templates/landing/about.html:32
 msgid ""
-"The result is predictable: duplicated coverage across entities, licences "
-"nobody has opened in a year, and renewals negotiated against a spreadsheet "
-"somebody rebuilt from a partial export."
+"The result is predictable: the same product bought twice, licences nobody "
+"has opened in a year, and renewals negotiated against a spreadsheet rebuilt "
+"from a partial export."
 msgstr ""
-"Резултатът е предвидим: дублирано покритие между юридическите лица, лицензи,"
-" които никой не е отварял от година, и подновявания, договаряни по таблица, "
+"Резултатът е предвидим: един и същ продукт, купен два пъти, лицензи, които "
+"никой не е отварял от година, и подновявания, договаряни по таблица, "
 "сглобена от непълен експорт."
 
 #: landing/templates/landing/about.html:35
@@ -247,150 +274,81 @@ msgstr "Нашият подход"
 
 #: landing/templates/landing/about.html:43
 msgid ""
-"Contracts first. Everything else — usage, invoices, entitlements — is mapped"
-" back to the commercial terms that created the obligation."
+"Contracts first. Usage, invoices and user lists are mapped back to the "
+"commercial terms that created the obligation."
 msgstr ""
-"Първо договорите. Всичко останало — потребление, фактури, права за достъп — "
-"се свързва обратно с търговските условия, които са създали задължението."
+"Първо договорите. Ползването, фактурите и списъците с потребители се "
+"свързват с търговските условия, от които произтича задължението."
 
 #: landing/templates/landing/about.html:46
 msgid ""
-"We do not resell data and we hold no commercial relationship with the "
-"vendors whose contracts we analyse. There is no version of this where we "
-"benefit from you buying more."
+"We do not resell software or data and hold no commercial relationship with "
+"the vendors whose contracts we analyse. There is no version of this where we"
+" benefit from you buying more."
 msgstr ""
-"Не препродаваме данни и нямаме търговски отношения с доставчиците, чиито "
-"договори анализираме. Няма сценарий, в който печелим от това да купувате "
-"повече."
+"Не препродаваме софтуер или данни и нямаме търговски отношения с "
+"доставчиците, чиито договори анализираме. Няма сценарий, в който печелим, "
+"ако купувате повече."
 
 #: landing/templates/landing/about.html:49
 msgid ""
-"And we start small: a fixed-scope assessment on two vendors, so the method "
-"proves itself before anyone commits to a platform."
+"And we start small: a fixed-fee assessment of your three largest vendors, "
+"completed in six weeks, so the method proves itself before anyone commits to"
+" a platform."
 msgstr ""
-"И започваме с малко: оценка с фиксиран обхват върху двама доставчици, за да "
-"се докаже методът, преди някой да се ангажира с платформа."
+"И започваме малко: оценка на трите ви най-големи доставчика за фиксирана "
+"цена, завършена за шест седмици, така че методът се доказва, преди някой да "
+"се обвърже с платформа."
 
-#: landing/templates/landing/about.html:56
-#: landing/templates/landing/for_investors.html:47
-msgid "Product roadmap"
-msgstr "Продуктова пътна карта"
-
-#: landing/templates/landing/about.html:57
-msgid "Three phases, each earning the next"
-msgstr "Три фази, всяка заслужава следващата"
-
-#: landing/templates/landing/about.html:62
-msgid "Phase 1 — MVP"
-msgstr "Фаза 1 — MVP"
-
-#: landing/templates/landing/about.html:63
-#: landing/templates/landing/for_investors.html:61
-msgid "Contract & spend visibility"
-msgstr "Видимост на договори и разходи"
-
-#: landing/templates/landing/about.html:65
-msgid "Import contracts, invoices and entitlement files"
-msgstr "Импорт на договори, фактури и файлове с права за достъп"
-
-#: landing/templates/landing/about.html:66
-msgid "Normalised mapping by vendor, desk, user and entity"
-msgstr ""
-"Нормализирано съпоставяне по доставчик, бюро, потребител и юридическо лице"
-
-#: landing/templates/landing/about.html:67
-msgid "Dashboards with spend visibility and quick wins"
-msgstr "Табла с видимост на разходите и бързи печалби"
-
-#: landing/templates/landing/about.html:68
-msgid "Exports for finance and compliance (Excel / PDF)"
-msgstr "Експорти за финанси и съответствие (Excel / PDF)"
-
-#: landing/templates/landing/about.html:72
-msgid "Phase 2"
-msgstr "Фаза 2"
-
-#: landing/templates/landing/about.html:73
-#: landing/templates/landing/for_investors.html:66
-msgid "Usage & entitlement analytics"
-msgstr ""
-"Аналитика за използване и entitlement-и, която подпомага подновяванията и "
-"препазаруването."
-
-#: landing/templates/landing/about.html:75
-msgid "Deeper duplicate and dormancy detection across vendors"
-msgstr ""
-"По-задълбочено откриване на дублиране и неизползвани лицензи между "
-"доставчиците"
-
-#: landing/templates/landing/about.html:76
-msgid "What-if scenarios for consolidation and renegotiation"
-msgstr "Сценарии „какво ако“ за консолидация и предоговаряне"
-
-#: landing/templates/landing/about.html:77
-msgid "APIs for integrating with internal BI tools"
-msgstr "API за интеграция с вътрешни BI инструменти"
-
-#: landing/templates/landing/about.html:78
-msgid "Governance-ready reporting for risk and compliance"
-msgstr "Отчети, готови за управление на риска и съответствието"
-
-#: landing/templates/landing/about.html:82
-msgid "Phase 3"
-msgstr "Фаза 3"
-
-#: landing/templates/landing/about.html:83
-#: landing/templates/landing/for_investors.html:71
-msgid "Optimisation engine"
-msgstr "Модул за оптимизация"
-
-#: landing/templates/landing/about.html:85
-msgid "Data-driven recommendations at each renewal"
-msgstr "Препоръки, базирани на данни, при всяко подновяване"
-
-#: landing/templates/landing/about.html:86
-msgid "Automated alerts for compliance and licence breaches"
-msgstr "Автоматични сигнали за нарушения на съответствието и лицензите"
-
-#: landing/templates/landing/about.html:87
-msgid "Playbooks for vendor negotiations"
-msgstr "Наръчници за преговори с доставчици"
-
-#: landing/templates/landing/about.html:93
+#: landing/templates/landing/about.html:60
 msgid "Who builds it"
 msgstr "Кой го създава"
 
-#: landing/templates/landing/about.html:94
-msgid "People who have reconciled contracts for a living"
-msgstr "Хора, които професионално са равнявали договори"
+#: landing/templates/landing/about.html:61
+msgid "The founder"
+msgstr "Основателят"
 
-#: landing/templates/landing/about.html:96
+#: landing/templates/landing/about.html:62
+msgid "Founder"
+msgstr "Основател"
+
+#: landing/templates/landing/about.html:64
 msgid ""
-"A small team with a background in payments operations, risk and energy price"
-" analytics — sectors where checking what was contracted against what was "
-"actually delivered is the daily work rather than an annual exercise. "
-"Engagements are run directly, not through a layer of account managers."
+"Background in payments and risk at Paysafe and myPOS, and in energy trading "
+"at Axpo – work where checking what was contracted against what was actually "
+"delivered is a daily task, not an annual exercise."
 msgstr ""
-"Малък екип с опит в платежни операции, управление на риска и анализ на "
-"енергийни цени — сектори, в които сверяването на договореното с реално "
-"доставеното е ежедневна работа, а не годишно упражнение. Проектите се водят "
-"директно, без слой от акаунт мениджъри."
+"Опит в плащанията и риска в Paysafe и myPOS и в търговията с енергия в Axpo "
+"– работа, при която сверката на договореното с реално доставеното е "
+"ежедневна задача, а не годишно упражнение."
 
-#: landing/templates/landing/about.html:106
+#: landing/templates/landing/about.html:71
+msgid ""
+"You work directly with the founder, from the first call to the final report."
+" No account managers in between."
+msgstr ""
+"Работите директно с основателя – от първия разговор до финалния доклад. Без "
+"посредници и акаунт мениджъри."
+
+#: landing/templates/landing/about.html:77
+msgid "LinkedIn profile"
+msgstr "Профил в LinkedIn"
+
+#: landing/templates/landing/about.html:83
 msgid "On client data"
 msgstr "За клиентските данни"
 
-#: landing/templates/landing/about.html:108
+#: landing/templates/landing/about.html:85
 msgid ""
-"Client files are handled under NDA, on infrastructure agreed with you, and "
-"only for the scope of the engagement. They are returned or destroyed at the "
-"end, at your choice."
+"Client files are handled under NDA and a data processing agreement, only for"
+" the scope of the engagement. They are returned or destroyed at the end, at "
+"your choice."
 msgstr ""
-"Клиентските файлове се обработват под NDA, на договорена с вас "
-"инфраструктура и само за обхвата на проекта. Накрая се връщат или унищожават"
-" — по ваш избор."
+"Файловете на клиентите се обработват при споразумение за поверителност (NDA)"
+" и договор за обработване на данни, само в рамките на проекта. В края се "
+"връщат или унищожават – по ваш избор."
 
-#: landing/templates/landing/about.html:111
+#: landing/templates/landing/about.html:88
 msgid ""
 "We do not aggregate client contract terms into a benchmark product. Your "
 "negotiated pricing is not going to become someone else's leverage."
@@ -398,11 +356,11 @@ msgstr ""
 "Не обединяваме договорните условия на клиенти в продукт за сравнение. "
 "Договорените от вас цени няма да станат нечий лост за преговори."
 
-#: landing/templates/landing/about.html:120
+#: landing/templates/landing/about.html:98
 msgid "Talk to us about DataNaut"
 msgstr "Свържете се с нас за DataNaut"
 
-#: landing/templates/landing/about.html:122
+#: landing/templates/landing/about.html:100
 msgid ""
 "Name one vendor and one problem. That is enough to start a useful "
 "conversation."
@@ -410,12 +368,12 @@ msgstr ""
 "Назовете един доставчик и един проблем. Това е достатъчно за полезен "
 "разговор."
 
-#: landing/templates/landing/about.html:125
-#: landing/templates/landing/for_investors.html:116
+#: landing/templates/landing/about.html:103
+#: landing/templates/landing/for_investors.html:117
 msgid "Get in touch"
 msgstr "Свържете се с нас"
 
-#: landing/templates/landing/about.html:126
+#: landing/templates/landing/about.html:104
 msgid "See how it works"
 msgstr "Вижте как работи"
 
@@ -428,131 +386,124 @@ msgstr "DataNaut — платформа за разходи по договор�
 #: landing/templates/landing/base.html:10
 msgid ""
 "DataNaut reconciles contracts, invoices and licences into one ledger – "
-"software, market data, information services and mobile plans – so you see "
-"who uses what and stop paying for what nobody uses."
+"software, market data and information, mobile plans, subscriptions and cloud"
+" – so you see who uses what and stop paying for what nobody uses."
 msgstr ""
-"DataNaut свързва договори, фактури и лицензи в един регистър – софтуер, "
-"пазарни данни, информационни услуги и мобилни планове – за да виждате кой "
-"какво ползва и да спрете да плащате за неизползваното."
+"DataNaut сверява договори, фактури и лицензи в един регистър – софтуер, "
+"пазарни данни и информация, мобилни планове, абонаменти и облак – за да "
+"виждате кой какво ползва и да спрете да плащате за неизползваното."
 
 #: landing/templates/landing/base.html:14
 #: portal/templates/portal/login.html:64
 msgid "Contracts, invoices and entitlements reconciled into one ledger."
 msgstr "Договори, фактури и права за достъп, равнени в един регистър."
 
-#: landing/templates/landing/base.html:345
-#: landing/templates/landing/base.html:384
-#: landing/templates/landing/base.html:423
+#: landing/templates/landing/base.html:352
+#: landing/templates/landing/base.html:390
+#: landing/templates/landing/base.html:428
 #: landing/templates/landing/home.html:199
 msgid "How it works"
 msgstr "Как работи"
 
-#: landing/templates/landing/base.html:346
-#: landing/templates/landing/base.html:385
-#: landing/templates/landing/base.html:424
+#: landing/templates/landing/base.html:353
+#: landing/templates/landing/base.html:391
+#: landing/templates/landing/base.html:429
 msgid "Platform"
 msgstr "Платформа"
 
-#: landing/templates/landing/base.html:348
-#: landing/templates/landing/base.html:386
-#: landing/templates/landing/base.html:429
+#: landing/templates/landing/base.html:355
+#: landing/templates/landing/base.html:392
+#: landing/templates/landing/base.html:434
 #: landing/templates/landing/for_cfo.html:10
-#: landing/templates/landing/for_investors.html:10
+#: landing/templates/landing/for_investors.html:11
 #: landing/templates/landing/for_trading_desks.html:10
 #: landing/templates/landing/home.html:283
 #: landing/templates/landing/industries.html:11
 msgid "Who it's for"
 msgstr "За кого е"
 
-#: landing/templates/landing/base.html:350
-#: landing/templates/landing/base.html:387
-#: landing/templates/landing/base.html:430
+#: landing/templates/landing/base.html:357
+#: landing/templates/landing/base.html:393
+#: landing/templates/landing/base.html:435
 #: landing/templates/landing/industries.html:69
 msgid "Industries"
 msgstr "Индустрии"
 
-#: landing/templates/landing/base.html:351
-#: landing/templates/landing/base.html:388
+#: landing/templates/landing/base.html:358
+#: landing/templates/landing/base.html:394
 #: landing/templates/landing/home.html:327
 msgid "Trading &amp; dealing desks"
 msgstr "Търговски и дилърски бюра"
 
-#: landing/templates/landing/base.html:352
-#: landing/templates/landing/base.html:389
-#: landing/templates/landing/base.html:432
+#: landing/templates/landing/base.html:359
+#: landing/templates/landing/base.html:395
+#: landing/templates/landing/base.html:437
 #: landing/templates/landing/home.html:326
 msgid "CFO &amp; finance"
 msgstr "Финансов директор и финанси"
 
-#: landing/templates/landing/base.html:353
-#: landing/templates/landing/base.html:390
-#: landing/templates/landing/base.html:433
-#: landing/templates/landing/home.html:328
-msgid "Investors &amp; board"
-msgstr "Инвеститори и борд"
-
-#: landing/templates/landing/base.html:356
-#: landing/templates/landing/base.html:392
-#: landing/templates/landing/base.html:425
+#: landing/templates/landing/base.html:362
+#: landing/templates/landing/base.html:397
+#: landing/templates/landing/base.html:430
 msgid "ROI calculator"
 msgstr "ROI калкулатор"
 
-#: landing/templates/landing/base.html:357
-#: landing/templates/landing/base.html:393
-#: landing/templates/landing/base.html:426
+#: landing/templates/landing/base.html:363
+#: landing/templates/landing/base.html:398
+#: landing/templates/landing/base.html:431
 #: landing/templates/landing/pricing.html:10
 msgid "Pricing"
 msgstr "Цена"
 
-#: landing/templates/landing/base.html:378
-#: landing/templates/landing/base.html:395
+#: landing/templates/landing/base.html:384
+#: landing/templates/landing/base.html:400
 msgid "Book assessment"
 msgstr "Заявете оценка"
 
-#: landing/templates/landing/base.html:379
+#: landing/templates/landing/base.html:385
 msgid "Menu"
 msgstr "Меню"
 
-#: landing/templates/landing/base.html:391
+#: landing/templates/landing/base.html:396
 msgid "More"
 msgstr "Още"
 
-#: landing/templates/landing/base.html:419
+#: landing/templates/landing/base.html:424
 msgid ""
-"Control of software, data and subscription costs for companies of every "
-"size."
+"Control of software, data, mobile and cloud costs for companies with 150 to "
+"2,000 employees."
 msgstr ""
-"Контрол на разходите за софтуер, данни и абонаменти за компании от всякакъв "
-"мащаб."
+"Контрол на разходите за софтуер, данни, мобилни услуги и облак за компании "
+"със 150 до 2000 служители."
 
-#: landing/templates/landing/base.html:422
+#: landing/templates/landing/base.html:427
 msgid "Product"
 msgstr "Продукт"
 
-#: landing/templates/landing/base.html:431
+#: landing/templates/landing/base.html:436
 msgid "Trading desks"
 msgstr "Търговски дескове"
 
-#: landing/templates/landing/base.html:436
+#: landing/templates/landing/base.html:440
 #: landing/templates/landing/contact.html:54
 msgid "Company"
 msgstr "Компания"
 
-#: landing/templates/landing/base.html:438
+#: landing/templates/landing/base.html:442
 #: landing/templates/landing/contact.html:10
 msgid "Contact"
 msgstr "Контакти"
 
-#: landing/templates/landing/base.html:440
+#: landing/templates/landing/base.html:444
 #: portal/templates/portal/login.html:67 portal/templates/portal/login.html:74
 msgid "Client portal"
 msgstr "Клиентски портал"
 
-#: landing/templates/landing/base.html:444
+#: landing/templates/landing/base.html:448
 msgid "All rights reserved."
 msgstr "Всички права запазени."
 
-#: landing/templates/landing/base.html:445
+#: landing/templates/landing/base.html:454
 msgid "Sofia, Bulgaria"
 msgstr "София, България"
 
@@ -607,8 +558,8 @@ msgid "Role"
 msgstr "Роля"
 
 #: landing/templates/landing/contact.html:62
-msgid "CFO, procurement, market data manager…"
-msgstr "Финансов директор, снабдяване, мениджър пазарни данни…"
+msgid "CFO, IT director, procurement…"
+msgstr "Финансов директор, ИТ директор, снабдяване…"
 
 #: landing/templates/landing/contact.html:66
 msgid "Work email"
@@ -634,40 +585,52 @@ msgstr ""
 "Ако назовете един доставчик и един проблем, първият ни отговор ще е много "
 "по-полезен."
 
-#: landing/templates/landing/contact.html:88
+#: landing/templates/landing/contact.html:89
+#: landing/templates/landing/roi_calculator.html:217
+#, python-format
+msgid ""
+"I agree that DataNaut processes my details to answer this request, as "
+"described in the <a href=\"%(privacy_url)s\" target=\"_blank\" "
+"rel=\"noopener\">privacy policy</a>."
+msgstr ""
+"Съгласен/съгласна съм DataNaut да обработва данните ми, за да отговори на "
+"това запитване, както е описано в <a href=\"%(privacy_url)s\" "
+"target=\"_blank\" rel=\"noopener\">политиката за поверителност</a>."
+
+#: landing/templates/landing/contact.html:93
 msgid "Send request"
 msgstr "Изпратете запитване"
 
-#: landing/templates/landing/contact.html:98
+#: landing/templates/landing/contact.html:103
 msgid "Direct"
 msgstr "Директно"
 
-#: landing/templates/landing/contact.html:100
+#: landing/templates/landing/contact.html:105
 msgid "Email"
 msgstr "Имейл"
 
-#: landing/templates/landing/contact.html:104
+#: landing/templates/landing/contact.html:109
 msgid "Based in"
 msgstr "Базирани в"
 
-#: landing/templates/landing/contact.html:105
+#: landing/templates/landing/contact.html:110
 msgid "Sofia, Bulgaria — working across EU time zones."
 msgstr "София, България — работим във всички часови зони на ЕС."
 
-#: landing/templates/landing/contact.html:110
+#: landing/templates/landing/contact.html:115
 msgid "What happens next"
 msgstr "Какво следва"
 
-#: landing/templates/landing/contact.html:114
-#: landing/templates/landing/roi_calculator.html:234
+#: landing/templates/landing/contact.html:119
+#: landing/templates/landing/roi_calculator.html:238
 msgid "Step 1"
 msgstr "Стъпка 1"
 
-#: landing/templates/landing/contact.html:115
+#: landing/templates/landing/contact.html:120
 msgid "A short reply from a person"
 msgstr "Кратък отговор от човек"
 
-#: landing/templates/landing/contact.html:116
+#: landing/templates/landing/contact.html:121
 msgid ""
 "Not a sequence. We ask two or three questions about your estate to work out "
 "whether an assessment makes sense at all."
@@ -675,16 +638,16 @@ msgstr ""
 "Не автоматична поредица. Задаваме два-три въпроса за вашата среда, за да "
 "преценим дали изобщо има смисъл от оценка."
 
-#: landing/templates/landing/contact.html:119
-#: landing/templates/landing/roi_calculator.html:239
+#: landing/templates/landing/contact.html:124
+#: landing/templates/landing/roi_calculator.html:243
 msgid "Step 2"
 msgstr "Стъпка 2"
 
-#: landing/templates/landing/contact.html:120
+#: landing/templates/landing/contact.html:125
 msgid "A walkthrough, if useful"
 msgstr "Демонстрация, ако е полезно"
 
-#: landing/templates/landing/contact.html:121
+#: landing/templates/landing/contact.html:126
 msgid ""
 "Half an hour on the platform against sample data, so you can see the "
 "structure before deciding anything."
@@ -692,28 +655,28 @@ msgstr ""
 "Половин час в платформата с примерни данни, за да видите структурата, преди "
 "да решите каквото и да е."
 
-#: landing/templates/landing/contact.html:124
-#: landing/templates/landing/roi_calculator.html:244
+#: landing/templates/landing/contact.html:129
+#: landing/templates/landing/roi_calculator.html:248
 msgid "Step 3"
 msgstr "Стъпка 3"
 
-#: landing/templates/landing/contact.html:125
+#: landing/templates/landing/contact.html:130
 msgid "A scoped proposal"
 msgstr "Предложение с ясен обхват"
 
-#: landing/templates/landing/contact.html:126
+#: landing/templates/landing/contact.html:131
 msgid ""
-"Fixed fee, fixed scope, named vendors. No obligation beyond the assessment "
-"itself."
+"Fixed fee, your three largest vendors, six weeks. No obligation beyond the "
+"assessment itself."
 msgstr ""
-"Фиксирана цена, фиксиран обхват, конкретни доставчици. Без ангажимент извън "
-"самата оценка."
+"Фиксирана цена, трите ви най-големи доставчика, шест седмици. Без задължения"
+" извън самата оценка."
 
-#: landing/templates/landing/contact.html:133
+#: landing/templates/landing/contact.html:138
 msgid "Your files"
 msgstr "Вашите файлове"
 
-#: landing/templates/landing/contact.html:134
+#: landing/templates/landing/contact.html:139
 msgid ""
 "Everything under NDA, used only for the scope of the engagement, returned or"
 " destroyed at the end. Nothing is shared with vendors, ever."
@@ -736,13 +699,14 @@ msgstr "Всеки лиценз, договор и фактура на едно 
 
 #: landing/templates/landing/demo.html:15
 msgid ""
-"DataNaut shows who uses each licence you pay for – software, data, mobile "
-"plans and cloud – checks every invoice against its contract and warns you "
-"before every notice date."
+"DataNaut shows who uses each licence you pay for – software, market data and"
+" information, mobile plans, subscriptions and cloud – checks every invoice "
+"against its contract and warns you before every notice date."
 msgstr ""
-"DataNaut показва кой ползва всеки лиценз, за който плащате – софтуер, данни,"
-" мобилни планове и облак, – сверява всяка фактура с договора и ви "
-"предупреждава преди всеки срок за предизвестие."
+"DataNaut показва кой ползва всеки лиценз, за който плащате – софтуер, "
+"пазарни данни и информация, мобилни планове, абонаменти и облак – проверява "
+"всяка фактура спрямо договора и ви предупреждава преди всеки срок за "
+"предизвестие."
 
 #: landing/templates/landing/demo.html:21
 msgid ""
@@ -761,20 +725,24 @@ msgid "150 to 2,000 employees, one or more legal entities."
 msgstr "От 150 до 2 000 служители, едно или няколко юридически лица."
 
 #: landing/templates/landing/demo.html:31
-msgid "10 to 50 vendors: software, data, mobile, cloud."
-msgstr "От 10 до 50 доставчика: софтуер, данни, мобилни услуги, облак."
+msgid ""
+"10 to 50 vendors across software, data, mobile, subscriptions and cloud."
+msgstr ""
+"От 10 до 50 доставчика на софтуер, данни, мобилни услуги, абонаменти и "
+"облак."
 
 #: landing/templates/landing/demo.html:32
-msgid "Live in 4–6 weeks from contracts, invoices and user lists."
+msgid ""
+"Starts with a six-week, fixed-fee assessment of the three largest vendors."
 msgstr ""
-"Работи до 4–6 седмици от договорите, фактурите и списъците с потребители."
+"Започва с шестседмична оценка на трите най-големи доставчика за фиксирана "
+"цена."
 
 #: landing/templates/landing/demo.html:35
 msgid "Book a live demo"
 msgstr "Запазете live демо"
 
 #: landing/templates/landing/demo.html:36
-#: landing/templates/landing/for_cfo.html:20
 #: landing/templates/landing/home.html:152
 #: landing/templates/landing/home.html:345
 #: landing/templates/landing/industries.html:236
@@ -825,7 +793,7 @@ msgstr ""
 " за подновяване и сроковете за предизвестие."
 
 #: landing/templates/landing/demo.html:74
-#: landing/templates/landing/roi_calculator.html:258
+#: landing/templates/landing/roi_calculator.html:262
 msgid "Unused licences"
 msgstr "Неизползвани лицензи"
 
@@ -917,17 +885,30 @@ msgstr "Започнете с трите си най-големи доставч
 #: landing/templates/landing/demo.html:109
 #: landing/templates/landing/industries.html:232
 msgid ""
-"Send us the contracts, last invoices and user lists for three vendors. We "
-"come back with what you could stop paying for."
+"Send us the contracts, last invoices and user lists for your three largest "
+"vendors. Within six weeks, for a fixed fee, we come back with what you could"
+" stop paying for."
 msgstr ""
-"Изпратете ни договорите, последните фактури и списъците с потребители за три"
-" доставчика. Връщаме ви за какво можете да спрете да плащате."
+"Изпратете ни договорите, последните фактури и списъците с потребители на "
+"трите ви най-големи доставчика. До шест седмици, за фиксирана цена, ви "
+"казваме за какво можете да спрете да плащате."
 
 #: landing/templates/landing/demo.html:112
+#: landing/templates/landing/for_cfo.html:20
 #: landing/templates/landing/home.html:27
 #: landing/templates/landing/industries.html:21
 msgid "Book a cost assessment"
 msgstr "Заявете оценка на разходите"
+
+#: landing/templates/landing/dpa.html:4
+msgid "Data processing · DataNaut"
+msgstr "Обработване на данни · DataNaut"
+
+#: landing/templates/landing/dpa.html:6
+#: landing/templates/landing/privacy.html:6
+#: landing/templates/landing/terms.html:6
+msgid "Last updated: 14 December 2026"
+msgstr "Последна промяна: 14 декември 2026 г."
 
 #: landing/templates/landing/for_cfo.html:4
 msgid "For CFO & finance · DataNaut"
@@ -939,19 +920,19 @@ msgstr "Превърнете непрозрачния разход в управ
 
 #: landing/templates/landing/for_cfo.html:13
 msgid ""
-"Market data is one of the largest lines you cannot currently explain to the "
-"board. Not because anyone is careless — because the record of what was "
-"bought, billed and used sits in three systems that were never designed to "
-"agree."
+"Software, data and mobile spend is one of the largest lines you cannot "
+"currently explain to the board. Not because anyone is careless — because the"
+" record of what was bought, billed and used sits in three systems that were "
+"never designed to agree."
 msgstr ""
-"Пазарните данни са един от най-големите редове, които в момента не можете да"
-" обясните на борда. Не защото някой е небрежен, а защото информацията за "
-"купеното, фактурираното и използваното е в три системи, които никога не са "
-"били създадени да си съвпадат."
+"Разходите за софтуер, данни и мобилни услуги са един от най-големите редове,"
+" които в момента не можете да обясните пред борда. Не защото някой е "
+"небрежен — а защото записите за купеното, фактурираното и ползваното са в "
+"три системи, които никога не са били създадени да се сверяват."
 
 #: landing/templates/landing/for_cfo.html:21
-msgid "Talk to us about ROI"
-msgstr "Говорете с нас за ROI"
+msgid "See a first estimate"
+msgstr "Вижте първа оценка"
 
 #: landing/templates/landing/for_cfo.html:32
 msgid "Spend transparency"
@@ -1082,11 +1063,11 @@ msgstr "Защо се натрупва"
 
 #: landing/templates/landing/for_cfo.html:105
 msgid ""
-"Market data contracts renew automatically. A licence added for a three-month"
-" project four years ago is still billing today unless someone actively "
-"removed it."
+"Software and data contracts renew automatically. A licence added for a "
+"three-month project four years ago is still billing today unless someone "
+"actively removed it."
 msgstr ""
-"Договорите за пазарни данни се подновяват автоматично. Лиценз, добавен за "
+"Договорите за софтуер и данни се подновяват автоматично. Лиценз, добавен за "
 "тримесечен проект преди четири години, се фактурира и днес, освен ако някой "
 "не го е премахнал."
 
@@ -1113,13 +1094,13 @@ msgstr "За числата"
 
 #: landing/templates/landing/for_cfo.html:120
 msgid ""
-"Savings ranges are indicative and depend on your contracts, your structure "
-"and how much of the recommendation you act on. The assessment exists "
-"precisely because the real number cannot be known from a slider."
+"The calculator gives a first range from typical rates. The real number comes"
+" from your own contracts, invoices and user lists – that is what the six-"
+"week assessment produces."
 msgstr ""
-"Диапазоните на спестяванията са ориентировъчни и зависят от вашите договори,"
-" структура и това доколко изпълните препоръките. Оценката съществува именно "
-"защото реалното число не може да се получи с плъзгач."
+"Калкулаторът дава първи диапазон по типични стойности. Реалното число идва "
+"от вашите договори, фактури и списъци с потребители – точно това дава "
+"шестседмичната оценка."
 
 #: landing/templates/landing/for_cfo.html:129
 msgid "Get a number you can take to the board"
@@ -1150,11 +1131,11 @@ msgstr "Вижте цените"
 msgid "For investors & board · DataNaut"
 msgstr "За инвеститори и борд · DataNaut"
 
-#: landing/templates/landing/for_investors.html:11
+#: landing/templates/landing/for_investors.html:12
 msgid "A focused platform with clear ROI levers"
 msgstr "Фокусирана платформа с ясни лостове за възвръщаемост"
 
-#: landing/templates/landing/for_investors.html:13
+#: landing/templates/landing/for_investors.html:14
 msgid ""
 "Control you can demonstrate rather than assert. The value story is "
 "arithmetic: a subscription priced as a fraction of the savings it makes "
@@ -1164,22 +1145,22 @@ msgstr ""
 "стойността е аритметика: абонамент, който струва малка част от "
 "спестяванията, които прави видими."
 
-#: landing/templates/landing/for_investors.html:19
+#: landing/templates/landing/for_investors.html:20
 #: landing/templates/landing/for_trading_desks.html:19
 #: landing/templates/landing/home.html:269
 #: landing/templates/landing/industries.html:22
 msgid "View the platform"
 msgstr "Вижте платформата"
 
-#: landing/templates/landing/for_investors.html:20
+#: landing/templates/landing/for_investors.html:21
 msgid "Discuss investor use cases"
 msgstr "Обсъдете сценарии за инвеститори"
 
-#: landing/templates/landing/for_investors.html:31
+#: landing/templates/landing/for_investors.html:32
 msgid "Contracts-first"
 msgstr "Договорите на първо място"
 
-#: landing/templates/landing/for_investors.html:32
+#: landing/templates/landing/for_investors.html:33
 msgid ""
 "No dependence on reselling data. We have no commercial relationship with the"
 " vendors whose contracts we analyse — which is what makes the analysis "
@@ -1188,11 +1169,11 @@ msgstr ""
 "Не зависим от препродажба на данни. Нямаме търговски отношения с "
 "доставчиците, чиито договори анализираме — точно това прави анализа защитим."
 
-#: landing/templates/landing/for_investors.html:36
+#: landing/templates/landing/for_investors.html:37
 msgid "Legible value story"
 msgstr "Ясен аргумент за стойността"
 
-#: landing/templates/landing/for_investors.html:37
+#: landing/templates/landing/for_investors.html:38
 msgid ""
 "The subscription is a fraction of realised savings. If an assessment cannot "
 "show that, we say so — which keeps the pipeline honest and the churn low."
@@ -1200,11 +1181,11 @@ msgstr ""
 "Абонаментът е малка част от реализираните спестявания. Ако оценката не може "
 "да го покаже, го казваме — това държи продажбите честни и отлива нисък."
 
-#: landing/templates/landing/for_investors.html:41
+#: landing/templates/landing/for_investors.html:42
 msgid "Expandable roadmap"
 msgstr "Разширяема пътна карта"
 
-#: landing/templates/landing/for_investors.html:42
+#: landing/templates/landing/for_investors.html:43
 msgid ""
 "From cost visibility, to usage analytics, to an optimisation engine — each "
 "phase built on data the previous one already collects."
@@ -1213,10 +1194,14 @@ msgstr ""
 "оптимизация — всяка фаза стъпва върху данни, които предишната вече събира."
 
 #: landing/templates/landing/for_investors.html:48
+msgid "Product roadmap"
+msgstr "Продуктова пътна карта"
+
+#: landing/templates/landing/for_investors.html:49
 msgid "From initial assessment to long-term optimisation"
 msgstr "От първоначална оценка до дългосрочна оптимизация"
 
-#: landing/templates/landing/for_investors.html:50
+#: landing/templates/landing/for_investors.html:51
 msgid ""
 "Each phase earns the right to the next. The wedge is narrow on purpose: "
 "contract and spend visibility is a problem every firm recognises and few "
@@ -1226,11 +1211,15 @@ msgstr ""
 "видимостта на договорите и разходите е проблем, който всяка фирма разпознава"
 " и малко са решили."
 
-#: landing/templates/landing/for_investors.html:60
+#: landing/templates/landing/for_investors.html:61
 msgid "Phase 1 — initial wedge"
 msgstr "Фаза 1 — входна точка"
 
 #: landing/templates/landing/for_investors.html:62
+msgid "Contract & spend visibility"
+msgstr "Видимост на договори и разходи"
+
+#: landing/templates/landing/for_investors.html:63
 msgid ""
 "Import contracts, invoices and entitlement files. Normalised mapping by "
 "vendor, desk, user and entity, with exports for finance and compliance."
@@ -1239,11 +1228,17 @@ msgstr ""
 "съпоставяне по доставчик, бюро, потребител и юридическо лице, с експорти за "
 "финанси и съответствие."
 
-#: landing/templates/landing/for_investors.html:65
+#: landing/templates/landing/for_investors.html:66
 msgid "Phase 2 — platform"
 msgstr "Фаза 2 — платформа"
 
 #: landing/templates/landing/for_investors.html:67
+msgid "Usage & entitlement analytics"
+msgstr ""
+"Аналитика за използване и entitlement-и, която подпомага подновяванията и "
+"препазаруването."
+
+#: landing/templates/landing/for_investors.html:68
 msgid ""
 "Deeper duplicate and dormancy detection across vendors, what-if scenarios "
 "for consolidation, and APIs into internal BI tooling."
@@ -1251,11 +1246,15 @@ msgstr ""
 "По-задълбочено откриване на дублиране и неизползвани лицензи, сценарии за "
 "консолидация и API към вътрешни BI инструменти."
 
-#: landing/templates/landing/for_investors.html:70
+#: landing/templates/landing/for_investors.html:71
 msgid "Phase 3 — upside"
 msgstr "Фаза 3 — потенциал"
 
 #: landing/templates/landing/for_investors.html:72
+msgid "Optimisation engine"
+msgstr "Модул за оптимизация"
+
+#: landing/templates/landing/for_investors.html:73
 msgid ""
 "Data-driven recommendations at each renewal, automated alerts for licence "
 "breaches, and negotiation playbooks built from accumulated evidence."
@@ -1264,11 +1263,11 @@ msgstr ""
 " нарушения на лицензи и наръчници за преговори, изградени от натрупаните "
 "доказателства."
 
-#: landing/templates/landing/for_investors.html:78
+#: landing/templates/landing/for_investors.html:79
 msgid "Why the wedge holds"
 msgstr "Защо входната точка устоява"
 
-#: landing/templates/landing/for_investors.html:81
+#: landing/templates/landing/for_investors.html:82
 msgid ""
 "Once contract, invoice and entitlement history lives in one place, that "
 "record becomes the reference for procurement, finance and audit alike."
@@ -1276,7 +1275,7 @@ msgstr ""
 "Щом историята на договорите, фактурите и правата за достъп е на едно място, "
 "тя става отправна точка за снабдяване, финанси и одит."
 
-#: landing/templates/landing/for_investors.html:84
+#: landing/templates/landing/for_investors.html:85
 msgid ""
 "The switching cost is not the software. It is the reconciled history, which "
 "cannot be rebuilt retroactively by a competitor."
@@ -1284,7 +1283,7 @@ msgstr ""
 "Цената на смяната не е софтуерът. Тя е равнената история, която конкурент не"
 " може да възстанови със задна дата."
 
-#: landing/templates/landing/for_investors.html:87
+#: landing/templates/landing/for_investors.html:88
 msgid ""
 "Renewals recur annually, which makes the value recurring rather than a one-"
 "off cleanup."
@@ -1292,11 +1291,11 @@ msgstr ""
 "Подновяванията са всяка година, така че стойността е повтаряща се, а не "
 "еднократно почистване."
 
-#: landing/templates/landing/for_investors.html:93
+#: landing/templates/landing/for_investors.html:94
 msgid "Honest constraints"
 msgstr "Честни ограничения"
 
-#: landing/templates/landing/for_investors.html:96
+#: landing/templates/landing/for_investors.html:97
 msgid ""
 "Procurement cycles in banks are slow, and the first sale in any institution "
 "is measured in quarters rather than weeks."
@@ -1304,7 +1303,7 @@ msgstr ""
 "Процесите по снабдяване в банките са бавни и първата продажба във всяка "
 "институция се мери в тримесечия, а не в седмици."
 
-#: landing/templates/landing/for_investors.html:99
+#: landing/templates/landing/for_investors.html:100
 msgid ""
 "We would rather state that up front than model a pipeline that assumes "
 "otherwise."
@@ -1312,11 +1311,11 @@ msgstr ""
 "Предпочитаме да го кажем открито, вместо да моделираме продажби, които "
 "предполагат друго."
 
-#: landing/templates/landing/for_investors.html:111
+#: landing/templates/landing/for_investors.html:112
 msgid "Want the detail behind the model?"
 msgstr "Искате ли подробностите зад модела?"
 
-#: landing/templates/landing/for_investors.html:113
+#: landing/templates/landing/for_investors.html:114
 msgid ""
 "We are happy to walk through the assumptions, the pipeline and where the "
 "numbers are soft rather than firm."
@@ -1324,7 +1323,7 @@ msgstr ""
 "С удоволствие ще минем през допусканията, продажбите и къде числата са меки,"
 " а не твърди."
 
-#: landing/templates/landing/for_investors.html:117
+#: landing/templates/landing/for_investors.html:118
 msgid "About DataNaut"
 msgstr "За DataNaut"
 
@@ -1515,17 +1514,27 @@ msgstr ""
 "Бюрото запазва правото на вето. Платформата дава доказателствата за "
 "разговора, не самото решение."
 
+#: landing/templates/landing/for_trading_desks.html:102
+msgid ""
+"Savings come from licences the desk agrees to release after seeing the "
+"evidence, and from invoices that do not match the contract – those need no "
+"one's consent to correct."
+msgstr ""
+"Спестяванията идват от лицензите, които деск-ът се съгласи да освободи, след"
+" като види данните, и от фактури, които не съответстват на договора – за "
+"тяхната корекция не е нужно ничие съгласие."
+
 #: landing/templates/landing/for_trading_desks.html:113
 msgid "Start with the desks that argue most"
 msgstr "Започнете с бюрата, които спорят най-много"
 
 #: landing/templates/landing/for_trading_desks.html:115
 msgid ""
-"Pick the two vendors that cause the most friction between trading and "
-"procurement. That is usually where the evidence is most useful."
+"Pick the three vendors that cause the most friction between trading and "
+"procurement. The assessment takes six weeks, for a fixed fee."
 msgstr ""
-"Изберете двамата доставчици, които създават най-много търкания между "
-"търговията и снабдяването. Обикновено там доказателствата са най-полезни."
+"Изберете трите доставчика, които създават най-много търкания между "
+"търговията и снабдяването. Оценката отнема шест седмици, за фиксирана цена."
 
 #: landing/templates/landing/for_trading_desks.html:119
 msgid "See the method"
@@ -1550,13 +1559,13 @@ msgstr "Никоя от тях не съвпада."
 #: landing/templates/landing/home.html:20
 msgid ""
 "Contracts sit with legal. Invoices sit with finance. Who has access sits "
-"with each vendor. DataNaut reconciles all three into one ledger – software "
-"licences, market data, information services and mobile plans – so you see "
-"who actually uses what, and stop paying for what nobody uses."
+"with each vendor. DataNaut reconciles all three into one ledger – software, "
+"market data and information, mobile plans, subscriptions and cloud – so you "
+"see who actually uses what, and stop paying for what nobody uses."
 msgstr ""
-"Договорите са при юристите. Фактурите са във финансите. Кой има достъп знае "
-"само всеки доставчик. DataNaut свързва трите в един регистър – софтуерни "
-"лицензи, пазарни данни, информационни услуги и мобилни планове – за да "
+"Договорите са при юристите. Фактурите са във финансите. Кой има достъп – "
+"знае само доставчикът. DataNaut сверява трите в един регистър – софтуер, "
+"пазарни данни и информация, мобилни планове, абонаменти и облак – за да "
 "виждате кой реално какво ползва и да спрете да плащате за неизползваното."
 
 #: landing/templates/landing/home.html:28
@@ -1565,11 +1574,13 @@ msgstr "Вижте платформата"
 
 #: landing/templates/landing/home.html:31
 msgid ""
-"Engagements start with a focused assessment of your largest vendors. You get"
-" a quantified savings range before committing to a platform."
+"Engagements start with a fixed-fee assessment of your three largest vendors,"
+" completed in six weeks. You get a quantified savings range before "
+"committing to a platform."
 msgstr ""
-"Работата започва с оценка на най-големите ви доставчици. Получавате "
-"конкретен диапазон на спестяванията, преди да се ангажирате с платформата."
+"Работата започва с оценка на трите ви най-големи доставчика за фиксирана "
+"цена, завършена за шест седмици. Получавате остойностен диапазон на "
+"спестяванията, преди да се обвържете с платформа."
 
 #: landing/templates/landing/home.html:39
 msgid "Illustrative reconciliation report"
@@ -1762,7 +1773,7 @@ msgstr ""
 "заровени в клаузи, които никой не препрочита до седмицата на подновяването."
 
 #: landing/templates/landing/home.html:129
-#: landing/templates/landing/roi_calculator.html:259
+#: landing/templates/landing/roi_calculator.html:263
 msgid "Invoices"
 msgstr "Фактури"
 
@@ -2116,19 +2127,23 @@ msgstr "Бази данни и специализиран софтуер, куп
 msgid "Looking at it by role?"
 msgstr "Гледате от гледна точка на ролята си?"
 
+#: landing/templates/landing/home.html:328
+msgid "Investors &amp; board"
+msgstr "Инвеститори и борд"
+
 #: landing/templates/landing/home.html:336
 msgid "Start with your three largest vendors."
 msgstr "Започнете с трите си най-големи доставчика."
 
 #: landing/templates/landing/home.html:338
 msgid ""
-"Send us the contracts, last invoices and user lists for three vendors. We "
-"come back with a savings range and a way to phase the work around your "
-"teams."
+"Send us the contracts, last invoices and user lists for your three largest "
+"vendors. Within six weeks, for a fixed fee, we come back with a savings "
+"range and a way to phase the work around your teams."
 msgstr ""
-"Изпратете ни договорите, последните фактури и списъците с потребители за три"
-" доставчика. Връщаме ви диапазон на спестяванията и план за работа, "
-"съобразен с екипите ви."
+"Изпратете ни договорите, последните фактури и списъците с потребители на "
+"трите ви най-големи доставчика. До шест седмици, за фиксирана цена, се "
+"връщаме с диапазон на спестяванията и план за поетапна работа с екипите ви."
 
 #: landing/templates/landing/how_it_works.html:4
 msgid "How it works · DataNaut"
@@ -2321,11 +2336,11 @@ msgstr "Събиране и нормализиране"
 
 #: landing/templates/landing/how_it_works.html:126
 msgid ""
-"Selected contracts, invoices and entitlement files loaded and mapped to your"
-" entity and desk structure."
+"Contracts, invoices and user lists of your three largest vendors, mapped to "
+"your legal entities and departments."
 msgstr ""
-"Избрани договори, фактури и файлове с права, заредени и съпоставени със "
-"структурата ви от юридически лица и бюра."
+"Договори, фактури и списъци с потребители на трите ви най-големи доставчика,"
+" разпределени по юридически лица и отдели."
 
 #: landing/templates/landing/how_it_works.html:129
 msgid "Weeks 3–4"
@@ -2386,12 +2401,13 @@ msgid "Twelve months of invoices, in any format"
 msgstr "Фактури за дванадесет месеца, в какъвто и да е формат"
 
 #: landing/templates/landing/how_it_works.html:152
-msgid "A current entitlement export from each vendor"
-msgstr "Актуален експорт на правата за достъп от всеки доставчик"
+msgid "A current user list or usage export from each vendor"
+msgstr ""
+"Актуален списък с потребители или експорт на ползването от всеки доставчик"
 
 #: landing/templates/landing/how_it_works.html:153
-msgid "Your desk and legal entity structure"
-msgstr "Структурата ви от бюра и юридически лица"
+msgid "Your department and legal entity structure"
+msgstr "Структурата ви от отдели и юридически лица"
 
 #: landing/templates/landing/how_it_works.html:154
 msgid "An hour with someone who knows the history"
@@ -2411,10 +2427,11 @@ msgstr "Какво не правим"
 
 #: landing/templates/landing/how_it_works.html:166
 msgid ""
-"We are not a market data vendor or reseller, and we have no commercial "
-"relationship with the vendors whose contracts we help you analyse."
+"We are not a software or data vendor or a reseller, and we have no "
+"commercial relationship with the vendors whose contracts we help you "
+"analyse."
 msgstr ""
-"Не сме доставчик или препродавач на пазарни данни и нямаме търговски "
+"Не сме доставчик или дистрибутор на софтуер или данни и нямаме търговски "
 "отношения с доставчиците, чиито договори ви помагаме да анализирате."
 
 #: landing/templates/landing/how_it_works.html:169
@@ -2426,16 +2443,16 @@ msgstr ""
 " печелим от това да купувате повече."
 
 #: landing/templates/landing/how_it_works.html:181
-msgid "Start with a data cost assessment"
-msgstr "Започнете с оценка на разходите за данни"
+msgid "Start with a cost assessment"
+msgstr "Започнете с оценка на разходите"
 
 #: landing/templates/landing/how_it_works.html:183
 msgid ""
-"Two vendors, a handful of desks, a fixed scope. You get a quantified savings"
-" range before committing to a platform."
+"Your three largest vendors, six weeks, a fixed fee. You get a quantified "
+"savings range before committing to a platform."
 msgstr ""
-"Двама доставчици, няколко бюра, фиксиран обхват. Получавате количествен "
-"диапазон на спестяванията, преди да се ангажирате с платформа."
+"Трите ви най-големи доставчика, шест седмици, фиксирана цена. Получавате "
+"остойностен диапазон на спестяванията, преди да се обвържете с платформа."
 
 #: landing/templates/landing/industries.html:4
 msgid "Industries · DataNaut"
@@ -2760,18 +2777,16 @@ msgid "Cost assessment"
 msgstr "Оценка на разходите"
 
 #: landing/templates/landing/pricing.html:29
-msgid "Four to six weeks, focused on your three to five largest vendors."
-msgstr ""
-"Четири до шест седмици, фокусирани върху трите до петте ви най-големи "
-"доставчика."
+msgid "Six weeks, focused on your three largest vendors."
+msgstr "Шест седмици, фокус върху трите ви най-големи доставчика."
 
 #: landing/templates/landing/pricing.html:31
 msgid "Fixed fee"
 msgstr "Фиксирана цена"
 
 #: landing/templates/landing/pricing.html:31
-msgid "quoted on scope"
-msgstr "според обхвата"
+msgid "agreed before we start"
+msgstr "договорена преди старта"
 
 #: landing/templates/landing/pricing.html:33
 msgid "Contracts, invoices and user lists of the selected vendors"
@@ -3005,6 +3020,10 @@ msgstr ""
 msgid "Talk to us"
 msgstr "Пишете ни"
 
+#: landing/templates/landing/privacy.html:4
+msgid "Privacy policy · DataNaut"
+msgstr "Политика за поверителност · DataNaut"
+
 #: landing/templates/landing/roi_calculator.html:4
 msgid "Savings calculator · DataNaut"
 msgstr "Калкулатор на спестяванията · DataNaut"
@@ -3019,13 +3038,13 @@ msgstr "Колко от разходите ви за лицензи могат �
 
 #: landing/templates/landing/roi_calculator.html:115
 msgid ""
-"Enter what your company pays per year for software, data, mobile plans and "
-"subscriptions. You get an estimate of unused licences, double purchases and "
-"overbilling, in EUR."
+"Enter what your company pays per year for software, market data and "
+"information, mobile plans, subscriptions and cloud. You get an estimate of "
+"unused licences, double purchases and overbilling, in EUR."
 msgstr ""
-"Въведете колко плаща компанията ви годишно за софтуер, данни, мобилни "
-"планове и абонаменти. Получавате оценка на неизползваните лицензи, двойните "
-"покупки и надфактурирането в EUR."
+"Въведете колко плаща компанията ви годишно за софтуер, пазарни данни и "
+"информация, мобилни планове, абонаменти и облак. Получавате оценка на "
+"неизползваните лицензи, двойните покупки и надплащанията, в евро."
 
 #: landing/templates/landing/roi_calculator.html:130
 msgid "Example values are filled in. Replace them with your own."
@@ -3132,19 +3151,19 @@ msgstr "ime@kompania.bg"
 msgid "Send"
 msgstr "Изпрати"
 
-#: landing/templates/landing/roi_calculator.html:217
+#: landing/templates/landing/roi_calculator.html:221
 msgid "Export to Excel"
 msgstr "Експорт в Excel"
 
-#: landing/templates/landing/roi_calculator.html:218
+#: landing/templates/landing/roi_calculator.html:222
 msgid "Download PDF"
 msgstr "Изтегли PDF"
 
-#: landing/templates/landing/roi_calculator.html:223
+#: landing/templates/landing/roi_calculator.html:227
 msgid "Directional estimate."
 msgstr "Ориентировъчна оценка."
 
-#: landing/templates/landing/roi_calculator.html:224
+#: landing/templates/landing/roi_calculator.html:228
 msgid ""
 "The rates are typical for companies without continuous licence control. Your"
 " own contracts, invoices and user lists decide the real figure."
@@ -3152,15 +3171,15 @@ msgstr ""
 "Процентите са типични за компании без постоянен контрол на лицензите. "
 "Реалната сума зависи от вашите договори, фактури и списъци с потребители."
 
-#: landing/templates/landing/roi_calculator.html:231
+#: landing/templates/landing/roi_calculator.html:235
 msgid "How the money is recovered"
 msgstr "Как се връщат парите"
 
-#: landing/templates/landing/roi_calculator.html:235
+#: landing/templates/landing/roi_calculator.html:239
 msgid "One list"
 msgstr "Един списък"
 
-#: landing/templates/landing/roi_calculator.html:236
+#: landing/templates/landing/roi_calculator.html:240
 msgid ""
 "Contracts, invoices and the people holding each licence, from every vendor, "
 "in one ledger."
@@ -3168,11 +3187,11 @@ msgstr ""
 "Договори, фактури и хората с всеки лиценз, от всички доставчици, в един "
 "регистър."
 
-#: landing/templates/landing/roi_calculator.html:240
+#: landing/templates/landing/roi_calculator.html:244
 msgid "Check against usage"
 msgstr "Сверка с ползването"
 
-#: landing/templates/landing/roi_calculator.html:241
+#: landing/templates/landing/roi_calculator.html:245
 msgid ""
 "Usage exports and the staff list show unused seats, leavers and products "
 "bought twice, each with its annual cost."
@@ -3180,11 +3199,11 @@ msgstr ""
 "Експортите за ползване и списъкът със служители показват неизползвани "
 "лицензи, напуснали и двойни покупки – всяко с годишната си цена."
 
-#: landing/templates/landing/roi_calculator.html:245
+#: landing/templates/landing/roi_calculator.html:249
 msgid "Keep it under control"
 msgstr "Контрол занапред"
 
-#: landing/templates/landing/roi_calculator.html:246
+#: landing/templates/landing/roi_calculator.html:250
 msgid ""
 "Access requests approved by the line manager, reminders before every notice "
 "date, invoices checked against the contract."
@@ -3192,99 +3211,107 @@ msgstr ""
 "Заявки за достъп с одобрение от прекия ръководител, напомняне преди всеки "
 "срок за предизвестие, фактури, сверени с договора."
 
-#: landing/templates/landing/roi_calculator.html:252
+#: landing/templates/landing/roi_calculator.html:256
 msgid "Today vs with DataNaut"
 msgstr "Днес и с DataNaut"
 
-#: landing/templates/landing/roi_calculator.html:255
+#: landing/templates/landing/roi_calculator.html:259
 msgid "Today"
 msgstr "Днес"
 
-#: landing/templates/landing/roi_calculator.html:255
+#: landing/templates/landing/roi_calculator.html:259
 msgid "With DataNaut"
 msgstr "С DataNaut"
 
-#: landing/templates/landing/roi_calculator.html:257
+#: landing/templates/landing/roi_calculator.html:261
 msgid "Licence review"
 msgstr "Преглед на лицензите"
 
-#: landing/templates/landing/roi_calculator.html:257
+#: landing/templates/landing/roi_calculator.html:261
 msgid "Any time, from the last usage export"
 msgstr "По всяко време, от последния експорт за ползване"
 
-#: landing/templates/landing/roi_calculator.html:258
+#: landing/templates/landing/roi_calculator.html:262
 msgid "Found at renewal, if at all"
 msgstr "Откриват се при подновяване, ако изобщо"
 
-#: landing/templates/landing/roi_calculator.html:258
+#: landing/templates/landing/roi_calculator.html:262
 msgid "Listed with their annual cost in EUR"
 msgstr "Списък с годишната им цена в EUR"
 
-#: landing/templates/landing/roi_calculator.html:259
+#: landing/templates/landing/roi_calculator.html:263
 msgid "Paid as they arrive"
 msgstr "Плащат се както пристигнат"
 
-#: landing/templates/landing/roi_calculator.html:259
+#: landing/templates/landing/roi_calculator.html:263
 msgid "Checked against the contracted price"
 msgstr "Сверени с договорената цена"
 
-#: landing/templates/landing/roi_calculator.html:260
+#: landing/templates/landing/roi_calculator.html:264
 msgid "Renewals"
 msgstr "Подновявания"
 
-#: landing/templates/landing/roi_calculator.html:260
+#: landing/templates/landing/roi_calculator.html:264
 msgid "Roll over when the notice date is missed"
 msgstr "Подновяват се автоматично, ако срокът за предизвестие се изпусне"
 
-#: landing/templates/landing/roi_calculator.html:260
+#: landing/templates/landing/roi_calculator.html:264
 msgid "Reminder before every notice date"
 msgstr "Напомняне преди всеки срок за предизвестие"
 
-#: landing/templates/landing/roi_calculator.html:261
+#: landing/templates/landing/roi_calculator.html:265
 msgid "Cost by department"
 msgstr "Разходи по отдели"
 
-#: landing/templates/landing/roi_calculator.html:261
+#: landing/templates/landing/roi_calculator.html:265
 msgid "Rebuilt by hand for the budget"
 msgstr "Сглобяват се на ръка за бюджета"
 
-#: landing/templates/landing/roi_calculator.html:261
+#: landing/templates/landing/roi_calculator.html:265
 msgid "Allocated automatically, exported to Excel"
 msgstr "Разпределят се автоматично, с експорт в Excel"
 
-#: landing/templates/landing/roi_calculator.html:285
+#: landing/templates/landing/roi_calculator.html:289
 msgid "Rarely or never"
 msgstr "Рядко или никога"
 
-#: landing/templates/landing/roi_calculator.html:285
+#: landing/templates/landing/roi_calculator.html:289
 msgid "Once a year, by hand in a spreadsheet"
 msgstr "Веднъж годишно, на ръка в Excel"
 
-#: landing/templates/landing/roi_calculator.html:285
+#: landing/templates/landing/roi_calculator.html:289
 msgid "In a tool, per vendor"
 msgstr "В инструмент, по доставчици"
 
-#: landing/templates/landing/roi_calculator.html:286 landing/views.py:79
+#: landing/templates/landing/roi_calculator.html:290 landing/views.py:81
 msgid "Please enter a valid work email."
 msgstr "Моля, въведете валиден служебен имейл."
 
-#: landing/templates/landing/roi_calculator.html:287
+#: landing/templates/landing/roi_calculator.html:291 landing/views.py:83
+msgid "Please confirm that you have read the privacy policy."
+msgstr "Моля, потвърдете, че сте прочели политиката за поверителност."
+
+#: landing/templates/landing/roi_calculator.html:292
 msgid "Thank you. We will contact you within one business day."
 msgstr "Благодарим ви. Ще се свържем с вас до един работен ден."
 
-#: landing/templates/landing/roi_calculator.html:288
+#: landing/templates/landing/roi_calculator.html:293
 msgid "Could not send the request. Please use the contact page instead."
 msgstr "Заявката не беше изпратена. Моля, използвайте страницата за контакт."
 
-#: landing/templates/landing/roi_calculator.html:289
+#: landing/templates/landing/roi_calculator.html:294
 msgid "The file could not be created. Please try again."
 msgstr "Файлът не можа да бъде създаден. Опитайте отново."
 
-#: landing/views.py:73
+#: landing/templates/landing/terms.html:4
+msgid "Terms of use · DataNaut"
+msgstr "Условия за ползване · DataNaut"
+
+#: landing/views.py:75
 msgid "Please enter your name."
 msgstr "Моля, въведете името си."
 
-#: landing/views.py:75
+#: landing/views.py:77
 msgid "Please enter your company."
 msgstr "Моля, въведете фирмата си."
 
