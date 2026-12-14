@@ -36,530 +36,145 @@
       color:var(--dn-muted);
     }
 
-    @media (max-width: 991px){
-      .reports-metrics{ margin-bottom: 12px; }
-    }
+    .dn-scope{font-size:.85rem;color:var(--dn-muted);border:1px solid var(--dn-border, #ddd);padding:6px 10px;background:#fff}
+    .dn-scope-limited{border-color:#e3120b;color:var(--dn-strong)}
+    .dn-scope-label{text-transform:uppercase;letter-spacing:.1em;font-size:.7rem;margin-right:4px}
+    .dn-total-row td{font-weight:600;border-top:2px solid var(--dn-strong, #121212)}
+    .dn-status{display:inline-block;padding:1px 8px;font-size:.78rem;font-weight:600;border:1px solid currentColor;white-space:nowrap}
+    .dn-st-bad{color:#c0150c}.dn-st-warn{color:#a15c00}.dn-st-ok{color:#1d7a46}.dn-st-muted{color:#5b6168}
   </style>
 {% endblock %}
 
 {% block content %}
 <div class="page">
 
-  <div class="page-header mb-3 d-flex flex-wrap justify-content-between align-items-end">
-    <div class="mb-2">
+  <div class="page-header mb-3 d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div>
       <h1 class="page-title">Reports</h1>
-      <p class="page-subtitle mb-0">
-        Structured exports based on your contracts, invoices, vendors and user access.
-        Nothing here changes live data.
-      </p>
+      <p class="page-subtitle mb-0">Ready-made reports in EUR. Every report exports to Excel and CSV with the same numbers you see.</p>
     </div>
-    <div class="text-end small portal-card-muted mb-1">
-      <div><strong>{{ available_reports|length }}</strong> ready-made reports in this workspace.</div>
-      <div>All exports are CSV – safe to share with finance, procurement and IT stakeholders.</div>
+    <div class="dn-scope {% if not scope.full %}dn-scope-limited{% endif %}">
+      <span class="dn-scope-label">Showing</span> {{ scope.label }}
     </div>
   </div>
 
+  {% if not scope.full and not scope.cost_centers %}
+    <div class="alert alert-warning">No departments are assigned to you yet. Ask an Administrator to set your departments under Users.</div>
+  {% endif %}
+
   {# ============================= OVERVIEW ============================= #}
   {% if active_view == "overview" %}
-
-    {# summary metric row #}
-    <div class="reports-metrics">
-      <div class="row g-3">
-        <div class="col-md-4">
-          <div class="reports-metric-card">
-            <div class="reports-metric-label">Catalog</div>
-            <div class="reports-metric-value">
-              {{ available_reports|length }} reports
-            </div>
-            <div class="reports-metric-sub">
-              Coverage across contracts, invoices, vendors, users and self-service access.
-            </div>
+    <div class="row g-3">
+      {% for r in available_reports %}
+        <div class="col-md-6 col-xl-4">
+          <div class="portal-card h-100 d-flex flex-column">
+            <div class="section-title mb-1" style="font-size:1.05rem;">{{ r.name }}</div>
+            <p class="portal-card-muted mb-3 flex-grow-1">{{ r.description }}</p>
+            <div><a href="{{ r.url }}" class="dn-btn-primary btn-sm">Open report</a></div>
           </div>
         </div>
-        <div class="col-md-4">
-          <div class="reports-metric-card">
-            <div class="reports-metric-label">Data domains</div>
-            <div class="reports-metric-value">
-              Spend · Inventory · Usage
-            </div>
-            <div class="reports-metric-sub">
-              Use reports as a stable source of truth for management packs and audits.
-            </div>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="reports-metric-card">
-            <div class="reports-metric-label">Exports &amp; sharing</div>
-            <div class="reports-metric-value">
-              CSV ready
-            </div>
-            <div class="reports-metric-sub">
-              Filters in the UI are fully reflected in the exported files, no hidden logic.
-            </div>
-          </div>
-        </div>
-      </div>
+      {% endfor %}
     </div>
 
-    {# catalog tiles #}
-    <div class="page-section">
-      <div class="row g-3">
-        {% for report in available_reports %}
-          <div class="col-md-6 col-xl-4">
-            <div class="portal-card h-100">
-              <div class="section-eyebrow mb-1">Report</div>
-              <div class="section-title mb-1" style="font-size:1.05rem;">
-                {{ report.name }}
-              </div>
-              <p class="portal-card-muted mb-3">
-                {{ report.description }}
-              </p>
-              {% if report.url %}
-                <a href="{{ report.url }}" class="dn-btn-primary btn-sm">
-                  Open report
-                </a>
-              {% else %}
-                <button type="button" class="dn-btn-primary btn-sm" disabled>
-                  Planned
-                </button>
-              {% endif %}
-            </div>
-          </div>
-        {% endfor %}
-      </div>
-    </div>
-
-  {# ========================= USERS · ACCESS COST ====================== #}
-  {% elif active_view == "users_cost" %}
+  {# ============================ REPORT =============================== #}
+  {% elif report %}
     <div class="portal-card mb-3">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <div>
-          <div class="section-eyebrow mb-1">Users</div>
-          <div class="section-title" style="font-size:1.15rem;">Access cost by user</div>
-          <p class="portal-card-muted mb-1">
-            Each row shows a user, number of active services and estimated run-rate based on service list prices.
-          </p>
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-2">
+        <div style="flex:1 1 420px;min-width:0">
+          <div class="section-eyebrow mb-1">{{ report.eyebrow }}</div>
+          <div class="section-title" style="font-size:1.15rem;">{{ report.title }}</div>
+          <p class="portal-card-muted mb-0">{{ report.description }}</p>
         </div>
-        <div>
-          <a href="?view=users_cost&export=csv" class="btn btn-ghost btn-sm">
-            Export CSV
-          </a>
+        <div class="d-flex gap-2 flex-shrink-0">
+          <a href="?{{ request.GET.urlencode }}&export=xlsx" class="btn-add dn-keep text-nowrap">Export Excel</a>
+          <a href="?{{ request.GET.urlencode }}&export=csv" class="btn btn-ghost btn-sm text-nowrap">CSV</a>
         </div>
       </div>
 
-      {% if user_cost_rows %}
-        <div class="reports-table-toolbar">
-          <span>Rows per view:</span>
-          <select class="form-select form-select-sm dn-rows-select"
-                  data-rows-control
-                  data-target="users-cost-table">
-            <option value="10">10</option>
-            <option value="20">20</option>
-            <option value="30" selected>30</option>
-            <option value="40">40</option>
-            <option value="50">50</option>
-            <option value="0">All</option>
+      {% if report.code == "services_catalog" %}
+        <form method="get" class="d-flex flex-wrap gap-2 align-items-center my-3">
+          <input type="hidden" name="view" value="services_catalog">
+          <input class="form-control form-control-sm" style="max-width:260px" name="q" value="{{ report.filters.q }}" placeholder="Vendor, service or code">
+          <select class="form-select form-select-sm" style="max-width:160px" name="status" onchange="this.form.submit()">
+            <option value="active" {% if report.filters.status == "active" %}selected{% endif %}>Active services</option>
+            <option value="closed" {% if report.filters.status == "closed" %}selected{% endif %}>Closed services</option>
+            <option value="all" {% if report.filters.status == "all" %}selected{% endif %}>All services</option>
           </select>
+          <button class="btn btn-ghost btn-sm" type="submit">Show</button>
+        </form>
+      {% elif report.code == "contracts_renewals" %}
+        <div class="d-flex gap-3 my-3 small">
+          <a class="{% if report.filters.show != 'all' %}fw-semibold text-decoration-none{% endif %}" href="?view=contracts_renewals">Running contracts</a>
+          <a class="{% if report.filters.show == 'all' %}fw-semibold text-decoration-none{% endif %}" href="?view=contracts_renewals&show=all">All, including ended</a>
         </div>
+      {% elif report.code == "licence_usage" %}
+        <div class="d-flex gap-3 my-3 small">
+          {% for key, label in usage_filters %}
+            <a class="{% if report.filters.status == key %}fw-semibold text-decoration-none{% endif %}" href="?view=licence_usage{% if key != 'all' %}&status={{ key }}{% endif %}">{{ label }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
 
+      {% if report.summary %}
+        <div class="d-flex flex-wrap gap-4 my-3">
+          {% for label, value, kind in report.summary %}
+            <div>
+              <div class="metric-label">{{ label }}</div>
+              <div class="metric-value" style="font-size:1.35rem">{% if kind == "eur" %}€{{ value|amount:0 }}{% else %}{{ value }}{% endif %}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if report.rows %}
         <div class="table-responsive reports-table-shell">
-          <table id="users-cost-table" class="portal-table">
+          <table class="portal-table align-middle">
             <thead>
               <tr>
-                <th>User</th>
-                <th>Full name</th>
-                <th>Cost center</th>
-                <th class="text-end"># services</th>
-                <th class="text-end">Estimated cost</th>
+                {% for c in report.web_columns %}
+                  <th class="{% if c.kind == 'eur' or c.kind == 'int' or c.kind == 'pct' %}text-end{% endif %}">{{ c.label }}</th>
+                {% endfor %}
               </tr>
             </thead>
             <tbody>
-              {% for row in user_cost_rows %}
+              {% for row in report.rows %}
                 <tr>
-                  <td>{{ row.username }}</td>
-                  <td>{{ row.full_name|default:"—" }}</td>
-                  <td class="cell-muted">
-                    {% if row.cost_center %}
-                      {{ row.cost_center.code }} · {{ row.cost_center.name }}
-                    {% else %}
-                      — 
-                    {% endif %}
-                  </td>
-                  <td class="text-end">{{ row.services_count }}</td>
-                  <td class="text-end">
-                    {% if row.currency == "Mixed" %}
-                      Mixed currencies
-                    {% elif row.currency %}
-                      {{ row.total_cost|amount }} {{ row.currency }}
-                    {% else %}
-                      — 
-                    {% endif %}
-                  </td>
+                  {% for c in report.web_columns %}
+                    {% with v=row|report_value:c.key %}
+                      {% include "portal/_report_cell.html" %}
+                    {% endwith %}
+                  {% endfor %}
                 </tr>
               {% endfor %}
             </tbody>
-          </table>
-        </div>
-        <p class="table-caption">
-          Costs are indicative and based on service list prices; discounts and invoice timing are not applied.
-        </p>
-      {% else %}
-        <div class="empty">
-          No active service assignments found. Once users have services assigned, this report will populate automatically.
-        </div>
-      {% endif %}
-    </div>
-
-  {# ======================== SERVICES CATALOG (PRICING) ================ #}
-  {% elif active_view == "services_catalog" %}
-    <div class="portal-card mb-3">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-          <div class="section-eyebrow mb-1">Services</div>
-          <div class="section-title" style="font-size:1.15rem;">Services catalog (pricing)</div>
-          <p class="portal-card-muted mb-1">
-            Flat list of services with vendor, category and list price. Use the filters to narrow down by vendor or status.
-          </p>
-        </div>
-        <div>
-          <a href="?view=services_catalog&export=csv" class="btn btn-ghost btn-sm">
-            Export CSV
-          </a>
-        </div>
-      </div>
-
-      <form method="get" class="row g-2 mb-3">
-        <input type="hidden" name="view" value="services_catalog">
-
-        <div class="col-md-6">
-          <label class="form-label small text-uppercase text-muted" style="letter-spacing:.08em;">
-            Search
-          </label>
-          <input type="text"
-                 name="q"
-                 class="form-control form-control-sm"
-                 placeholder="Filter by service, vendor or category..."
-                 value="{{ request.GET.q|default_if_none:'' }}">
-        </div>
-
-        <div class="col-md-3">
-          <label class="form-label small text-uppercase text-muted" style="letter-spacing:.08em;">
-            Status
-          </label>
-          <select name="status" class="form-select form-select-sm">
-            <option value="" {% if not request.GET.status %}selected{% endif %}>All</option>
-            <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active</option>
-            <option value="closed" {% if request.GET.status == 'closed' %}selected{% endif %}>Closed</option>
-          </select>
-        </div>
-
-        <div class="col-md-3 d-flex align-items-end justify-content-md-end gap-2">
-          <button type="submit" class="btn btn-ghost btn-sm">Apply</button>
-          <a href="?view=services_catalog" class="btn btn-ghost btn-sm">Reset</a>
-        </div>
-      </form>
-
-      {% if services_catalog_rows %}
-        <div class="reports-table-toolbar">
-          <span>Rows per view:</span>
-          <select class="form-select form-select-sm dn-rows-select"
-                  data-rows-control
-                  data-target="services-catalog-table">
-            <option value="10">10</option>
-            <option value="20">20</option>
-            <option value="30" selected>30</option>
-            <option value="40">40</option>
-            <option value="50">50</option>
-            <option value="0">All</option>
-          </select>
-        </div>
-
-        <div class="table-responsive reports-table-shell">
-          <table id="services-catalog-table" class="portal-table">
-            <thead>
-              <tr>
-                <th>Service</th>
-                <th>Code</th>
-                <th>Vendor</th>
-                <th>Category</th>
-                <th>Status</th>
-                <th>List price</th>
-                <th>Currency</th>
-                <th>Billing period</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for row in services_catalog_rows %}
-                <tr>
-                  <td>{{ row.service_name }}</td>
-                  <td class="cell-muted">{{ row.service_code|default:"—" }}</td>
-                  <td>{{ row.vendor_name|default:"—" }}</td>
-                  <td class="cell-muted">{{ row.category|default:"—" }}</td>
-                  <td>{{ row.status }}</td>
-                  <td>{{ row.list_price|amount }}</td>
-                  <td>{{ row.currency|default:"—" }}</td>
-                  <td class="cell-muted">{{ row.billing_period|default:"—" }}</td>
+            {% if report.totals %}
+              <tfoot>
+                <tr class="dn-total-row">
+                  {% for c in report.web_columns %}
+                    {% with v=report.totals|report_value:c.key %}
+                      {% if v is None or v == "" %}<td></td>{% else %}{% include "portal/_report_cell.html" %}{% endif %}
+                    {% endwith %}
+                  {% endfor %}
                 </tr>
-              {% endfor %}
-            </tbody>
+              </tfoot>
+            {% endif %}
           </table>
         </div>
-        <p class="table-caption">
-          Use search and status filters above to focus on a subset of services. Export CSV respects the same filters.
-        </p>
       {% else %}
-        <div class="empty">
-          No services match the current filters.
-        </div>
+        <div class="empty mt-3">{{ report.empty }}</div>
       {% endif %}
+
+      {% for n in report.notes %}
+        <p class="table-caption mb-1">{{ n }}</p>
+      {% endfor %}
     </div>
 
-  {# ======================= CONTRACTS RENEWALS SCHEDULE ================= #}
-  {% elif active_view == "contracts_renewals" %}
-    <div class="portal-card mb-3">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-          <div class="section-eyebrow mb-1">Contracts</div>
-          <div class="section-title" style="font-size:1.15rem;">Contracts renewals schedule</div>
-          <p class="portal-card-muted mb-1">
-            Upcoming contract renewals with annual value and simple risk flags. Sorted by renewal date.
-          </p>
-        </div>
-        <div>
-          <a href="?view=contracts_renewals&export=csv" class="btn btn-ghost btn-sm">
-            Export CSV
-          </a>
-        </div>
-      </div>
-
-      {% if contracts_renewals_rows %}
-        <div class="reports-table-toolbar">
-          <span>Rows per view:</span>
-          <select class="form-select form-select-sm dn-rows-select"
-                  data-rows-control
-                  data-target="contracts-renewals-table">
-            <option value="10">10</option>
-            <option value="20">20</option>
-            <option value="30" selected>30</option>
-            <option value="40">40</option>
-            <option value="50">50</option>
-            <option value="0">All</option>
-          </select>
-        </div>
-
-        <div class="table-responsive reports-table-shell">
-          <table id="contracts-renewals-table" class="portal-table">
-            <thead>
-              <tr>
-                <th>Contract</th>
-                <th>Service</th>
-                <th>Vendor</th>
-                <th>Legal entity</th>
-                <th>Start date</th>
-                <th>End date</th>
-                <th>Status</th>
-                <th>Annual value</th>
-                <th>Currency</th>
-                <th>Risk</th>
-                <th>Days to renewal</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for row in contracts_renewals_rows %}
-                <tr>
-                  <td>{{ row.contract_code }}</td>
-                  <td>{{ row.service_name|default:"—" }}</td>
-                  <td>{{ row.vendor_name|default:"—" }}</td>
-                  <td class="cell-muted">{{ row.legal_entity|default:"—" }}</td>
-                  <td>{{ row.start_date|date:"Y-m-d"|default:"—" }}</td>
-                  <td>{{ row.end_date|date:"Y-m-d"|default:"—" }}</td>
-                  <td>{{ row.status|default:"—" }}</td>
-                  <td>{{ row.annual_value|amount }}</td>
-                  <td>{{ row.currency|default:"—" }}</td>
-                  <td>
-                    {% if row.risk_flag %}
-                      {% with flag=row.risk_flag|lower %}
-                        {% if "high" in flag %}
-                          <span class="risk-badge risk-high">High</span>
-                        {% elif "med" in flag %}
-                          <span class="risk-badge risk-medium">Medium</span>
-                        {% elif "low" in flag %}
-                          <span class="risk-badge risk-low">Low</span>
-                        {% else %}
-                          <span class="risk-badge">{{ row.risk_flag }}</span>
-                        {% endif %}
-                      {% endwith %}
-                    {% else %}
-                      — 
-                    {% endif %}
-                  </td>
-                  <td class="text-end">
-                    {% if row.days_to_renewal is not None %}
-                      {{ row.days_to_renewal }}
-                    {% else %}
-                      — 
-                    {% endif %}
-                  </td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-        <p class="table-caption">
-          Rows are ordered by end date. Days to renewal are calculated relative to today; negative values indicate past expiry.
-        </p>
-      {% else %}
-        <div class="empty">
-          No contracts found for the renewals schedule.
-        </div>
-      {% endif %}
-    </div>
-
-  {# ========================= VENDOR SPEND BY YEAR ====================== #}
-  {% elif active_view == "vendor_spend_year" %}
-    <div class="portal-card mb-3">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-          <div class="section-eyebrow mb-1">Vendors</div>
-          <div class="section-title" style="font-size:1.15rem;">Vendor spend by year</div>
-          <p class="portal-card-muted mb-1">
-            Yearly spend per vendor based on your invoice data. This view will later power the spend widgets on the main dashboard.
-          </p>
-        </div>
-        <div>
-          <a href="?view=vendor_spend_year&export=csv" class="btn btn-ghost btn-sm">
-            Export CSV
-          </a>
-        </div>
-      </div>
-
-      {% if vendor_spend_rows %}
-        <div class="reports-table-toolbar">
-          <span>Rows per view:</span>
-          <select class="form-select form-select-sm dn-rows-select"
-                  data-rows-control
-                  data-target="vendor-spend-table">
-            <option value="10">10</option>
-            <option value="20">20</option>
-            <option value="30" selected>30</option>
-            <option value="40">40</option>
-            <option value="50">50</option>
-            <option value="0">All</option>
-          </select>
-        </div>
-
-        <div class="table-responsive reports-table-shell">
-          <table id="vendor-spend-table" class="portal-table">
-            <thead>
-              <tr>
-                <th>Year</th>
-                <th>Vendor</th>
-                <th>Currency</th>
-                <th class="text-end">Total spend</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for row in vendor_spend_rows %}
-                <tr>
-                  <td>{{ row.year }}</td>
-                  <td>{{ row.vendor_name }}</td>
-                  <td>{{ row.currency|default:"—" }}</td>
-                  <td class="text-end">{{ row.total_spend|amount }}</td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-        <p class="table-caption">
-          One row per vendor and fiscal year. Multi-currency datasets will be surfaced as separate currency lines until FX logic is added.
-        </p>
-      {% else %}
-        <div class="empty">
-          This report shell is ready, but spend aggregation has not been wired to your invoice data yet.
-          Once we connect the invoices model, you will see vendor × year totals here and in the dashboard widgets.
-        </div>
-      {% endif %}
-    </div>
-
-  {# ======================= USER ACTIVITY TIMELINE ====================== #}
-  {% elif active_view == "user_activity_timeline" %}
-    <div class="portal-card mb-3">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-          <div class="section-eyebrow mb-1">Usage</div>
-          <div class="section-title" style="font-size:1.15rem;">User activity timeline</div>
-          <p class="portal-card-muted mb-1">
-            High-level activity timeline per user – logins, service usage and dormant periods.
-            This view will feed the Usage overview panel on the main dashboard.
-          </p>
-        </div>
-        <div>
-          <a href="?view=user_activity_timeline&export=csv" class="btn btn-ghost btn-sm">
-            Export CSV
-          </a>
-        </div>
-      </div>
-
-      {% if user_activity_rows %}
-        <div class="reports-table-toolbar">
-          <span>Rows per view:</span>
-          <select class="form-select form-select-sm dn-rows-select"
-                  data-rows-control
-                  data-target="user-activity-table">
-            <option value="10">10</option>
-            <option value="20">20</option>
-            <option value="30" selected>30</option>
-            <option value="40">40</option>
-            <option value="50">50</option>
-            <option value="0">All</option>
-          </select>
-        </div>
-
-        <div class="table-responsive reports-table-shell">
-          <table id="user-activity-table" class="portal-table">
-            <thead>
-              <tr>
-                <th>User</th>
-                <th>Full name</th>
-                <th>Last activity</th>
-                <th>Active days (90d)</th>
-                <th>Dormant since</th>
-                <th>Services used</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for row in user_activity_rows %}
-                <tr>
-                  <td>{{ row.username }}</td>
-                  <td>{{ row.full_name|default:"—" }}</td>
-                  <td>{{ row.last_activity|date:"Y-m-d H:i"|default:"—" }}</td>
-                  <td>{{ row.active_days_90d|default:"—" }}</td>
-                  <td>{{ row.dormant_since|date:"Y-m-d"|default:"—" }}</td>
-                  <td class="cell-muted">{{ row.services_summary|default:"—" }}</td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-        <p class="table-caption">
-          The final implementation will aggregate activity from provisioning, access assignments and usage logs.
-          For now the structure is in place and ready to plug into live data.
-        </p>
-      {% else %}
-        <div class="empty">
-          The timeline layout is ready, but user activity is not yet connected to live usage logs.
-          Once we wire the usage models, you will see per-user activity and dormancy signals here.
-        </div>
-      {% endif %}
-    </div>
-
-  {# ============================== BUILDER ============================== #}
   {% elif active_view == "builder" %}
     <div class="portal-card mb-3">
       <div class="section-eyebrow mb-1">Builder</div>
       <div class="section-title" style="font-size:1.15rem;">Report builder</div>
       <p class="portal-card-muted mb-3">
-        Choose a dataset, tweak columns and per-column filters, then export the result as CSV.
+        Choose a dataset, tweak columns and per-column filters, then export the result to Excel or CSV.
         Use <strong>Users &amp; profiles</strong> for user master data, or
         <strong>User · services</strong> for a flat access matrix users × services.
       </p>
@@ -584,8 +199,11 @@
           <button class="btn btn-ghost btn-sm me-1" type="submit">
             Refresh
           </button>
+          <button class="btn-add dn-keep btn-sm" type="submit" name="export" value="xlsx">
+            Export Excel
+          </button>
           <button class="btn btn-ghost btn-sm" type="submit" name="export" value="csv">
-            Export CSV
+            CSV
           </button>
         </div>
 
@@ -674,7 +292,7 @@
         </div>
         <p class="table-caption">
           Showing {{ builder_preview_count }} of {{ builder_total_count }} rows (preview limit: {{ builder_preview_limit }}).
-          Export CSV uses the same dataset, filters and selected columns for the full dataset.
+          Exports use the same dataset, filters and selected columns for the full dataset.
         </p>
       {% else %}
         <div class="empty">

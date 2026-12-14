@@ -323,6 +323,18 @@
                     </select>
                   </div>
 
+                  {% if is_org_admin %}
+                  <div class="col-md-12">
+                    <input type="hidden" name="departments_submitted" value="1">
+                    <label class="form-label small text-muted">Departments in reports <span class="text-muted">(Department heads only – hold Ctrl to pick several)</span></label>
+                    <select class="form-select form-select-sm" name="report_departments" multiple size="4">
+                      {% for cc in cost_center_options %}
+                        <option value="{{ cc.pk }}" {% if cc in selected_user.profile.report_departments.all %}selected{% endif %}>{{ cc.code }} – {{ cc.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  {% endif %}
+
                   <div class="col-md-6">
                     <label class="form-label small text-muted">Full name</label>
                     <input class="form-control form-control-sm" name="full_name" value="{{ selected_user.profile.full_name|default_if_none:'' }}">

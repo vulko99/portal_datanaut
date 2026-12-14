@@ -176,16 +176,19 @@ class UserProfile(TenantModel):
     ROLE_EDITOR = "editor"
     ROLE_VIEWER = "viewer"
     ROLE_REQUESTER = "requester"
+    ROLE_HEAD = "head"
     ROLE_CHOICES = [
         (ROLE_ADMIN, "Administrator"),
         (ROLE_EDITOR, "Editor"),
         (ROLE_VIEWER, "Viewer"),
+        (ROLE_HEAD, "Department head"),
         (ROLE_REQUESTER, "Requester"),
     ]
     ROLE_HELP = {
         ROLE_ADMIN: "Everything, including users, roles and deleting records.",
         ROLE_EDITOR: "Manages vendors, services, contracts, invoices, imports and access approvals.",
         ROLE_VIEWER: "Sees all data and reports and can export; cannot change anything.",
+        ROLE_HEAD: "Reports for their own departments only, plus the Provisioning Hub.",
         ROLE_REQUESTER: "Only the Provisioning Hub: requests access to services for themselves.",
     }
 
@@ -220,6 +223,11 @@ class UserProfile(TenantModel):
         blank=True,
         related_name="team_members",
         help_text="Direct manager of this user.",
+    )
+    report_departments = models.ManyToManyField(
+        CostCenter, blank=True, related_name="report_heads",
+        verbose_name="Departments in reports",
+        help_text="Department heads see reports only for users and costs of these cost centers.",
     )
     location = models.CharField(
         max_length=255,

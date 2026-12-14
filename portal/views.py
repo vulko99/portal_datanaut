@@ -9,6 +9,7 @@ from collections import defaultdict
 
 from django.contrib.auth.models import User
 from . import provisioning as prov
+from . import reports as reports_mod
 from .models import Invoice, InvoiceLine, Service, Vendor, Contract, CostCenter
 from django.contrib import messages
 from django.contrib.auth import logout
@@ -3386,6 +3387,9 @@ def users_list(request):
         elif hasattr(profile, "phone"):
             profile.phone = phone_number
         profile.save()
+        if is_portal_admin(request.user) and "departments_submitted" in request.POST:
+            dept_ids = [int(x) for x in request.POST.getlist("report_departments") if str(x).isdigit()]
+            profile.report_departments.set(CostCenter.objects.filter(pk__in=dept_ids))
 
         after = _user_snapshot(user_obj, profile)
         changes = _diff_snapshots(before, after)
@@ -4480,47 +4484,32 @@ def provisioning_access_remove(request, service_pk: int):
 @login_required
 def report_center(request):
     """
-    Reports Center.
-
-    - view=overview               -> картите с наличните репорти
-    - view=users_cost             -> Users · access cost
-    - view=services_catalog       -> Services catalog (pricing)
-    - view=contracts_renewals     -> Contracts renewals schedule
-    - view=vendor_spend_year      -> Vendor spend by year (Invoice-based)
-    - view=user_activity_timeline -> User activity timeline (logins + access)
-    - view=builder                -> generic табличен report builder
+    Reports center: ready-made reports (portal.reports) and the report builder.
+    ?view=<code>, ?export=xlsx|csv. Department heads see only their departments.
     """
+    scope = reports_mod.scope_for(request)
     active_view = (request.GET.get("view") or "overview").strip() or "overview"
-    if active_view not in {
-        "overview",
-        "users_cost",
-        "services_catalog",
-        "contracts_renewals",
-        "vendor_spend_year",
-        "user_activity_timeline",
-        "builder",
-    }:
+    active_view = reports_mod.ALIASES.get(active_view, active_view)
+    if active_view not in reports_mod.CODES:
         active_view = "overview"
 
-    # ---------------- общи променливи ----------------
-    user_cost_rows: list[dict] = []
-    services_catalog_rows: list[dict] = []
-    contracts_renewals_rows: list[dict] = []
-    vendor_spend_rows: list[dict] = []
-    user_activity_rows: list[dict] = []
+    report = None
+    if active_view not in ("overview", "builder"):
+        report = reports_mod.build(active_view, request, scope)
+        export = (request.GET.get("export") or "").lower()
+        if export == "xlsx":
+            return reports_mod.export_xlsx(report, scope, request.organization)
+        if export == "csv":
+            return reports_mod.export_csv(report)
 
     # builder
     builder_datasets = [
         {"key": "users_profiles", "label": "Users & profiles"},
         {"key": "user_access", "label": "User · services"},
     ]
-    builder_active_dataset = (
-        request.GET.get("dataset") or "users_profiles"
-    ).strip() or "users_profiles"
-    valid_dataset_keys = {d["key"] for d in builder_datasets}
-    if builder_active_dataset not in valid_dataset_keys:
+    builder_active_dataset = (request.GET.get("dataset") or "users_profiles").strip() or "users_profiles"
+    if builder_active_dataset not in {d["key"] for d in builder_datasets}:
         builder_active_dataset = "users_profiles"
-
     builder_columns: list[dict] = []
     builder_rows: list[dict] = []
     builder_selected_cols: set[str] = set()
@@ -4528,439 +4517,6 @@ def report_center(request):
     builder_preview_limit = 500
     builder_total_count = 0
     builder_preview_count = 0
-
-    # ============================================================
-    # 1) Users · access cost
-    # ============================================================
-    if active_view == "users_cost":
-        assignments = (
-            ServiceAssignment.objects
-            .select_related(
-                "user",
-                "user__profile",
-                "user__profile__cost_center",
-                "service",
-                "service__vendor",
-            )
-            .filter(user__is_active=True)
-        )
-
-        per_user: dict[int, dict] = {}
-
-        for a in assignments:
-            user = a.user
-            service = a.service
-            if not user or not service:
-                continue
-
-            entry = per_user.get(user.pk)
-            if not entry:
-                profile = getattr(user, "profile", None)
-                cost_center = getattr(profile, "cost_center", None)
-
-                # Full name: profile.full_name > Django full_name > username
-                if profile and getattr(profile, "full_name", ""):
-                    full_name = profile.full_name
-                else:
-                    fn = getattr(user, "get_full_name", lambda: "")()
-                    full_name = fn or user.username
-
-                entry = {
-                    "user": user,
-                    "username": user.username,
-                    "full_name": full_name,
-                    "cost_center": cost_center,
-                    "services_count": 0,
-                    "total_cost": Decimal("0"),
-                    "currencies": set(),
-                }
-                per_user[user.pk] = entry
-
-            entry["services_count"] += 1
-
-            price = getattr(service, "list_price", None)
-            currency = getattr(service, "default_currency", "") or ""
-            if price is not None:
-                try:
-                    entry["total_cost"] += price
-                except Exception:
-                    pass
-            if currency:
-                entry["currencies"].add(currency)
-
-        for entry in per_user.values():
-            currencies = entry["currencies"]
-            if not currencies:
-                currency_label = ""
-            elif len(currencies) == 1:
-                currency_label = list(currencies)[0]
-            else:
-                currency_label = "Mixed"
-
-            user_cost_rows.append({
-                "user": entry["user"],
-                "username": entry["username"],
-                "full_name": entry["full_name"],
-                "cost_center": entry["cost_center"],
-                "services_count": entry["services_count"],
-                "total_cost": entry["total_cost"],
-                "currency": currency_label,
-            })
-
-        user_cost_rows.sort(key=lambda r: r["username"].lower())
-
-        # CSV export
-        if (request.GET.get("export") or "").lower() == "csv":
-            headers = [
-                "username",
-                "full_name",
-                "cost_center_code",
-                "cost_center_name",
-                "services_count",
-                "total_cost",
-                "currency",
-            ]
-            rows = []
-            for r in user_cost_rows:
-                cc = r["cost_center"]
-                rows.append([
-                    r["username"],
-                    r["full_name"],
-                    getattr(cc, "code", "") if cc else "",
-                    getattr(cc, "name", "") if cc else "",
-                    str(r["services_count"]),
-                    str(r["total_cost"]) if r["total_cost"] is not None else "",
-                    r["currency"],
-                ])
-
-            filename = (
-                f"datanaut_report_users_cost_"
-                f"{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.csv"
-            )
-            return _csv_response(filename, headers, rows)
-
-    # ============================================================
-    # 2) Services catalog (pricing)
-    # ============================================================
-    if active_view == "services_catalog":
-        search = (request.GET.get("q") or "").strip()
-        status = (request.GET.get("status") or "").strip().lower()
-
-        qs = Service.objects.select_related("vendor")
-
-        if search:
-            qs = qs.filter(
-                Q(name__icontains=search)
-                | Q(service_code__icontains=search)
-                | Q(vendor__name__icontains=search)
-                | Q(category__icontains=search)
-            )
-
-        if status == "active":
-            qs = qs.filter(is_active=True)
-        elif status == "closed":
-            qs = qs.filter(is_active=False)
-
-        qs = qs.order_by("vendor__name", "name")
-
-        for s in qs:
-            vendor = getattr(s, "vendor", None)
-            services_catalog_rows.append({
-                "service_name": getattr(s, "name", "") or "",
-                "service_code": getattr(s, "service_code", "") or "",
-                "vendor_name": getattr(vendor, "name", "") if vendor else "",
-                "category": getattr(s, "category", "") or "",
-                "status": "Active" if getattr(s, "is_active", True) else "Closed",
-                "list_price": getattr(s, "list_price", None),
-                "currency": getattr(s, "default_currency", "") or "",
-                "billing_period": (
-                    getattr(s, "billing_period", "")
-                    or getattr(s, "default_billing_frequency", "")
-                    or getattr(s, "billing_frequency", "")
-                ),
-            })
-
-        # CSV export
-        if (request.GET.get("export") or "").lower() == "csv":
-            headers = [
-                "service_name",
-                "service_code",
-                "vendor_name",
-                "category",
-                "status",
-                "list_price",
-                "currency",
-                "billing_period",
-            ]
-            rows = []
-            for r in services_catalog_rows:
-                rows.append([
-                    r["service_name"],
-                    r["service_code"],
-                    r["vendor_name"],
-                    r["category"],
-                    r["status"],
-                    str(r["list_price"]) if r["list_price"] is not None else "",
-                    r["currency"],
-                    r["billing_period"],
-                ])
-
-            filename = (
-                f"datanaut_report_services_catalog_"
-                f"{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.csv"
-            )
-            return _csv_response(filename, headers, rows)
-
-    # ============================================================
-    # 3) Contracts renewals schedule
-    # ============================================================
-    if active_view == "contracts_renewals":
-        today = date.today()
-
-        qs = Contract.objects.select_related("vendor").filter(organization=request.organization)
-
-        for c in qs:
-            vendor = getattr(c, "vendor", None)
-
-            end_date = (
-                getattr(c, "end_date", None)
-                or getattr(c, "valid_to", None)
-                or getattr(c, "renewal_date", None)
-            )
-            start_date = (
-                getattr(c, "start_date", None)
-                or getattr(c, "valid_from", None)
-            )
-
-            annual_value = (
-                getattr(c, "annual_value", None)
-                or getattr(c, "contract_value", None)
-            )
-            risk_flag = (
-                getattr(c, "risk_flag", "")
-                or getattr(c, "risk_level", "")
-                or ""
-            )
-
-            days_to_renewal = None
-            if isinstance(end_date, (datetime, date)):
-                end_date_date = end_date.date() if isinstance(end_date, datetime) else end_date
-                days_to_renewal = (end_date_date - today).days
-
-            contracts_renewals_rows.append({
-                "contract_code": (
-                    getattr(c, "reference", "")
-                    or getattr(c, "code", "")
-                    or str(getattr(c, "id", ""))
-                ),
-                "service_name": getattr(getattr(c, "service", None), "name", ""),
-                "vendor_name": getattr(vendor, "name", "") if vendor else "",
-                "legal_entity": getattr(c, "legal_entity", "") or "",
-                "start_date": start_date,
-                "end_date": end_date,
-                "status": getattr(c, "status", "") or "",
-                "annual_value": annual_value,
-                "currency": getattr(c, "currency", "") or "",
-                "risk_flag": risk_flag,
-                "days_to_renewal": days_to_renewal,
-            })
-
-        def _sort_key(r: dict):
-            end = r["end_date"]
-            if isinstance(end, datetime):
-                end = end.date()
-            if isinstance(end, date):
-                return (0, end)
-            return (1, date.max)
-
-        contracts_renewals_rows.sort(key=_sort_key)
-
-        # CSV export
-        if (request.GET.get("export") or "").lower() == "csv":
-            headers = [
-                "contract_code",
-                "service_name",
-                "vendor_name",
-                "legal_entity",
-                "start_date",
-                "end_date",
-                "status",
-                "annual_value",
-                "currency",
-                "risk_flag",
-                "days_to_renewal",
-            ]
-            rows = []
-            for r in contracts_renewals_rows:
-                rows.append([
-                    r["contract_code"],
-                    r["service_name"],
-                    r["vendor_name"],
-                    r["legal_entity"],
-                    r["start_date"].isoformat()
-                    if isinstance(r["start_date"], (date, datetime)) else "",
-                    r["end_date"].isoformat()
-                    if isinstance(r["end_date"], (date, datetime)) else "",
-                    r["status"],
-                    str(r["annual_value"]) if r["annual_value"] is not None else "",
-                    r["currency"],
-                    r["risk_flag"],
-                    "" if r["days_to_renewal"] is None else str(r["days_to_renewal"]),
-                ])
-
-            filename = (
-                f"datanaut_report_contracts_renewals_"
-                f"{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.csv"
-            )
-            return _csv_response(filename, headers, rows)
-
-    # ============================================================
-    # 4) Vendor spend by year (Invoice-based)
-    # ============================================================
-    if active_view == "vendor_spend_year":
-        amount_field = _first_existing_field(
-            Invoice,
-            ["total_amount", "amount", "net_amount", "gross_amount", "value"],
-        )
-        date_field = _first_existing_field(
-            Invoice,
-            ["invoice_date", "date", "issue_date", "period_start", "period_end"],
-        )
-        currency_field = _first_existing_field(
-            Invoice,
-            ["currency", "currency_code"],
-        )
-
-        if amount_field and date_field and currency_field:
-            qs = (
-                Invoice.objects
-                .filter(organization=request.organization)
-                .select_related("vendor")
-                .annotate(year=ExtractYear(date_field))
-                .values("year", "vendor__name", currency_field)
-                .annotate(total_spend=Sum(amount_field))
-                .order_by("-year", "vendor__name")
-            )
-
-            for row in qs:
-                vendor_spend_rows.append({
-                    "year": row.get("year"),
-                    "vendor_name": row.get("vendor__name") or "",
-                    "currency": row.get(currency_field) or "",
-                    "total_spend": row.get("total_spend") or Decimal("0"),
-                })
-
-        # CSV export
-        if (request.GET.get("export") or "").lower() == "csv":
-            headers = ["year", "vendor_name", "currency", "total_spend"]
-            rows = []
-            for r in vendor_spend_rows:
-                rows.append([
-                    str(r["year"]) if r["year"] is not None else "",
-                    r["vendor_name"],
-                    r["currency"],
-                    str(r["total_spend"]) if r["total_spend"] is not None else "",
-                ])
-            filename = (
-                f"datanaut_report_vendor_spend_year_"
-                f"{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.csv"
-            )
-            return _csv_response(filename, headers, rows)
-
-    # ============================================================
-    # 5) User activity timeline
-    # ============================================================
-    if active_view == "user_activity_timeline":
-        today = date.today()
-        recent_window_days = 90
-        dormant_days = 60
-        recent_threshold = today - timedelta(days=recent_window_days)
-        dormant_threshold = today - timedelta(days=dormant_days)
-
-        users_qs = (
-            org_users()
-            .select_related("profile")
-            .order_by("username")
-        )
-
-        for u in users_qs:
-            profile = getattr(u, "profile", None)
-
-            if profile and getattr(profile, "full_name", ""):
-                full_name = profile.full_name
-            else:
-                fn = getattr(u, "get_full_name", lambda: "")()
-                full_name = fn or u.username
-
-            assignments = (
-                ServiceAssignment.objects
-                .select_related("service", "service__vendor")
-                .filter(user=u)
-            )
-            service_names = []
-            for a in assignments:
-                s = getattr(a, "service", None)
-                if s and getattr(s, "name", ""):
-                    service_names.append(s.name)
-            services_summary = ", ".join(sorted(set(service_names)))
-
-            last_login = u.last_login
-            last_activity_date = last_login.date() if last_login else None
-
-            if last_activity_date and last_activity_date >= recent_threshold:
-                active_days_90d = (today - last_activity_date).days
-            elif last_activity_date:
-                active_days_90d = 0
-            else:
-                active_days_90d = None
-
-            if last_activity_date and last_activity_date <= dormant_threshold:
-                dormant_since = last_activity_date
-            else:
-                dormant_since = None
-
-            user_activity_rows.append({
-                "username": u.username,
-                "full_name": full_name,
-                "last_activity": last_login,
-                "active_days_90d": active_days_90d,
-                "dormant_since": dormant_since,
-                "services_summary": services_summary,
-            })
-
-        def _ua_sort_key(row):
-            la = row["last_activity"]
-            if la is None:
-                return (2, "")  # никога не е логвал
-            return (0, la) if row["dormant_since"] else (1, la)
-
-        user_activity_rows.sort(key=_ua_sort_key, reverse=True)
-
-        # CSV export
-        if (request.GET.get("export") or "").lower() == "csv":
-            headers = [
-                "username",
-                "full_name",
-                "last_activity",
-                "active_days_90d",
-                "dormant_since",
-                "services_summary",
-            ]
-            rows = []
-            for r in user_activity_rows:
-                rows.append([
-                    r["username"],
-                    r["full_name"],
-                    r["last_activity"].isoformat() if r["last_activity"] else "",
-                    "" if r["active_days_90d"] is None else str(r["active_days_90d"]),
-                    r["dormant_since"].isoformat() if r["dormant_since"] else "",
-                    r["services_summary"],
-                ])
-            filename = (
-                f"datanaut_report_user_activity_timeline_"
-                f"{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.csv"
-            )
-            return _csv_response(filename, headers, rows)
 
     # ============================================================
     # 6) Report builder (generic datasets)
@@ -4981,7 +4537,7 @@ def report_center(request):
             ]
 
             qs = (
-                org_users()
+                scope.users(org_users())
                 .select_related("profile", "profile__cost_center", "profile__manager")
                 .order_by("username")
             )
@@ -5040,6 +4596,8 @@ def report_center(request):
                 )
                 .order_by("user__username", "service__vendor__name", "service__name")
             )
+            if not scope.full:
+                qs = qs.filter(user_id__in=scope.user_ids)
 
             for a in qs:
                 u = a.user
@@ -5094,7 +4652,8 @@ def report_center(request):
         builder_total_count = len(filtered_rows)
 
         # CSV export
-        if (request.GET.get("export") or "").lower() == "csv":
+        export = (request.GET.get("export") or "").lower()
+        if export in ("csv", "xlsx"):
             headers = [
                 c["label"]
                 for c in builder_columns
@@ -5108,71 +4667,19 @@ def report_center(request):
                     if c["key"] in builder_selected_cols
                 ])
 
-            filename = (
-                f"datanaut_report_builder_{builder_active_dataset}_"
-                f"{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.csv"
-            )
+            filename = f"datanaut_report_builder_{builder_active_dataset}_{date.today():%Y%m%d}.{export}"
+            if export == "xlsx":
+                return _workbook_response(filename, headers, rows)
             return _csv_response(filename, headers, rows)
 
         preview_rows = filtered_rows[:builder_preview_limit]
         builder_preview_count = len(preview_rows)
         builder_rows = preview_rows
 
-    # ============================================================
-    # 7) Картите за OVERVIEW
-    # ============================================================
     base_url = reverse("portal:reports")
     available_reports = [
-        {
-            "code": "users_cost",
-            "name": "Users · access cost",
-            "description": (
-                "Per-user view of assigned services and estimated run-rate "
-                "based on list prices."
-            ),
-            "url": f"{base_url}?view=users_cost",
-        },
-        {
-            "code": "services_catalog",
-            "name": "Services catalog (pricing)",
-            "description": "Flat catalog of services with vendor and list price.",
-            "url": f"{base_url}?view=services_catalog",
-        },
-        {
-            "code": "contracts_renewals",
-            "name": "Contracts renewals schedule",
-            "description": (
-                "Upcoming contract renewals with annual value and risk flags."
-            ),
-            "url": f"{base_url}?view=contracts_renewals",
-        },
-        {
-            "code": "vendor_spend_year",
-            "name": "Vendor spend by year",
-            "description": (
-                "Yearly spend per vendor based on invoice history; can power "
-                "dashboard spend widgets."
-            ),
-            "url": f"{base_url}?view=vendor_spend_year",
-        },
-        {
-            "code": "user_activity_timeline",
-            "name": "User activity timeline",
-            "description": (
-                "Login and usage signals per user; supports dormant/active "
-                "usage views."
-            ),
-            "url": f"{base_url}?view=user_activity_timeline",
-        },
-        {
-            "code": "builder",
-            "name": "Report builder",
-            "description": (
-                "Self-service tabular view over users, services and access. "
-                "Configure columns and export CSV."
-            ),
-            "url": f"{base_url}?view=builder",
-        },
+        {"code": code, "name": name, "description": desc, "url": f"{base_url}?view={code}"}
+        for code, name, desc in reports_mod.CATALOG
     ]
 
     return render(
@@ -5181,12 +4688,9 @@ def report_center(request):
         {
             "available_reports": available_reports,
             "active_view": active_view,
-            "user_cost_rows": user_cost_rows,
-            "services_catalog_rows": services_catalog_rows,
-            "contracts_renewals_rows": contracts_renewals_rows,
-            "vendor_spend_rows": vendor_spend_rows,
-            "user_activity_rows": user_activity_rows,
-            # builder context
+            "report": report,
+            "scope": scope,
+            "usage_filters": [("all", "All"), ("unused", "Unused"), ("low", "Low use"), ("active", "Active")],
             "builder_datasets": builder_datasets,
             "builder_active_dataset": builder_active_dataset,
             "builder_columns": builder_columns,

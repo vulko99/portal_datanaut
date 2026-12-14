@@ -44,6 +44,8 @@ SELF_SERVICE_VIEWS = {
 }
 # Reachable without an organization and before two-factor is set up.
 ALWAYS_ALLOWED_VIEWS = {"security", "portal_logout"}
+# Department heads see Reports only (filtered to their departments) besides self-service.
+HEAD_VIEWS = {"reports"}
 # Changes only Administrators may make.
 ADMIN_ONLY_POST_VIEWS = {"users"}
 
@@ -148,6 +150,14 @@ class OrganizationMiddleware:
             if request.method == "POST":
                 return self._deny(request, "Your role only allows requesting access in the Provisioning Hub.")
             return redirect("portal:provisioning_hub")
+
+        if role == "head":
+            # Department heads: Reports (limited to their departments) and the Provisioning Hub.
+            if name in HEAD_VIEWS and request.method == "GET":
+                return None
+            if request.method != "GET":
+                return self._deny(request, "Department heads can view reports and use the Provisioning Hub.", "portal:reports")
+            return redirect("portal:reports")
 
         if request.method in ("POST", "PUT", "PATCH", "DELETE"):
             if name in ADMIN_ONLY_POST_VIEWS and role != "admin":
