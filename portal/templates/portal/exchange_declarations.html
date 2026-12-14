@@ -1,0 +1,126 @@
+{% extends "portal/base_portal.html" %}
+
+{% block title_suffix %} · Exchange declarations{% endblock %}
+
+{% block content %}
+<style>
+  .dn-ex{border:1px solid #e1e4e7;padding:16px 18px;margin-bottom:14px;background:#fff}
+  .dn-ex h2{font-family:'Source Serif 4',Georgia,serif;font-size:1.2rem;margin:0}
+  .dn-ex .big{font-family:'Source Serif 4',Georgia,serif;font-size:1.8rem;color:#121212;line-height:1}
+  .dn-ex-grid{display:grid;grid-template-columns:140px minmax(0,1fr) minmax(0,1fr) 260px;gap:18px;align-items:start}
+  @media (max-width: 1000px){.dn-ex-grid{grid-template-columns:1fr 1fr}}
+  .dn-tag{display:inline-block;padding:1px 8px;font-size:.75rem;font-weight:600;border:1px solid currentColor}
+  .dn-tag.ok{color:#1d7a46}.dn-tag.draft{color:#5b6168}.dn-tag.warn{color:#a10e08}
+  .dn-month{display:flex;gap:8px;align-items:center}
+  .dn-userlist{font-size:.85rem}
+</style>
+<div class="row g-3">
+  <div class="col-12">
+    <div class="portal-card">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+        <div class="section-header mb-0">
+          <div class="section-eyebrow">Compliance</div>
+          <h1 class="section-title mb-0">Exchange declarations</h1>
+          <p class="section-subtitle mb-0">
+            Users with access to each exchange's data at any time in the month, counted once per user and category.
+            Mark a declaration as submitted to keep the user list as evidence for audits.
+          </p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <a class="btn btn-ghost btn-sm" href="{% url 'portal:exchange_entitlements' %}">Manage access</a>
+          <a class="btn-add dn-keep" href="{% url 'portal:exchange_declaration_export' %}?month={{ month|date:'Y-m' }}">Export Excel</a>
+        </div>
+      </div>
+      <div class="dn-month">
+        <a class="btn btn-ghost btn-sm" href="?month={{ prev_month|date:'Y-m' }}">←</a>
+        <form method="get" class="d-inline"><input type="month" name="month" value="{{ month|date:'Y-m' }}" class="form-control form-control-sm" onchange="this.form.submit()"></form>
+        <a class="btn btn-ghost btn-sm" href="?month={{ next_month|date:'Y-m' }}">→</a>
+        <strong class="ms-2">{{ month|date:"F Y" }}</strong>
+      </div>
+    </div>
+  </div>
+
+  {% if warnings %}
+  <div class="col-12">
+    <div class="alert alert-warning mb-0">
+      <strong>Check before you declare:</strong>
+      <ul class="mb-0">{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="col-12">
+    {% for o in overview %}
+      <div class="dn-ex">
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+          <h2>{{ o.exchange.name }} <span class="text-muted small">{{ o.exchange.code }}</span></h2>
+          <div>
+            {% if o.declaration %}
+              <span class="dn-tag ok">Submitted {{ o.declaration.submitted_at|date:"d M Y" }}{% if o.declaration.submitted_by %} · {{ o.declaration.submitted_by.username }}{% endif %}</span>
+              {% if o.changed_since_submission %}<span class="dn-tag warn ms-1">Access changed since submission</span>{% endif %}
+            {% else %}
+              <span class="dn-tag draft">Draft</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="dn-ex-grid">
+          <div>
+            <div class="metric-label">Users</div>
+            <div class="big">{{ o.total_users }}</div>
+            {% if o.declaration and o.declaration.total_users != o.total_users %}<div class="small text-muted">declared {{ o.declaration.total_users }}</div>{% endif %}
+          </div>
+          <div class="small">
+            <div class="metric-label">By category</div>
+            {% for k, v in o.categories %}<div>{{ k }}: <strong>{{ v }}</strong></div>{% empty %}<div class="text-muted">—</div>{% endfor %}
+            <div class="metric-label mt-2">By platform</div>
+            {% for k, v in o.by_vendor %}<div>{{ k }}: <strong>{{ v }}</strong></div>{% empty %}<div class="text-muted">—</div>{% endfor %}
+            {% if o.multi_platform %}<div class="text-muted mt-1">{{ o.multi_platform }} user{{ o.multi_platform|pluralize }} on more than one platform – usually declared once.</div>{% endif %}
+          </div>
+          <div class="small">
+            <div class="metric-label">New this month</div>
+            <div>{{ o.added|join:", "|default:"—" }}</div>
+            <div class="metric-label mt-2">Ended last month</div>
+            <div>{{ o.removed|join:", "|default:"—" }}</div>
+          </div>
+          <div>
+            {% if can_edit %}
+              {% if o.declaration %}
+                {% if o.declaration.reference %}<div class="small mb-1">Ref: {{ o.declaration.reference }}</div>{% endif %}
+                <form method="post" onsubmit="return confirm('Reopen this declaration? The stored user list will be removed.')">
+                  {% csrf_token %}<input type="hidden" name="action" value="reopen"><input type="hidden" name="exchange_id" value="{{ o.exchange.pk }}"><input type="hidden" name="month" value="{{ month|date:'Y-m' }}">
+                  <button class="btn btn-ghost btn-sm" type="submit">Reopen</button>
+                </form>
+              {% else %}
+                <form method="post" class="d-flex gap-1">
+                  {% csrf_token %}<input type="hidden" name="action" value="submit"><input type="hidden" name="exchange_id" value="{{ o.exchange.pk }}"><input type="hidden" name="month" value="{{ month|date:'Y-m' }}">
+                  <input class="form-control form-control-sm" name="reference" placeholder="Reference (optional)">
+                  <button class="btn btn-ghost btn-sm text-nowrap" type="submit">Mark submitted</button>
+                </form>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+        {% if o.users %}
+        <details class="mt-2">
+          <summary class="small">User list ({{ o.users|length }})</summary>
+          <div class="table-responsive mt-2">
+            <table class="portal-table dn-userlist">
+              <thead><tr><th>User</th><th>Platform(s)</th><th>Category</th><th>From</th><th>Until</th></tr></thead>
+              <tbody>
+              {% for r in o.users %}
+                <tr><td>{{ r.name|default:r.username }} <span class="text-muted">· {{ r.username }}</span></td><td>{{ r.vendors|join:", " }}</td><td>{{ r.categories|join:", " }}</td><td>{{ r.start|date:"d M Y" }}</td><td>{{ r.end|date:"d M Y"|default:"—" }}</td></tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </details>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="portal-card">
+        <p class="mb-0">No exchanges yet. <a class="link-inline" href="{% url 'portal:exchange_entitlements' %}">Add exchanges and who has access</a>, or import them from Excel.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

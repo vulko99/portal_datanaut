@@ -1,0 +1,92 @@
+{% extends "portal/base_portal.html" %}
+
+{% block title_suffix %} · Exchange access{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12">
+    <div class="portal-card">
+      <div class="section-header mb-3">
+        <div class="section-eyebrow"><a class="link-inline" href="{% url 'portal:exchange_declarations' %}">Exchange declarations</a></div>
+        <h1 class="section-title mb-0">Exchange access</h1>
+        <p class="section-subtitle mb-0">Who can see which exchange's data, through which platform, from when until when. End access instead of deleting it: the history is what the monthly declarations are built from.</p>
+      </div>
+
+      {% if can_edit %}
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <h2 class="h6">Add access</h2>
+          <form method="post" class="row g-2">
+            {% csrf_token %}<input type="hidden" name="action" value="add">
+            <div class="col-md-6"><select class="form-select form-select-sm" name="user" required><option value="">User…</option>{% for u in users %}<option value="{{ u.pk }}">{{ u.get_full_name|default:u.username }} ({{ u.username }})</option>{% endfor %}</select></div>
+            <div class="col-md-6"><select class="form-select form-select-sm" name="exchange" required><option value="">Exchange…</option>{% for e in exchanges %}<option value="{{ e.pk }}">{{ e }}</option>{% endfor %}</select></div>
+            <div class="col-md-4"><select class="form-select form-select-sm" name="vendor" required><option value="">Platform…</option>{% for v in vendors %}<option value="{{ v.pk }}">{{ v.name }}</option>{% endfor %}</select></div>
+            <div class="col-md-4"><select class="form-select form-select-sm" name="subscriber_type">{% for k, l in subscriber_choices %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
+            <div class="col-md-4"><select class="form-select form-select-sm" name="use_type">{% for k, l in use_choices %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
+            <div class="col-md-4"><label class="form-label small mb-0">From</label><input class="form-control form-control-sm" type="date" name="start_date" value="{{ today|date:'Y-m-d' }}" required></div>
+            <div class="col-md-4"><label class="form-label small mb-0">Until (optional)</label><input class="form-control form-control-sm" type="date" name="end_date"></div>
+            <div class="col-md-4 d-flex align-items-end"><button class="btn-add dn-keep" type="submit">Add</button></div>
+          </form>
+        </div>
+        <div class="col-lg-5">
+          <h2 class="h6">Import from Excel / CSV</h2>
+          <form method="post" enctype="multipart/form-data" class="d-flex gap-2 mb-1">
+            {% csrf_token %}<input type="hidden" name="action" value="import">
+            <input class="form-control form-control-sm" type="file" name="file" accept=".csv,.txt,.xlsx,.xlsm" required>
+            <button class="btn btn-ghost btn-sm" type="submit">Import</button>
+          </form>
+          <p class="small text-muted mb-3">Columns: {{ import_headers|join:", " }}. <a class="link-inline" href="{% url 'portal:exchange_import_template' %}">Template</a></p>
+          <h2 class="h6">Add exchange</h2>
+          <form method="post" class="d-flex gap-2">
+            {% csrf_token %}<input type="hidden" name="action" value="add_exchange">
+            <input class="form-control form-control-sm" name="name" placeholder="London Stock Exchange" required>
+            <input class="form-control form-control-sm" name="code" placeholder="LSE" style="max-width:100px" required>
+            <button class="btn btn-ghost btn-sm" type="submit">Add</button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="portal-card">
+      <form method="get" class="d-flex gap-2 align-items-center mb-3 flex-wrap">
+        <select class="form-select form-select-sm" name="exchange" style="max-width:280px" onchange="this.form.submit()">
+          <option value="">All exchanges</option>
+          {% for e in exchanges %}<option value="{{ e.pk }}" {% if ex_filter == e.pk %}selected{% endif %}>{{ e }}</option>{% endfor %}
+        </select>
+        <label class="small"><input type="checkbox" name="ended" value="1" {% if show_ended %}checked{% endif %} onchange="this.form.submit()"> Show ended</label>
+      </form>
+      <div class="table-responsive">
+        <table class="portal-table align-middle">
+          <thead><tr><th>User</th><th>Exchange</th><th>Platform</th><th>Category</th><th>From</th><th>Until</th><th></th></tr></thead>
+          <tbody>
+          {% for e in entitlements %}
+            <tr>
+              <td>{{ e.user.get_full_name|default:e.user.username }}{% if not e.user.is_active %} <span class="text-danger small">deactivated</span>{% endif %}</td>
+              <td>{{ e.exchange.code }}</td>
+              <td>{{ e.vendor.name }}</td>
+              <td>{{ e.get_subscriber_type_display }} · {{ e.get_use_type_display }}</td>
+              <td>{{ e.start_date|date:"d M Y" }}</td>
+              <td>{{ e.end_date|date:"d M Y"|default:"—" }}</td>
+              <td class="text-end">
+                {% if can_edit and not e.end_date %}
+                <form method="post" class="d-inline-flex gap-1">
+                  {% csrf_token %}<input type="hidden" name="action" value="end"><input type="hidden" name="entitlement_id" value="{{ e.pk }}">
+                  <input class="form-control form-control-sm" type="date" name="end_date" value="{{ today|date:'Y-m-d' }}" style="max-width:150px">
+                  <button class="btn btn-ghost btn-sm" type="submit">End</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="text-muted">No exchange access recorded yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

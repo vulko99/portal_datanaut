@@ -962,6 +962,9 @@
           <a class="side-link {% if current_view == 'licence_usage' or current_view == 'usage_upload' %}active{% endif %}"
              href="{% url 'portal:licence_usage' %}">Licence usage</a>
 
+          <a class="side-link {% if current_view == 'exchange_declarations' %}active{% endif %}"
+             href="{% url 'portal:exchange_declarations' %}">Exchange declarations</a>
+
           <a class="side-link {% if current_view == 'users' %}active{% endif %}"
              href="{% url 'portal:users' %}">Users</a>
 
