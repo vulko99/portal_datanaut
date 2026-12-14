@@ -16,8 +16,11 @@ EUR, converted with portal.fx.
   * Invoice issues     – findings from portal.reconcile (duplicates, billing
                          after contract end, price increases, ...).
 
-"Identified savings" only adds up hard findings (leaver licences + invoice
-amounts at risk). Overlaps are shown separately because they need a business
+  * Unused licences   – named-user licences of active users with no activity
+                         in the vendor's own usage report (portal.usage).
+
+"Identified savings" only adds up hard findings (leaver licences, unused
+licences from vendor usage data, invoice amounts at risk). Overlaps are shown separately because they need a business
 decision before they are a saving.
 """
 from __future__ import annotations
@@ -186,7 +189,17 @@ def compute_dashboard_kpis(*, organization, total_spend_12m: Decimal) -> Dict[st
             at_risk_eur += eur
     summary["at_risk_eur"] = at_risk_eur
 
-    identified = leavers["cost"] + at_risk_eur
+    from .usage import licence_review
+    review = licence_review(organization=organization, costs=costs)
+    unused = {
+        "count": review["unused_named"],
+        "cost": review["unused_cost"],
+        "unpriced": review["unused_unpriced"],
+        "services": review["services_covered"],
+        "unknown": len(review["unknown"]),
+    }
+
+    identified = leavers["cost"] + at_risk_eur + unused["cost"]
     identified_pct = None
     if total_spend_12m > 0 and identified > 0:
         identified_pct = min(identified / total_spend_12m * Decimal("100"), Decimal("100"))
@@ -194,6 +207,8 @@ def compute_dashboard_kpis(*, organization, total_spend_12m: Decimal) -> Dict[st
     return {
         "kpi_leavers": leavers,
         "kpi_overlap": overlap,
+        "kpi_unused": unused,
+        "kpi_licence_cleanup_cost": leavers["cost"] + unused["cost"],
         "kpi_invoice_issues": summary,
         "kpi_identified_savings": identified,
         "kpi_identified_pct": identified_pct,

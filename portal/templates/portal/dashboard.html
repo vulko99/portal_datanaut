@@ -105,13 +105,18 @@
           <div class="dash-metric">
             <div class="metric-label">Licence clean-up</div>
             <div class="metric-value">
-              {% if kpi_leavers.cost %}{{ kpi_leavers.cost|money }}<span class="small text-muted"> / year</span>{% else %}{{ kpi_leavers.count }}{% endif %}
+              {% if kpi_licence_cleanup_cost %}{{ kpi_licence_cleanup_cost|money }}<span class="small text-muted"> / year</span>{% else %}{{ kpi_leavers.count|add:kpi_unused.count }}{% endif %}
             </div>
             <div class="metric-sub">
               {% if kpi_leavers.count %}
                 {{ kpi_leavers.count }} assignment{{ kpi_leavers.count|pluralize }} held by deactivated users{% if kpi_leavers.named %}, {{ kpi_leavers.named }} named-user licence{{ kpi_leavers.named|pluralize }}{% endif %}.
               {% else %}
                 No access held by deactivated users.
+              {% endif %}
+              {% if kpi_unused.services %}
+                <br><a href="{% url 'portal:licence_usage' %}">{{ kpi_unused.count }} unused named-user licence{{ kpi_unused.count|pluralize }}</a>{% if kpi_unused.cost %} ({{ kpi_unused.cost|money }} a year){% endif %} in vendor usage reports.
+              {% else %}
+                <br><a href="{% url 'portal:licence_usage' %}">Upload a vendor usage report</a> to find unused licences.
               {% endif %}
               {% if kpi_overlap.users %}
                 <br>{{ kpi_overlap.users }} user{{ kpi_overlap.users|pluralize }} with overlapping terminals / analytics{% if kpi_overlap.cost %} ({{ kpi_overlap.cost|money }} a year){% endif %}.
@@ -150,7 +155,7 @@
               {% if kpi_identified_pct %}{{ kpi_identified_pct|floatformat:1 }}% of 12-month spend.{% else %}Nothing identified yet.{% endif %}
             </div>
             <div class="metric-tagline">
-              Leaver licences (per year) + invoice amounts at risk. Overlaps not included until reviewed.
+              Leaver and unused licences (per year) + invoice amounts at risk. Overlaps not included until reviewed.
             </div>
           </div>
 
@@ -261,7 +266,7 @@
       </div>
 
       <p class="portal-card-muted mb-0 small">
-        Based on contract records where you are listed as owner.
+        Based on your organization's contract records.
       </p>
     </div>
   </div>
@@ -275,7 +280,7 @@
       <div class="section-eyebrow mb-1">Renewals</div>
       <h5 class="section-title mb-2">Upcoming renewals (next 90 days)</h5>
       <p class="section-subtitle mb-2">
-        Upcoming pipeline of renewal events based on contracts where you are listed as owner.
+        Upcoming pipeline of renewal events based on your organization's contracts.
       </p>
 
       {% if upcoming_rows %}

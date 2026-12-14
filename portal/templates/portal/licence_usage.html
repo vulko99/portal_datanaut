@@ -1,0 +1,146 @@
+{% extends "portal/base_portal.html" %}
+{% load portal_extras %}
+
+{% block title_suffix %} · Licence usage{% endblock %}
+
+{% block content %}
+<style>
+  .dn-use-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  @media (max-width: 900px){.dn-use-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .dn-use-tile{border:1px solid #e1e4e7;padding:14px 16px;background:#fff}
+  .dn-use-tile .metric-value{font-family:'Source Serif 4',Georgia,serif;font-size:1.6rem;color:#121212}
+  .dn-reason{font-size:.85rem;color:#5b6168}
+</style>
+<div class="row g-3">
+  <div class="col-12">
+    <div class="portal-card">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div class="section-header mb-0">
+          <div class="section-eyebrow">Inventory</div>
+          <h1 class="section-title mb-0">Licence usage</h1>
+          <p class="section-subtitle mb-0">
+            Personal licences (terminals, analytics) compared with the vendors' own usage reports. A licence counts as unused with no activity in the
+            last {{ review.threshold_days }} days before the report date. Costs come from your invoices and list prices, in EUR per year.
+          </p>
+        </div>
+        <a class="btn-add dn-keep" style="white-space:nowrap" href="{% url 'portal:usage_upload' %}">Upload usage report</a>
+      </div>
+
+      {% if not review.services_covered %}
+        <div class="alert alert-light border mb-0">
+          No usage report yet. Export the usage report from the vendor (for example Bloomberg, LSEG Workspace or FactSet)
+          and <a href="{% url 'portal:usage_upload' %}">upload it here</a>. CSV and Excel are accepted.
+        </div>
+      {% else %}
+        <div class="dn-use-tiles">
+          <div class="dn-use-tile">
+            <div class="metric-label">Unused licences</div>
+            <div class="metric-value">{{ review.unused|length }}</div>
+            <div class="small text-muted">{{ review.unused_named }} named-user licence{{ review.unused_named|pluralize }}</div>
+          </div>
+          <div class="dn-use-tile">
+            <div class="metric-label">Saving per year</div>
+            <div class="metric-value">{% if review.unused_cost %}{{ review.unused_cost|money }}{% else %}—{% endif %}</div>
+            <div class="small text-muted">{% if review.unused_unpriced %}{{ review.unused_unpriced }} without a price{% else %}from your invoiced prices{% endif %}</div>
+          </div>
+          <div class="dn-use-tile">
+            <div class="metric-label">Low use</div>
+            <div class="metric-value">{{ review.low|length }}</div>
+            <div class="small text-muted">review with the desk</div>
+          </div>
+          <div class="dn-use-tile">
+            <div class="metric-label">Accounts not managed</div>
+            <div class="metric-value">{{ review.unknown|length }}</div>
+            <div class="small text-muted">in vendor reports, not in your licence list</div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if review.unused %}
+  <div class="col-12">
+    <div class="portal-card">
+      <h2 class="h5 mb-1">Unused licences</h2>
+      <p class="portal-card-muted small mb-3">Removing access here updates the portal. Cancel or reassign the licence with the vendor as well.</p>
+      <div class="table-responsive">
+        <table class="portal-table align-middle">
+          <thead><tr><th>User</th><th>Service</th><th>Last activity</th><th>Why</th><th class="text-end">Cost / year</th><th></th></tr></thead>
+          <tbody>
+          {% for it in review.unused %}
+            <tr>
+              <td><a class="link-inline" href="{% url 'portal:user_detail' it.assignment.user.pk %}">{{ it.assignment.user.get_full_name|default:it.assignment.user.username }}</a></td>
+              <td>{{ it.assignment.service }}</td>
+              <td>{{ it.last_active|date:"d M Y"|default:"—" }}</td>
+              <td class="dn-reason">{{ it.reason }}</td>
+              <td class="text-end">{% if it.cost %}{{ it.cost|money }}{% elif it.named %}<span class="text-muted">no price</span>{% else %}<span class="text-muted">shared</span>{% endif %}</td>
+              <td class="text-end">
+                {% if can_edit %}
+                <form method="post" class="d-inline" onsubmit="return confirm('Remove {{ it.assignment.service|escapejs }} from {{ it.assignment.user.username|escapejs }}?')">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="remove_access">
+                  <input type="hidden" name="assignment_id" value="{{ it.assignment.pk }}">
+                  <button class="btn btn-ghost btn-sm" type="submit">Remove access</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if review.low %}
+  <div class="col-12">
+    <div class="portal-card">
+      <h2 class="h5 mb-1">Low use</h2>
+      <p class="portal-card-muted small mb-3">Active, but rarely. Candidates for a cheaper licence type or sharing.</p>
+      <div class="table-responsive">
+        <table class="portal-table align-middle">
+          <thead><tr><th>User</th><th>Service</th><th>Last activity</th><th class="text-end">Logins</th><th class="text-end">Hours</th><th class="text-end">Cost / year</th></tr></thead>
+          <tbody>
+          {% for it in review.low %}
+            <tr>
+              <td>{{ it.assignment.user.get_full_name|default:it.assignment.user.username }}</td>
+              <td>{{ it.assignment.service }}</td>
+              <td>{{ it.last_active|date:"d M Y"|default:"—" }}</td>
+              <td class="text-end">{{ it.record.logins|default_if_none:"—" }}</td>
+              <td class="text-end">{% if it.record.minutes is not None %}{% widthratio it.record.minutes 60 1 %}{% else %}—{% endif %}</td>
+              <td class="text-end">{% if it.cost %}{{ it.cost|money }}{% else %}—{% endif %}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if review.unknown %}
+  <div class="col-12">
+    <div class="portal-card">
+      <h2 class="h5 mb-1">Accounts not managed in the portal</h2>
+      <p class="portal-card-muted small mb-3">The vendor reports these accounts, so you are probably paying for them. Add the user and licence in the portal, or cancel the account with the vendor.</p>
+      <div class="table-responsive">
+        <table class="portal-table align-middle">
+          <thead><tr><th>Account in report</th><th>Service</th><th>Last activity</th><th>Why</th></tr></thead>
+          <tbody>
+          {% for it in review.unknown %}
+            <tr>
+              <td>{{ it.record.account_name|default:it.record.account_id }}{% if it.record.account_name and it.record.account_id %} <span class="text-muted small">· {{ it.record.account_id }}</span>{% endif %}</td>
+              <td>{{ it.record.service }}</td>
+              <td>{{ it.record.last_active|date:"d M Y"|default:"—" }}</td>
+              <td class="dn-reason">{{ it.reason }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
