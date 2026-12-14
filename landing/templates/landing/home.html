@@ -1,7 +1,7 @@
 {% extends "landing/base.html" %}
 {% load static i18n %}
 
-{% block title %}{% trans "DataNaut — Contract & market data cost platform" %}{% endblock %}
+{% block title %}{% trans "DataNaut — Contract &amp; licence cost platform" %}{% endblock %}
 
 {% block content %}
 
@@ -10,7 +10,7 @@
   <div class="dn-shell">
     <div class="hm-hero-grid">
       <div class="rv">
-        <div class="dn-eyebrow">{% trans "Contract &amp; market data cost platform" %}</div>
+        <div class="dn-eyebrow">{% trans "Contract &amp; licence cost platform" %}</div>
         <h1>
           {% trans "Three systems say" %}
           {% trans "you pay for it." %}
@@ -18,18 +18,18 @@
         </h1>
         <p class="dn-lede hm-lede">
           {% blocktrans trimmed %}
-          Contracts sit with legal. Invoices sit with finance. Entitlements sit with the vendor.
-          DataNaut reconciles all three into one ledger — so you can see who actually uses what,
-          and cut market data spend without taking a feed off a desk that needs it.
+          Contracts sit with legal. Invoices sit with finance. Who has access sits with each vendor.
+          DataNaut reconciles all three into one ledger – software licences, market data, information
+          services and mobile plans – so you see who actually uses what, and stop paying for what nobody uses.
           {% endblocktrans %}
         </p>
         <div class="dn-cta-row">
-          <a href="{% url 'contact' %}" class="dn-btn dn-btn-solid dn-btn-lg">{% trans "Book a data cost assessment" %}</a>
+          <a href="{% url 'contact' %}" class="dn-btn dn-btn-solid dn-btn-lg">{% trans "Book a cost assessment" %}</a>
           <a href="{% url 'demo' %}" class="dn-btn dn-btn-ghost dn-btn-lg">{% trans "See the platform" %}</a>
         </div>
         <p class="hm-note">
           {% blocktrans trimmed %}
-          Engagements start with a focused assessment on a subset of vendors and desks.
+          Engagements start with a focused assessment of your largest vendors.
           You get a quantified savings range before committing to a platform.
           {% endblocktrans %}
         </p>
@@ -48,45 +48,45 @@
           </div>
         </header>
         <div class="rp-cols" aria-hidden="true">
-          <span>{% trans "Contract" %}</span><span>{% trans "Invoice" %}</span><span>{% trans "Entitlement" %}</span>
+          <span>{% trans "Contract" %}</span><span>{% trans "Invoice" %}</span><span>{% trans "Users" %}</span>
         </div>
         <table class="rp-tbl">
-          <thead><tr><th>{% trans "Line item" %}</th><th class="num">{% trans "Billed, k / yr" %}</th><th>{% trans "Finding" %}</th></tr></thead>
+          <thead><tr><th>{% trans "Line item" %}</th><th class="num">{% trans "Billed, k€ / yr" %}</th><th>{% trans "Finding" %}</th></tr></thead>
           <tbody>
             <tr class="bad" style="--i:0">
-              <td>{% trans "Terminal licences" %}<small>{% trans "52 seats, 38 in use" %}</small></td>
-              <td class="num">1,240</td>
-              <td><span class="b">{% trans "Unreconciled" %}</span><span class="a flag">{% trans "14 dormant seats" %}</span></td>
+              <td>{% trans "Office suite licences" %}<small>{% trans "420 seats, 361 in use" %}</small></td>
+              <td class="num">214</td>
+              <td><span class="b">{% trans "Unreconciled" %}</span><span class="a flag">{% trans "59 unused seats" %}</span></td>
             </tr>
             <tr class="bad" style="--i:1">
-              <td>{% trans "Reference data feed" %}<small>{% trans "Entity A and Entity B" %}</small></td>
-              <td class="num">820</td>
+              <td>{% trans "CRM platform" %}<small>{% trans "Entity A and Entity B" %}</small></td>
+              <td class="num">168</td>
               <td><span class="b">{% trans "Unreconciled" %}</span><span class="a flag">{% trans "Bought twice" %}</span></td>
             </tr>
             <tr style="--i:2">
-              <td>{% trans "Pricing feed" %}<small>{% trans "3 desks" %}</small></td>
-              <td class="num">515</td>
+              <td>{% trans "Market data terminals" %}<small>{% trans "12 seats, 12 in use" %}</small></td>
+              <td class="num">310</td>
               <td><span class="b">{% trans "Unreconciled" %}</span><span class="a okk">{% trans "Matched" %}</span></td>
             </tr>
             <tr class="bad" style="--i:3">
-              <td>{% trans "Index data" %}<small>{% trans "contract 262, billed 286" %}</small></td>
-              <td class="num">286</td>
+              <td>{% trans "Mobile plans" %}<small>{% trans "contract 58, billed 71" %}</small></td>
+              <td class="num">71</td>
               <td><span class="b">{% trans "Unreconciled" %}</span><span class="a flag">{% trans "Billed above contract" %}</span></td>
             </tr>
             <tr style="--i:4">
-              <td>{% trans "Risk analytics" %}<small>{% trans "2 entities" %}</small></td>
-              <td class="num">340</td>
+              <td>{% trans "Design software" %}<small>{% trans "2 entities" %}</small></td>
+              <td class="num">46</td>
               <td><span class="b">{% trans "Unreconciled" %}</span><span class="a okk">{% trans "Matched" %}</span></td>
             </tr>
             <tr class="warn" style="--i:5">
-              <td>{% trans "News &amp; research" %}<small>{% trans "renews in 41 days" %}</small></td>
-              <td class="num">198</td>
+              <td>{% trans "Legal &amp; research databases" %}<small>{% trans "renews in 41 days" %}</small></td>
+              <td class="num">38</td>
               <td><span class="b">{% trans "Unreconciled" %}</span><span class="a note">{% trans "Notice window: 19 days" %}</span></td>
             </tr>
           </tbody>
         </table>
         <footer class="rp-foot">
-          <div><span>{% trans "Recoverable per year" %}</span><b><span class="b">?</span><span class="a">768k</span></b></div>
+          <div><span>{% trans "Recoverable per year" %}</span><b><span class="b">?</span><span class="a">132k</span></b></div>
           <div><span>{% trans "Line items matched to contract" %}</span><b><span class="b">0 / 6</span><span class="a">6 / 6</span></b></div>
         </footer>
         <figcaption class="rp-cap">{% trans "Illustrative data. Your assessment produces your own report." %}</figcaption>
@@ -96,8 +96,8 @@
     <!-- ---------- key figures ---------- -->
     <div class="dn-counters">
       <div><b>3</b><span>{% trans "Sources reconciled" %}</span></div>
-      <div><b>12+</b><span>{% trans "Vendors per deployment" %}</span></div>
-      <div><b>30+</b><span>{% trans "Desks in scope" %}</span></div>
+      <div><b>4</b><span>{% trans "Kinds of recurring spend" %}</span></div>
+      <div><b>6</b><span>{% trans "Industries we work with" %}</span></div>
       <div><b>6&nbsp;{% trans "wks" %}</b><span>{% trans "To a quantified answer" %}</span></div>
     </div>
   </div>
@@ -131,8 +131,8 @@
       </div>
       <div class="dn-card">
         <div class="dn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg></div>
-        <h3>{% trans "Entitlements" %}</h3>
-        <p>{% blocktrans trimmed %}Who can open what, controlled by the vendor, exported in a format designed for their systems rather than yours.{% endblocktrans %}</p>
+        <h3>{% trans "Users" %}</h3>
+        <p>{% blocktrans trimmed %}Who holds which licence, controlled by each vendor's admin console, exported in a format designed for their systems rather than yours.{% endblocktrans %}</p>
       </div>
     </div>
 
@@ -155,15 +155,15 @@
     <div class="dn-ledger">
       <div class="dn-row">
         <div>
-          <h3>{% trans "The same feed, bought twice" %}</h3>
-          <p>{% blocktrans trimmed %}Two entities licence the same data under separate paper. Nothing in either contract reveals the other exists, and both invoices look correct in isolation.{% endblocktrans %}</p>
+          <h3>{% trans "The same product, bought twice" %}</h3>
+          <p>{% blocktrans trimmed %}Two entities or teams buy the same software or data under separate contracts. Nothing in either contract reveals the other exists, and both invoices look correct in isolation.{% endblocktrans %}</p>
         </div>
         <span class="amt">{% trans "Pure duplication" %}</span>
       </div>
       <div class="dn-row">
         <div>
           <h3>{% trans "Licences nobody opens" %}</h3>
-          <p>{% blocktrans trimmed %}A trader moves desks, leaves, or changes strategy. The entitlement stays live and stays billed until someone notices — usually at renewal, sometimes years later.{% endblocktrans %}</p>
+          <p>{% blocktrans trimmed %}Someone changes team or leaves the company. The licence stays live and stays billed until someone notices – usually at renewal, sometimes years later.{% endblocktrans %}</p>
         </div>
         <span class="amt">{% trans "Silent recurring cost" %}</span>
       </div>
@@ -177,14 +177,14 @@
       <div class="dn-row">
         <div>
           <h3>{% trans "Audit answered by hand" %}</h3>
-          <p>{% blocktrans trimmed %}Every entitlement question becomes a week of manual work across desks, procurement and finance — repeated in full the next time it is asked.{% endblocktrans %}</p>
+          <p>{% blocktrans trimmed %}Every licence audit becomes a week of manual work across teams, procurement and finance – repeated in full the next time it is asked.{% endblocktrans %}</p>
         </div>
         <span class="amt">{% trans "Recurring effort" %}</span>
       </div>
       <div class="dn-row">
         <div>
           <h3>{% trans "No narrative for the board" %}</h3>
-          <p>{% blocktrans trimmed %}Spend grows, and the available explanation is that data got more expensive. Nobody can show what was added, by whom, or whether it is still used.{% endblocktrans %}</p>
+          <p>{% blocktrans trimmed %}Spend grows, and the available explanation is that software got more expensive. Nobody can show what was added, by whom, or whether it is still used.{% endblocktrans %}</p>
         </div>
         <span class="amt">{% trans "Unexplained growth" %}</span>
       </div>
@@ -201,7 +201,7 @@
       <p class="dn-lede">
         {% blocktrans trimmed %}
         Savings come last on purpose. You cannot renegotiate a contract you cannot trace to a
-        person, and you cannot cut a licence without knowing whose screen goes dark.
+        person, and you cannot cut a licence without knowing who loses access.
         {% endblocktrans %}
       </p>
     </div>
@@ -210,19 +210,19 @@
       <div class="dn-step">
         <span class="n">{% trans "Stage 01" %}</span>
         <h3>{% trans "Ingest" %}</h3>
-        <p class="dn-small" style="margin:0">{% trans "Contracts, invoices and entitlement files, in whatever shape they arrive." %}</p>
+        <p class="dn-small" style="margin:0">{% trans "Contracts, invoices and user lists, in whatever shape they arrive." %}</p>
         <ul>
           <li>{% trans "Vendor exports, internal feeds, APIs and SFTP drops" %}</li>
-          <li>{% trans "Entities, desks and cost centres normalised to one model" %}</li>
+          <li>{% trans "Entities, departments and cost centres normalised to one model" %}</li>
           <li>{% trans "Commercial terms, notice periods and renewal dates captured" %}</li>
         </ul>
       </div>
       <div class="dn-step">
         <span class="n">{% trans "Stage 02" %}</span>
         <h3>{% trans "Map" %}</h3>
-        <p class="dn-small" style="margin:0">{% trans "From a clause in a contract to the person who opens the terminal." %}</p>
+        <p class="dn-small" style="margin:0">{% trans "From a clause in a contract to the person who uses the licence." %}</p>
         <ul>
-          <li>{% trans "Every line of spend tied to a desk, team and function" %}</li>
+          <li>{% trans "Every line of spend tied to a department, team and person" %}</li>
           <li>{% trans "Overlaps and dormant licences surfaced with evidence" %}</li>
           <li>{% trans "An audit trail that holds up when it is questioned" %}</li>
         </ul>
@@ -233,7 +233,7 @@
         <p class="dn-small" style="margin:0">{% trans "Renegotiate, reallocate, and show your working." %}</p>
         <ul>
           <li>{% trans "Negotiation packs built from your own usage data" %}</li>
-          <li>{% trans "One view trading, finance and the board all accept" %}</li>
+          <li>{% trans "One view the business, finance and the board all accept" %}</li>
           <li>{% trans "Regulatory and audit reporting without a rebuild" %}</li>
         </ul>
       </div>
@@ -254,17 +254,17 @@
       <h2>{% trans "One cockpit instead of eleven spreadsheets." %}</h2>
       <p class="dn-lede" style="margin-top:18px">
         {% blocktrans trimmed %}
-        Contracts, invoices and entitlements stay in sync in one place, rather than being
+        Contracts, invoices and licences stay in sync in one place, rather than being
         reassembled by hand each quarter by whoever has the most recent export.
         {% endblocktrans %}
       </p>
     </div>
     <div>
       <ul class="hm-checks" style="margin-top:0">
-        <li>{% trans "Spend and usage by vendor, entity, desk and user" %}</li>
+        <li>{% trans "Spend and usage by vendor, entity, department and user" %}</li>
         <li>{% trans "Dormant licence and duplicate coverage exposure, quantified" %}</li>
         <li>{% trans "Renewals surfaced ahead of the notice window" %}</li>
-        <li>{% trans "Exports for trading, finance, procurement and audit" %}</li>
+        <li>{% trans "Excel exports for finance, procurement and audit" %}</li>
       </ul>
       <a href="{% url 'demo' %}" class="dn-btn" style="margin-top:30px">{% trans "View the platform" %}</a>
     </div>
@@ -276,64 +276,68 @@
   </div>
 </section>
 
-<!-- ============================ AUDIENCES ============================ -->
+<!-- ============================ INDUSTRIES ============================ -->
 <section class="dn-section wash">
   <div class="dn-shell">
     <div class="dn-sec-head">
       <div class="dn-eyebrow">{% trans "Who it's for" %}</div>
-      <h2>{% trans "One dataset, three conversations that rarely agree." %}</h2>
+      <h2>{% trans "Any company that pays for licences it cannot see." %}</h2>
       <p class="dn-lede">
         {% blocktrans trimmed %}
-        Trading fears losing a feed mid-quarter. Finance needs the spend to reconcile. The board
-        wants to know it is controlled. Arguments happen because each side arrives with different
-        numbers.
+        The vendors differ by industry. The leak is the same: licences, seats and subscriptions that
+        nobody checks against who still uses them.
         {% endblocktrans %}
       </p>
     </div>
-
-    <div class="dn-grid-3">
-      <a href="{% url 'for_trading_desks' %}" class="dn-card">
-        <span class="dn-tag">{% trans "Desks" %}</span>
-        <h3>{% trans "Trading &amp; dealing" %}</h3>
-        <p>{% trans "Nothing goes dark unannounced." %}</p>
-        <ul>
-          <li>{% trans "Every feed per desk, trader and strategy" %}</li>
-          <li>{% trans "Overlaps flagged before renewal" %}</li>
-          <li>{% trans "Evidence ready for audit and regulators" %}</li>
-        </ul>
+    <div class="dn-grid-3 hm-ind">
+      <a href="{% url 'industries' %}#energy" class="dn-card">
+        <span class="dn-tag">{% trans "Energy" %}</span>
+        <h3>{% trans "Energy &amp; commodity trading" %}</h3>
+        <p>{% trans "Terminals, price reporting, exchange fees and monthly declarations." %}</p>
       </a>
-      <a href="{% url 'for_cfo' %}" class="dn-card">
-        <span class="dn-tag">{% trans "Finance" %}</span>
-        <h3>{% trans "CFO &amp; finance" %}</h3>
-        <p>{% trans "An opaque line becomes a managed asset." %}</p>
-        <ul>
-          <li>{% trans "Spend by vendor, desk, user and entity" %}</li>
-          <li>{% trans "Usage analytics that support repricing" %}</li>
-          <li>{% trans "A cost narrative that survives challenge" %}</li>
-        </ul>
+      <a href="{% url 'industries' %}#finance" class="dn-card">
+        <span class="dn-tag">{% trans "Financial services" %}</span>
+        <h3>{% trans "Banks, insurers &amp; investment firms" %}</h3>
+        <p>{% trans "Market data, ratings, research and core software seats." %}</p>
       </a>
-      <a href="{% url 'for_investors' %}" class="dn-card">
-        <span class="dn-tag">{% trans "Board" %}</span>
-        <h3>{% trans "Investors &amp; board" %}</h3>
-        <p>{% trans "Control you can demonstrate, not assert." %}</p>
-        <ul>
-          <li>{% trans "Evidence that data spend is governed" %}</li>
-          <li>{% trans "Traceability from contract to desk" %}</li>
-          <li>{% trans "An operating model that holds as you grow" %}</li>
-        </ul>
+      <a href="{% url 'industries' %}#it" class="dn-card">
+        <span class="dn-tag">{% trans "Technology" %}</span>
+        <h3>{% trans "IT, software &amp; outsourcing companies" %}</h3>
+        <p>{% trans "Dozens of per-seat tools for every engineer, with constant joiners and leavers." %}</p>
+      </a>
+      <a href="{% url 'industries' %}#industry" class="dn-card">
+        <span class="dn-tag">{% trans "Industry" %}</span>
+        <h3>{% trans "Manufacturing, logistics &amp; retail groups" %}</h3>
+        <p>{% trans "ERP and CRM seats, mobile plans, several entities buying separately." %}</p>
+      </a>
+      <a href="{% url 'industries' %}#services" class="dn-card">
+        <span class="dn-tag">{% trans "Services" %}</span>
+        <h3>{% trans "Law, audit &amp; consulting firms" %}</h3>
+        <p>{% trans "Legal and research databases, document tools, office software." %}</p>
+      </a>
+      <a href="{% url 'industries' %}#education" class="dn-card">
+        <span class="dn-tag">{% trans "Institutions" %}</span>
+        <h3>{% trans "Universities, hospitals &amp; healthcare groups" %}</h3>
+        <p>{% trans "Databases and specialist software bought department by department." %}</p>
       </a>
     </div>
+    <p class="dn-small" style="margin-top:22px">
+      {% trans "Looking at it by role?" %}
+      <a href="{% url 'for_cfo' %}">{% trans "CFO &amp; finance" %}</a> ·
+      <a href="{% url 'for_trading_desks' %}">{% trans "Trading &amp; dealing desks" %}</a> ·
+      <a href="{% url 'for_investors' %}">{% trans "Investors &amp; board" %}</a>
+    </p>
   </div>
 </section>
 
 <!-- ============================ CTA ============================ -->
 <div class="dn-band">
   <div class="dn-shell">
-    <h2>{% trans "Start with two vendors and one argument." %}</h2>
+    <h2>{% trans "Start with your three largest vendors." %}</h2>
     <p class="dn-lede">
       {% blocktrans trimmed %}
-      Tell us which vendor causes the most internal disagreement. We come back with a savings
-      range and a way to phase the work around your teams.
+      Send us the contracts, last invoices and user lists for three vendors. We come back with a
+      savings range and a way to phase the work around your teams.
       {% endblocktrans %}
     </p>
     <div class="dn-cta-row">
@@ -432,6 +436,7 @@
 @media(max-width:900px){.hm-plat-top{grid-template-columns:1fr}}
 .hm-checks{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
 .hm-checks li{padding-left:28px;position:relative;color:var(--ink-2)}
+.hm-ind .dn-tag{position:static;display:block;margin-bottom:10px}
 .hm-checks li::before{content:'';position:absolute;left:2px;top:.38em;width:11px;height:6px;border-left:2px solid var(--red);border-bottom:2px solid var(--red);transform:rotate(-45deg)}
 </style>
 {% endblock %}

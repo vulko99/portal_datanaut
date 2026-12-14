@@ -1,0 +1,260 @@
+{% extends "landing/base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Industries · DataNaut" %}{% endblock %}
+{% block meta_description %}{% trans "DataNaut controls recurring vendor spend – software licences, market data, information services, mobile plans and subscriptions – for energy traders, banks, insurers, IT companies, manufacturers, professional services firms and universities." %}{% endblock %}
+
+{% block content %}
+
+<div class="dn-phero">
+  <div class="dn-shell">
+    <div class="dn-eyebrow">{% trans "Who it's for" %}</div>
+    <h1>{% trans "Every company pays for licences. Few know who uses them." %}</h1>
+    <p class="dn-lede" style="margin-top:16px">
+      {% blocktrans trimmed %}
+      Software seats, data subscriptions, research, mobile plans: recurring costs that grow every year,
+      sit in many contracts and are rarely checked against who actually uses them. DataNaut puts them in
+      one ledger, whatever your industry.
+      {% endblocktrans %}
+    </p>
+    <div class="dn-cta-row" style="margin-top:26px">
+      <a href="{% url 'contact' %}" class="dn-btn dn-btn-solid"><span>{% trans "Book a cost assessment" %}</span></a>
+      <a href="{% url 'demo' %}" class="dn-btn dn-btn-ghost"><span>{% trans "View the platform" %}</span></a>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ SPEND TYPES ============================ -->
+<section class="dn-section wash">
+  <div class="dn-shell">
+    <div class="dn-sec-head rv">
+      <div class="dn-eyebrow">{% trans "What we cover" %}</div>
+      <h2>{% trans "Four kinds of recurring spend, one method." %}</h2>
+      <p class="dn-lede">
+        {% blocktrans trimmed %}
+        The vendor changes, the problem does not: a contract, an invoice and a list of people with access
+        that nobody keeps in sync.
+        {% endblocktrans %}
+      </p>
+    </div>
+    <div class="ind-types rv">
+      <div class="dn-card">
+        <span class="dn-tag">01</span>
+        <h3>{% trans "Software &amp; SaaS licences" %}</h3>
+        <p>{% trans "Microsoft 365, Adobe, Salesforce, Atlassian, ERP and CRM seats – paid per person, renewed every year." %}</p>
+      </div>
+      <div class="dn-card">
+        <span class="dn-tag">02</span>
+        <h3>{% trans "Market data &amp; information" %}</h3>
+        <p>{% trans "Terminals, data feeds, price reporting, ratings, legal and research databases." %}</p>
+      </div>
+      <div class="dn-card">
+        <span class="dn-tag">03</span>
+        <h3>{% trans "Mobile &amp; telecom plans" %}</h3>
+        <p>{% trans "Company phones and data plans per employee, checked against the contract and the people still with you." %}</p>
+      </div>
+      <div class="dn-card">
+        <span class="dn-tag">04</span>
+        <h3>{% trans "Subscriptions &amp; cloud" %}</h3>
+        <p>{% trans "Company-wide subscriptions, hosting and cloud services with renewal dates and notice periods." %}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ INDUSTRIES ============================ -->
+<section class="dn-section">
+  <div class="dn-shell">
+    <div class="dn-sec-head rv">
+      <div class="dn-eyebrow">{% trans "Industries" %}</div>
+      <h2>{% trans "Where the money usually leaks" %}</h2>
+      <p class="dn-lede">{% trans "Typical findings by industry. Your assessment shows your own numbers." %}</p>
+    </div>
+
+    <div class="ind-list">
+      <article class="ind rv" id="energy">
+        <div class="ind-head">
+          <span class="dn-tag">{% trans "Energy" %}</span>
+          <h3>{% trans "Energy &amp; commodity trading" %}</h3>
+        </div>
+        <div class="ind-body">
+          <div>
+            <h4>{% trans "What you pay for" %}</h4>
+            <p>{% trans "Trading terminals, price reporting agencies, weather and fundamentals data, exchange data fees, plus the software every office runs on." %}</p>
+          </div>
+          <div>
+            <h4>{% trans "What we typically find" %}</h4>
+            <ul>
+              <li>{% trans "Terminals kept for traders who changed desk or left" %}</li>
+              <li>{% trans "The same price report bought by two entities" %}</li>
+              <li>{% trans "Monthly exchange declarations rebuilt by hand – DataNaut prepares them from your user list" %}</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="ind rv" id="finance">
+        <div class="ind-head">
+          <span class="dn-tag">{% trans "Financial services" %}</span>
+          <h3>{% trans "Banks, insurers &amp; investment firms" %}</h3>
+        </div>
+        <div class="ind-body">
+          <div>
+            <h4>{% trans "What you pay for" %}</h4>
+            <p>{% trans "Market and reference data, index licences, ratings, research, core banking and insurance software seats." %}</p>
+          </div>
+          <div>
+            <h4>{% trans "What we typically find" %}</h4>
+            <ul>
+              <li>{% trans "Invoices above the contracted price, unnoticed for quarters" %}</li>
+              <li>{% trans "Renewals that rolled over because the notice date was missed" %}</li>
+              <li>{% trans "Audit questions answered by a week of manual work" %}</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="ind rv" id="it">
+        <div class="ind-head">
+          <span class="dn-tag">{% trans "Technology" %}</span>
+          <h3>{% trans "IT, software &amp; outsourcing companies" %}</h3>
+        </div>
+        <div class="ind-body">
+          <div>
+            <h4>{% trans "What you pay for" %}</h4>
+            <p>{% trans "Dozens of per-seat tools for every engineer: office suite, code hosting, IDEs, design, chat, video, cloud accounts." %}</p>
+          </div>
+          <div>
+            <h4>{% trans "What we typically find" %}</h4>
+            <ul>
+              <li>{% trans "Seats still paid for people who left months ago" %}</li>
+              <li>{% trans "Three tools doing the same job in three teams" %}</li>
+              <li>{% trans "Project licences that outlived the project" %}</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="ind rv" id="industry">
+        <div class="ind-head">
+          <span class="dn-tag">{% trans "Industry" %}</span>
+          <h3>{% trans "Manufacturing, logistics &amp; retail groups" %}</h3>
+        </div>
+        <div class="ind-body">
+          <div>
+            <h4>{% trans "What you pay for" %}</h4>
+            <p>{% trans "ERP and CRM seats, design and engineering software, mobile plans for field staff, several legal entities buying separately." %}</p>
+          </div>
+          <div>
+            <h4>{% trans "What we typically find" %}</h4>
+            <ul>
+              <li>{% trans "The same software bought by each company in the group at different prices" %}</li>
+              <li>{% trans "Mobile plans without a current employee" %}</li>
+              <li>{% trans "No view of cost per department or site" %}</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="ind rv" id="services">
+        <div class="ind-head">
+          <span class="dn-tag">{% trans "Services" %}</span>
+          <h3>{% trans "Law, audit &amp; consulting firms" %}</h3>
+        </div>
+        <div class="ind-body">
+          <div>
+            <h4>{% trans "What you pay for" %}</h4>
+            <p>{% trans "Legal and regulatory databases, research subscriptions, document and e-signature tools, office software." %}</p>
+          </div>
+          <div>
+            <h4>{% trans "What we typically find" %}</h4>
+            <ul>
+              <li>{% trans "Database logins shared or left unused" %}</li>
+              <li>{% trans "Subscriptions that cannot be charged back to clients or practices" %}</li>
+              <li>{% trans "Auto-renewals nobody decided on" %}</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="ind rv" id="education">
+        <div class="ind-head">
+          <span class="dn-tag">{% trans "Institutions" %}</span>
+          <h3>{% trans "Universities, hospitals &amp; healthcare groups" %}</h3>
+        </div>
+        <div class="ind-body">
+          <div>
+            <h4>{% trans "What you pay for" %}</h4>
+            <p>{% trans "Scientific and medical databases, specialist software, office licences and mobile plans across many departments." %}</p>
+          </div>
+          <div>
+            <h4>{% trans "What we typically find" %}</h4>
+            <ul>
+              <li>{% trans "Licences bought per department with no central list" %}</li>
+              <li>{% trans "Contract end dates and notice periods tracked nowhere" %}</li>
+              <li>{% trans "Costs that cannot be traced to a department budget" %}</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SAME PLATFORM ============================ -->
+<section class="dn-section slate">
+  <div class="dn-shell">
+    <div class="dn-sec-head rv">
+      <div class="dn-eyebrow">{% trans "The same platform" %}</div>
+      <h2>{% trans "What every client gets" %}</h2>
+    </div>
+    <div class="dn-grid-3 rv">
+      <div class="dn-card">
+        <h3>{% trans "One ledger" %}</h3>
+        <p>{% trans "Vendors, contracts, invoices and the people holding each licence – in one place, per legal entity and department." %}</p>
+      </div>
+      <div class="dn-card">
+        <h3>{% trans "Unused licences, priced" %}</h3>
+        <p>{% trans "Upload the vendor's usage export (for example Microsoft 365 or a terminal vendor's report) and see every unused seat with its annual cost in EUR." %}</p>
+      </div>
+      <div class="dn-card">
+        <h3>{% trans "Control going forward" %}</h3>
+        <p>{% trans "Access requests approved by the line manager, renewal reminders before the notice date, cost allocation by department for finance." %}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="dn-band">
+  <div class="dn-shell">
+    <h2>{% trans "Start with your three largest vendors" %}</h2>
+    <p class="dn-lede">
+      {% trans "Send us the contracts, last invoices and user lists for three vendors. We come back with what you could stop paying for." %}
+    </p>
+    <div class="dn-cta-row">
+      <a href="{% url 'contact' %}" class="dn-btn dn-btn-solid dn-btn-lg"><span>{% trans "Book an assessment" %}</span></a>
+      <a href="{% url 'roi_calculator' %}" class="dn-btn dn-btn-ghost dn-btn-lg"><span>{% trans "Estimate your savings" %}</span></a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.ind-types .dn-tag,.ind .dn-tag{position:static;display:block;margin-bottom:10px}
+.ind-types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1000px){.ind-types{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ind-list{display:flex;flex-direction:column;border-top:1px solid var(--hair)}
+.ind{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);gap:clamp(20px,4vw,56px);padding:34px 0;border-bottom:1px solid var(--hair);scroll-margin-top:90px}
+@media(max-width:900px){.ind{grid-template-columns:1fr}}
+.ind-head h3{margin-top:12px;font-size:1.45rem;line-height:1.15}
+.ind-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+@media(max-width:700px){.ind-body{grid-template-columns:1fr}}
+.ind-body h4{font-size:.74rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ash-2);margin:0 0 10px}
+.ind-body p{margin:0}
+.ind-body ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px}
+.ind-body li{padding-left:18px;position:relative}
+.ind-body li:before{content:"";position:absolute;left:0;top:.68em;width:8px;height:1px;background:var(--sig)}
+</style>
+{% endblock %}

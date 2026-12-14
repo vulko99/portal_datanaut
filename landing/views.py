@@ -118,6 +118,10 @@ def contact(request):
     })
 
 
+def industries(request):
+    return render(request, "landing/industries.html")
+
+
 def for_trading_desks(request):
     return render(request, "landing/for_trading_desks.html")
 

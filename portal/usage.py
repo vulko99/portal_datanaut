@@ -18,9 +18,9 @@ The review compares the report with the portal's licence assignments:
                   portal user or no assignment: possibly billed licences
                   nobody manages.
 
-The review covers licences held per person (terminals, analytics, and
+The review covers licences held per person (terminals, analytics, software seats, mobile plans, and
 services without a category); shared feeds and index licences are left out.
-Only unused named-user licences (terminals, analytics) of active users carry a
+Only unused named-user licences (terminals, analytics, software, mobile) of active users carry a
 saving, priced from the organization's own invoices / list prices
 (portal.kpi.annual_unit_costs). Deactivated users are covered by the leaver
 KPI, so they are not counted twice.
@@ -53,9 +53,11 @@ COLUMN_SYNONYMS = {
     "name": ["name", "user", "full name", "display name", "user full name", "subscriber", "subscriber name", "user name"],
     "first_name": ["first name", "firstname", "given name"],
     "last_name": ["last name", "lastname", "surname", "family name"],
-    "product": ["product", "service", "application", "app", "package", "entitlement", "product name", "service name", "subscription"],
+    "product": ["product", "service", "application", "app", "package", "entitlement", "product name", "service name", "subscription",
+                "assigned products", "licence", "license", "sku", "plan"],
     "last_active": ["last login", "last login date", "last logon", "last access", "last access date", "last activity",
-                    "last activity date", "last used", "last seen", "last active", "last usage date", "last login time"],
+                    "last activity date", "last used", "last seen", "last active", "last usage date", "last login time",
+                    "last sign in", "last sign in date", "last sign in date time", "last signin", "last interactive sign in"],
     "logins": ["logins", "login count", "number of logins", "no of logins", "sessions", "session count",
                "number of sessions", "days used", "active days", "days active", "logon count"],
     "minutes": ["minutes", "usage minutes", "time min", "duration min", "minutes used", "total minutes"],
