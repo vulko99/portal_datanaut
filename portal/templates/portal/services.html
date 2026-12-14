@@ -1,4 +1,5 @@
 {% extends "portal/base_portal.html" %}
+{% load portal_extras %}
 
 {% block title_suffix %} · Services{% endblock %}
 
@@ -100,7 +101,7 @@
             <tbody>
               {% with sc=show_closed|yesno:"1,0" %}
                 {% for service in services %}
-                  <tr {% if selected_service and service.id == selected_service.id %}style="background: rgba(20,244,212,.06);"{% endif %}>
+                  <tr {% if selected_service and service.id == selected_service.id %}style="background: rgba(46,111,142,0.06);"{% endif %}>
                     <td>
                       <a
                         href="?page={{ current_page|default:1 }}&rows={{ rows_per_page|default:50 }}&show_closed={{ sc }}&selected={{ service.id }}#service-details"
@@ -117,7 +118,7 @@
                     <td class="cell-muted">{{ service.get_default_billing_frequency_display|default:"—" }}</td>
                     <td class="cell-muted">{{ service.default_currency|default:"—" }}</td>
                     <td class="cell-muted" style="text-align:right;">
-                      {% if service.list_price %}{{ service.list_price }}{% else %}—{% endif %}
+                      {% if service.list_price %}{{ service.list_price|amount }}{% else %}—{% endif %}
                     </td>
                     <td class="cell-muted">{{ service.allocation_split|default:"—" }}</td>
                     <td class="cell-muted">{{ service.owner_display|default:"—" }}</td>
@@ -419,15 +420,15 @@
 <div class="modal fade" id="addServiceModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content"
-         style="background:#020617; border-radius:18px; border:1px solid rgba(148,163,184,.35); color:#E5E7EB;">
-      <div class="modal-header border-0" style="border-bottom-color:rgba(148,163,184,.25);">
+         style="background:#ffffff; border-radius:18px; border:1px solid rgba(18,18,18,0.158); color:#121212;">
+      <div class="modal-header border-0" style="border-bottom-color:rgba(18,18,18,0.113);">
         <div>
           <h5 class="modal-title">Add new service</h5>
           <div class="small text-muted">
             Register a service with its commercial details, owner and primary contract.
           </div>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
 
       <div class="modal-body pb-4">

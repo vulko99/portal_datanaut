@@ -6,21 +6,21 @@
 
 {% block content %}
 <div class="mb-3">
-  <ul class="nav nav-pills nav-sm bg-dark rounded-pill px-1 py-1 d-inline-flex shadow-sm">
+  <ul class="nav nav-pills nav-sm dn-segment rounded-pill px-1 py-1 d-inline-flex shadow-sm">
     <li class="nav-item">
-      <a class="nav-link text-white-50 px-3"
+      <a class="nav-link px-3"
          href="{% url 'portal:usage_invoices' %}">
         Invoice inventory
       </a>
     </li>
     <li class="nav-item">
-      <a class="nav-link text-white-50 px-3"
+      <a class="nav-link px-3"
          href="{% url 'portal:usage_contract' %}">
         Contract inventory
       </a>
     </li>
     <li class="nav-item">
-      <a class="nav-link text-white-50 px-3"
+      <a class="nav-link px-3"
          href="{% url 'portal:usage_vendors' %}">
         Vendor inventory
       </a>
@@ -126,7 +126,7 @@
         <div class="me-0">
           <button type="submit"
                   class="btn btn-sm btn-primary"
-                  style="background:#06b6d4;border-color:#06b6d4;">
+                  style="background:#2e6f8e;border-color:#2e6f8e;">
             Apply
           </button>
         </div>
@@ -134,7 +134,7 @@
 
       {# Export CSV – подравнен до Apply #}
       <a href="?export=csv{% if q %}&q={{ q|urlencode }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if page_size %}&limit={{ page_size }}{% endif %}{% if show_closed %}&show_closed=1{% endif %}"
-         class="btn btn-sm btn-outline-light">
+         class="btn btn-sm btn-outline-secondary">
         Export CSV
       </a>
     </div>
@@ -166,7 +166,7 @@
               <div class="cell-muted small">
                 {{ u.services }} services
                 {% if u.total_price %}
-                  · {{ u.total_price|floatformat:0 }}
+                  · {{ u.total_price|amount:0 }}
                 {% endif %}
               </div>
             </td>
@@ -217,7 +217,7 @@
 
   <div class="row mt-4 g-3">
     <div class="col-lg-6">
-      <h2 class="h6 text-white mb-2">What this view is for</h2>
+      <h2 class="h6 mb-2">What this view is for</h2>
       <ul class="section-subtitle mb-0">
         <li>Give a single list of users with their licence footprint and recent activity.</li>
         <li>Highlight dormant licences that can be recycled or reallocated.</li>
@@ -225,7 +225,7 @@
       </ul>
     </div>
     <div class="col-lg-6">
-      <h2 class="h6 text-white mb-2">How clients typically use this</h2>
+      <h2 class="h6 mb-2">How clients typically use this</h2>
       <ul class="section-subtitle mb-0">
         <li>Run quarterly reviews of dormant users and agree decommissioning plans.</li>
         <li>Export filtered lists for desk heads or application owners to validate.</li>

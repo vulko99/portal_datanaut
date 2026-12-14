@@ -1,10 +1,11 @@
 {% extends "portal/base_portal.html" %}
+{% load portal_extras %}
 
 {% block title_suffix %} · Usage – Invoice inventory{% endblock %}
 
 {% block content %}
 <div class="mb-3">
-  <ul class="nav nav-pills nav-sm bg-dark rounded-pill px-1 py-1 d-inline-flex shadow-sm">
+  <ul class="nav nav-pills nav-sm dn-segment rounded-pill px-1 py-1 d-inline-flex shadow-sm">
     <li class="nav-item">
       <a class="nav-link active px-3" aria-current="page"
          href="{% url 'portal:usage_invoices' %}">
@@ -12,19 +13,19 @@
       </a>
     </li>
     <li class="nav-item">
-      <a class="nav-link text-white-50 px-3"
+      <a class="nav-link px-3"
          href="{% url 'portal:usage_contract' %}">
         Contract inventory
       </a>
     </li>
     <li class="nav-item">
-      <a class="nav-link text-white-50 px-3"
+      <a class="nav-link px-3"
          href="{% url 'portal:usage_vendors' %}">
         Vendor inventory
       </a>
     </li>
     <li class="nav-item">
-      <a class="nav-link text-white-50 px-3"
+      <a class="nav-link px-3"
          href="{% url 'portal:usage_users' %}">
         User inventory
       </a>
@@ -50,7 +51,7 @@
         <div class="kpi-label text-muted small">Total invoiced amount</div>
         <div class="kpi-value h4 mb-0">
           {% if total_amount %}
-            {{ total_amount|floatformat:2 }}
+            {{ total_amount|amount }}
           {% else %}
             —
           {% endif %}
@@ -60,7 +61,7 @@
         <div class="kpi-label text-muted small">Total tax amount</div>
         <div class="kpi-value h4 mb-0">
           {% if tax_amount %}
-            {{ tax_amount|floatformat:2 }}
+            {{ tax_amount|amount }}
           {% else %}
             —
           {% endif %}
@@ -69,7 +70,7 @@
     </div>
 
     <a href="?export=csv"
-       class="btn btn-sm btn-outline-light">
+       class="btn btn-sm btn-outline-secondary">
       Export CSV
     </a>
   </div>
@@ -107,7 +108,7 @@
               </td>
               <td>
                 {% if invoice.total_amount %}
-                  {{ invoice.total_amount|floatformat:2 }}
+                  {{ invoice.total_amount|amount }}
                 {% else %}
                   <span class="cell-muted">—</span>
                 {% endif %}
@@ -139,7 +140,7 @@
 
   <div class="row mt-4 g-3">
     <div class="col-lg-6">
-      <h2 class="h6 text-white mb-2">What this view is for</h2>
+      <h2 class="h6 mb-2">What this view is for</h2>
       <ul class="section-subtitle mb-0">
         <li>Single source of truth for all market data invoices across vendors and desks.</li>
         <li>Quickly reconcile invoice totals against contracts and internal budgets.</li>
@@ -147,7 +148,7 @@
       </ul>
     </div>
     <div class="col-lg-6">
-      <h2 class="h6 text-white mb-2">How clients typically use this</h2>
+      <h2 class="h6 mb-2">How clients typically use this</h2>
       <ul class="section-subtitle mb-0">
         <li>Review new invoices as they land and spot outliers by value or vendor.</li>
         <li>Export a slice of the data to share with Finance or local cost centre owners.</li>

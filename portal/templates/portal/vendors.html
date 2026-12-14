@@ -96,7 +96,7 @@
             <tbody>
               {% with sc=show_closed|yesno:"1,0" %}
                 {% for v in vendors %}
-                  <tr {% if selected_vendor and v.id == selected_vendor.id %}style="background: rgba(20,244,212,.06);"{% endif %}>
+                  <tr {% if selected_vendor and v.id == selected_vendor.id %}style="background: rgba(46,111,142,0.06);"{% endif %}>
                     <td>
                       <a
                         href="?page={{ page_obj.number }}&rows={{ rows_per_page }}&show_closed={{ sc }}&selected={{ v.id }}#vendor-details"
@@ -108,7 +108,7 @@
                         {% endif %}
                       </a>
                     </td>
-                    <td class="cell-muted">{{ v.vendor_type|default:"—" }}</td>
+                    <td class="cell-muted">{{ v.get_vendor_type_display|default:"—" }}</td>
                     <td class="cell-muted">{{ v.tags|default:"—" }}</td>
                     <td class="cell-muted">{{ v.contract_count|default:0 }}</td>
                     <td class="cell-muted">{{ v.invoice_count|default:0 }}</td>
@@ -361,7 +361,7 @@
 <div class="modal fade" id="addVendorModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-centered">
     <div class="modal-content"
-         style="background: rgba(10,15,25,.96); color:#E5E7EB; border-radius:18px; border:1px solid rgba(148,163,184,.4);">
+         style="background: rgba(46,70,90,0.067); color:#121212; border-radius:18px; border:1px solid rgba(18,18,18,0.18);">
       <div class="modal-header border-0 pt-3 pb-1 px-4">
         <div>
           <h5 class="modal-title">Add new vendor</h5>
@@ -369,7 +369,7 @@
             Create a new vendor in the inventory.
           </div>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
 
       <div class="modal-body px-4 pb-4">

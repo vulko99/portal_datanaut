@@ -1,19 +1,20 @@
 {% extends "portal/base_portal.html" %}
+{% load portal_extras %}
 {% load humanize %}
 
 {% block title_suffix %} · Usage – Vendor inventory{% endblock %}
 
 {% block content %}
 <div class="mb-3">
-  <ul class="nav nav-pills nav-sm bg-dark rounded-pill px-1 py-1 d-inline-flex shadow-sm">
+  <ul class="nav nav-pills nav-sm dn-segment rounded-pill px-1 py-1 d-inline-flex shadow-sm">
     <li class="nav-item">
-      <a class="nav-link text-white-50 px-3"
+      <a class="nav-link px-3"
          href="{% url 'portal:usage_invoices' %}">
         Invoice inventory
       </a>
     </li>
     <li class="nav-item">
-      <a class="nav-link text-white-50 px-3"
+      <a class="nav-link px-3"
          href="{% url 'portal:usage_contract' %}">
         Contract inventory
       </a>
@@ -25,7 +26,7 @@
       </a>
     </li>
     <li class="nav-item">
-      <a class="nav-link text-white-50 px-3"
+      <a class="nav-link px-3"
          href="{% url 'portal:usage_users' %}">
         User inventory
       </a>
@@ -47,7 +48,7 @@
       <div class="portal-kpi">
         <div class="kpi-label text-muted small">Vendors</div>
         <div class="kpi-value h4 mb-0">
-          {{ kpis.vendors_count|default:vendor_rows|length }}
+          {{ kpis.vendors_count|default:0 }}
         </div>
       </div>
 
@@ -61,7 +62,7 @@
       <div class="portal-kpi">
         <div class="kpi-label text-muted small">Value at risk (dormant)</div>
         <div class="kpi-value h4 mb-0">
-          {{ kpis.potential_savings|floatformat:2|intcomma }}
+          {{ kpis.potential_savings|amount }}
         </div>
       </div>
     </div>
@@ -79,7 +80,7 @@
       </form>
 
       <a href="?{% if show_closed %}show_closed=1&{% endif %}export=csv"
-         class="btn btn-sm btn-outline-light">
+         class="btn btn-sm btn-outline-secondary">
         Export CSV
       </a>
 
@@ -126,12 +127,12 @@
               {% endif %}
             </td>
             <td class="text-end">
-              {{ row.total_price|floatformat:2|intcomma }}
+              {{ row.total_price|amount }}
             </td>
             <td class="text-end">
               {% if row.dormant_price %}
                 <span class="badge badge--accent">
-                  {{ row.dormant_price|floatformat:2|intcomma }}
+                  {{ row.dormant_price|amount }}
                 </span>
               {% else %}
                 —
@@ -151,7 +152,7 @@
 
   <div class="row mt-4 g-3">
     <div class="col-lg-6">
-      <h2 class="h6 text-white mb-2">What this view is for</h2>
+      <h2 class="h6 mb-2">What this view is for</h2>
       <ul class="section-subtitle mb-0">
         <li>Show the full vendor landscape with licence volumes and spend per provider.</li>
         <li>Quickly identify where dormant licences and overlapping coverage sit.</li>
@@ -159,7 +160,7 @@
       </ul>
     </div>
     <div class="col-lg-6">
-      <h2 class="h6 text-white mb-2">How clients typically use this</h2>
+      <h2 class="h6 mb-2">How clients typically use this</h2>
       <ul class="section-subtitle mb-0">
         <li>Prioritise vendors for optimisation or RFP based on value at risk.</li>
         <li>Prepare vendor review packs with a clean CSV export per provider.</li>

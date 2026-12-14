@@ -1,4 +1,5 @@
 {% extends "portal/base_portal.html" %}
+{% load portal_extras %}
 
 {% block title_suffix %} · User · {{ user_obj.username }}{% endblock %}
 
@@ -142,7 +143,7 @@
 
                     <td class="text-end">
                       {% if row.list_price is not None %}
-                        {{ row.list_price|floatformat:2 }}
+                        {{ row.list_price|amount }}
                       {% else %}
                         —
                       {% endif %}
@@ -426,14 +427,14 @@
 
 <style>
 .portal-modal-backdrop{
-  position:fixed; inset:0; background:rgba(3,6,23,.85);
+  position:fixed; inset:0; background:rgba(46,70,90,0.06);
   display:flex; align-items:center; justify-content:center; z-index:1100;
 }
 .portal-modal-card{
-  background:#050816; border-radius:12px; padding:1.5rem 1.75rem;
-  max-width:520px; width:100%; box-shadow:0 24px 80px rgba(0,0,0,.65);
+  background:#ffffff; border-radius:12px; padding:1.5rem 1.75rem;
+  max-width:520px; width:100%; box-shadow:0 24px 80px rgba(18,18,18,0.143);
 }
-#user-audit-panel{ border-top:1px solid rgba(255,255,255,.06); padding-top:1rem; }
+#user-audit-panel{ border-top:1px solid rgba(18,18,18,0.03); padding-top:1rem; }
 </style>
 
 <script>

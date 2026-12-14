@@ -1,4 +1,5 @@
 {% extends "portal/base_portal.html" %}
+{% load portal_extras %}
 
 {% block title_suffix %} · Vendor · {{ vendor.name }}{% endblock %}
 
@@ -20,7 +21,7 @@
                         {% endif %}
                     </h1>
                     <p class="section-subtitle mb-0">
-                        {{ vendor.vendor_type|default:"" }}{% if vendor.vendor_type %} ·{% endif %}
+                        {{ vendor.get_vendor_type_display|default:"" }}{% if vendor.vendor_type %} ·{% endif %}
                         Tags: {{ vendor.tags|default:"—" }}
                     </p>
                 </div>
@@ -32,7 +33,7 @@
                     </div>
                     <div class="metric-value" style="font-size:1rem;">
                         {% if total_contract_value %}
-                            {{ total_contract_value }}
+                            {{ total_contract_value|amount }}
                         {% else %}
                             —
                         {% endif %}
@@ -386,7 +387,7 @@
                                     {% if c.end_date %}{{ c.end_date|date:"M. d, Y" }}{% else %}—{% endif %}
                                 </td>
                                 <td class="cell-muted text-end">
-                                    {% if c.annual_value %}{{ c.annual_value }} {{ c.currency|default:"" }}{% else %}—{% endif %}
+                                    {% if c.annual_value %}{{ c.annual_value|amount }} {{ c.currency|default:"" }}{% else %}—{% endif %}
                                 </td>
                             </tr>
                         {% endfor %}
@@ -425,7 +426,7 @@
                                     {% if inv.invoice_date %}{{ inv.invoice_date|date:"M. d, Y" }}{% else %}—{% endif %}
                                 </td>
                                 <td class="cell-muted">{{ inv.currency }}</td>
-                                <td class="cell-muted text-end">{{ inv.total_amount }}</td>
+                                <td class="cell-muted text-end">{{ inv.total_amount|amount }}</td>
                             </tr>
                         {% endfor %}
                         </tbody>
@@ -491,7 +492,7 @@
 .portal-modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(3, 6, 23, 0.85);
+    background: rgba(46,70,90,0.06);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -499,17 +500,17 @@
 }
 
 .portal-modal-card {
-    background: #050816;
+    background: #ffffff;
     border-radius: 12px;
     padding: 1.5rem 1.75rem;
     max-width: 520px;
     width: 100%;
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 24px 80px rgba(18,18,18,0.143);
 }
 
 /* Optional: make audit panel feel native */
 #vendor-audit-panel {
-    border-top: 1px solid rgba(255,255,255,0.06);
+    border-top: 1px solid rgba(18,18,18,0.03);
     padding-top: 1rem;
 }
 </style>

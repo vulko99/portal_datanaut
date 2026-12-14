@@ -1,4 +1,5 @@
 {% extends "portal/base_portal.html" %}
+{% load portal_extras %}
 
 {% block title_suffix %} · Service · {{ service.name }}{% endblock %}
 
@@ -24,7 +25,7 @@
                         <a href="{% url 'portal:vendor_detail' service.vendor.pk %}" class="link-inline">
                             {{ service.vendor.name }}
                         </a>
-                        {% if service.category %} · {{ service.category }}{% endif %}
+                        {% if service.category %} · {{ service.get_category_display }}{% endif %}
                     </p>
                 </div>
 
@@ -42,7 +43,7 @@
                     </div>
                     <div class="portal-card-muted small mt-2">
                         Billing:
-                        {{ service.default_billing_frequency|default:"—" }}<br>
+                        {{ service.get_default_billing_frequency_display|default:"—" }}<br>
                         Currency:
                         {{ service.default_currency|default:"—" }}
                     </div>
@@ -207,11 +208,11 @@
 
                 <div class="col-sm-6">
                     <div class="metric-label mb-1">Category</div>
-                    <div>{{ service.category|default:"—" }}</div>
+                    <div>{{ service.get_category_display|default:"—" }}</div>
                 </div>
                 <div class="col-sm-6">
                     <div class="metric-label mb-1">Billing frequency</div>
-                    <div>{{ service.default_billing_frequency|default:"—" }}</div>
+                    <div>{{ service.get_default_billing_frequency_display|default:"—" }}</div>
                 </div>
 
                 <div class="col-sm-6">
@@ -245,7 +246,7 @@
                     <div class="metric-label mb-1">List price</div>
                     <div>
                         {% if service.list_price %}
-                            {{ service.list_price }}
+                            {{ service.list_price|amount }}
                         {% else %}
                             —
                         {% endif %}
@@ -394,7 +395,7 @@
                                     {% else %}—{% endif %}
                                 </td>
                                 <td class="cell-muted text-end">
-                                    {{ line.line_amount }}
+                                    {{ line.line_amount|amount }}
                                 </td>
                             </tr>
                         {% endfor %}
@@ -443,7 +444,7 @@
 .portal-modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(3, 6, 23, 0.85);
+    background: rgba(46,70,90,0.06);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -451,17 +452,17 @@
 }
 
 .portal-modal-card {
-    background: #050816;
+    background: #ffffff;
     border-radius: 12px;
     padding: 1.5rem 1.75rem;
     max-width: 520px;
     width: 100%;
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 24px 80px rgba(18,18,18,0.143);
 }
 
 /* Optional: make audit panel feel native */
 #service-audit-panel {
-    border-top: 1px solid rgba(255,255,255,0.06);
+    border-top: 1px solid rgba(18,18,18,0.03);
     padding-top: 1rem;
 }
 </style>
