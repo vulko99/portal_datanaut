@@ -105,7 +105,7 @@ def annual_unit_costs(*, organization) -> Dict[int, Decimal]:
 def _leaver_licences(costs: Dict[int, Decimal], organization) -> Dict[str, Any]:
     """
     Access still assigned to deactivated users. Only named-user licences
-    (terminals, analytics) carry a saving; shared feeds and index licences do
+    (terminals, analytics, software seats, mobile plans) carry a saving; shared feeds and index licences do
     not get cheaper when one user leaves, so they are counted as access to
     revoke without a cost.
     """

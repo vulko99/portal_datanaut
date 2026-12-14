@@ -1295,3 +1295,27 @@ class ReportsTests(OrgTestCase):
             "departments_submitted": "1", "report_departments": [self.gas.pk, self.metal.pk],
         })
         self.assertEqual(UserProfile.all_objects.get(user=self.head).report_departments.count(), 2)
+
+
+class BroaderMarketTests(TestCase):
+    def test_microsoft_365_usage_export_is_recognised(self):
+        from . import usage
+        data = ("User Principal Name,Display Name,Last Activity Date,Assigned Products\n"
+                "ana@example.com,Ana Petrova,2026-11-02,Microsoft 365 E3\n"
+                "ivan@example.com,Ivan Ivanov,,Microsoft 365 E3\n").encode()
+        rows, mapping = usage.parse_report(data, "m365.csv")
+        self.assertEqual(set(mapping.values()), {"email", "name", "last_active", "product"})
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0].email, "ana@example.com")
+        self.assertEqual(str(rows[0].last_active), "2026-11-02")
+        self.assertEqual(rows[0].product, "Microsoft 365 E3")
+        self.assertIsNone(rows[1].last_active)
+
+    def test_software_and_mobile_count_as_per_user_licences(self):
+        from .models import Service
+        from .reconcile import PER_USER_CATEGORIES
+        cats = dict(Service.CATEGORY_CHOICES)
+        for c in ("software_license", "mobile", "subscription", "cloud"):
+            self.assertIn(c, cats)
+        self.assertTrue({"software_license", "mobile"} <= PER_USER_CATEGORIES)
+        self.assertNotIn("subscription", PER_USER_CATEGORIES)

@@ -83,6 +83,10 @@ class Vendor(TenantModel):
     REFERENCE_DATA = "reference_data"
     INDEXES = "indexes"
     CONNECTIVITY = "connectivity"
+    SOFTWARE = "software"
+    INFORMATION = "information"
+    TELECOM = "telecom"
+    CLOUD = "cloud"
     OTHER = "other"
 
     VENDOR_TYPE_CHOICES = [
@@ -90,6 +94,10 @@ class Vendor(TenantModel):
         (REFERENCE_DATA, "Reference data"),
         (INDEXES, "Indexes"),
         (CONNECTIVITY, "Connectivity"),
+        (SOFTWARE, "Software / SaaS"),
+        (INFORMATION, "Information & research"),
+        (TELECOM, "Telecom & mobile"),
+        (CLOUD, "Cloud & hosting"),
         (OTHER, "Other"),
     ]
 
@@ -257,6 +265,10 @@ class Service(TenantModel):
     ANALYTICS = "analytics"
     INDEX_LICENSE = "index_license"
     CONNECTIVITY = "connectivity"
+    SOFTWARE_LICENSE = "software_license"
+    MOBILE = "mobile"
+    SUBSCRIPTION = "subscription"
+    CLOUD = "cloud"
     OTHER = "other"
 
     CATEGORY_CHOICES = [
@@ -265,6 +277,10 @@ class Service(TenantModel):
         (ANALYTICS, "Analytics"),
         (INDEX_LICENSE, "Index license"),
         (CONNECTIVITY, "Connectivity"),
+        (SOFTWARE_LICENSE, "Software licence (per user)"),
+        (MOBILE, "Mobile plan (per user)"),
+        (SUBSCRIPTION, "Subscription (company-wide)"),
+        (CLOUD, "Cloud / hosting"),
         (OTHER, "Other"),
     ]
 

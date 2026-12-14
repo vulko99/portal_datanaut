@@ -61,6 +61,7 @@ urlpatterns += i18n_patterns(
     path("contact/", landing_views.contact, name="contact"),
     path("about/", landing_views.about, name="about"),
     path("how-it-works/", landing_views.how_it_works, name="how_it_works"),
+    path("who/industries/", landing_views.industries, name="industries"),
     path("who/trading-desks/", landing_views.for_trading_desks, name="for_trading_desks"),
     path("who/cfo-finance/", landing_views.for_cfo, name="for_cfo"),
     path("who/investors-board/", landing_views.for_investors, name="for_investors"),

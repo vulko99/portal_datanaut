@@ -34,7 +34,8 @@ DUPLICATE_DATE_WINDOW = 10                  # days
 
 # Categories licensed per named user. Feeds, index licences and connectivity
 # are usually enterprise-wide, so per-user checks do not apply to them.
-PER_USER_CATEGORIES = {"terminal", "analytics"}
+# Licences paid per person: one seat, one user.
+PER_USER_CATEGORIES = {"terminal", "analytics", "software_license", "mobile"}
 
 CHECKS = {
     "duplicate": "Possible duplicate invoice",

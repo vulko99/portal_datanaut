@@ -11,7 +11,7 @@
         <div class="section-eyebrow">Inventory</div>
         <h1 class="section-title mb-0">Services</h1>
         <p class="section-subtitle mb-0">
-          What each vendor actually sells – data feeds, terminals, analytics, index licences and other services.
+          What each vendor actually sells – data feeds, terminals, software licences, mobile plans, subscriptions and other services.
           This catalogue links commercial details to contracts and invoices.
         </p>
       </div>
@@ -335,12 +335,7 @@
                 <label class="form-label small text-muted">Category</label>
                 <select class="form-select form-select-sm" name="category">
                   <option value="">Select…</option>
-                  <option value="data_feed" {% if selected_service.category == "data_feed" %}selected{% endif %}>Data feed</option>
-                  <option value="terminal" {% if selected_service.category == "terminal" %}selected{% endif %}>Terminal</option>
-                  <option value="analytics" {% if selected_service.category == "analytics" %}selected{% endif %}>Analytics</option>
-                  <option value="index_license" {% if selected_service.category == "index_license" %}selected{% endif %}>Index license</option>
-                  <option value="connectivity" {% if selected_service.category == "connectivity" %}selected{% endif %}>Connectivity</option>
-                  <option value="other" {% if selected_service.category == "other" %}selected{% endif %}>Other</option>
+                  {% for val, label in category_choices %}<option value="{{ val }}" {% if selected_service.category == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
                 </select>
               </div>
 
@@ -466,12 +461,7 @@
               <label class="form-label form-label-sm mb-1">Category</label>
               <select class="form-select form-select-sm" name="category">
                 <option value="">Select…</option>
-                <option value="data_feed" {% if add_form_data.category == "data_feed" %}selected{% endif %}>Data feed</option>
-                <option value="terminal" {% if add_form_data.category == "terminal" %}selected{% endif %}>Terminal</option>
-                <option value="analytics" {% if add_form_data.category == "analytics" %}selected{% endif %}>Analytics</option>
-                <option value="index_license" {% if add_form_data.category == "index_license" %}selected{% endif %}>Index license</option>
-                <option value="connectivity" {% if add_form_data.category == "connectivity" %}selected{% endif %}>Connectivity</option>
-                <option value="other" {% if add_form_data.category == "other" %}selected{% endif %}>Other</option>
+                {% for val, label in category_choices %}<option value="{{ val }}" {% if add_form_data.category == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
               </select>
             </div>
 

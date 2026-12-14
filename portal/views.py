@@ -3179,6 +3179,7 @@ def service_list(request):
         # add modal state
         "add_form_data": add_form_data,
         "add_form_has_errors": add_form_has_errors,
+        "category_choices": Service.CATEGORY_CHOICES,
     }
     return render(request, "portal/services.html", context)
 

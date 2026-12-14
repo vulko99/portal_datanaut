@@ -256,3 +256,13 @@ Line manager се задава на потребителя: Портал → Use
 - Administrator задава отделите: Портал → Users → потребителя → Role: Department head → **Departments in reports** (Ctrl за няколко).
 
 Market data екипът (Administrator, Editor) и Viewer виждат отчетите за цялата организация.
+
+## 17. Всички видове повтарящи се разходи (не само пазарни данни)
+
+Сайтът и порталът вече покриват всички повтарящи се разходи към доставчици, не само търговия и пазарни данни:
+- нова страница **/who/industries/** (Индустрии) за енергетика, финанси, ИТ, производство, услуги и институции;
+- в портала има нови видове доставчици (Software / SaaS, Information & research, Telecom & mobile, Cloud & hosting) и категории услуги (Software licence, Mobile plan, Subscription, Cloud / hosting);
+- софтуерните лицензи и мобилните планове влизат в прегледа на неизползвани лицензи като лицензите за терминали;
+- импортът на ползване разпознава експорта от Microsoft 365 (Admin center → Reports → Active users → Export).
+
+След обновяване пуснете: `python manage.py migrate` (миграция 0028).

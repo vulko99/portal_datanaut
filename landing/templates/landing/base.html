@@ -5,12 +5,12 @@
 <html lang="{{ LANGUAGE_CODE|default:'en' }}">
 <head>
 <meta charset="UTF-8">
-<title>{% block title %}{% trans "DataNaut — Contract & market data cost platform" %}{% endblock %}</title>
+<title>{% block title %}{% trans "DataNaut — Contract &amp; licence cost platform" %}{% endblock %}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="{% block meta_description %}{% trans "DataNaut reconciles contracts, invoices and entitlements into one ledger, so trading and finance can see who uses what — and cut market data spend without breaking a desk." %}{% endblock %}">
+<meta name="description" content="{% block meta_description %}{% trans "DataNaut reconciles contracts, invoices and licences into one ledger – software, market data, information services and mobile plans – so you see who uses what and stop paying for what nobody uses." %}{% endblock %}">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:site_name" content="DataNaut">
-<meta property="og:title" content="{% block og_title %}{% trans "DataNaut — Contract & market data cost platform" %}{% endblock %}">
+<meta property="og:title" content="{% block og_title %}{% trans "DataNaut — Contract &amp; licence cost platform" %}{% endblock %}">
 <meta property="og:description" content="{% trans "Contracts, invoices and entitlements reconciled into one ledger." %}">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M6.34 20A10 10 0 0 1 22.66 8.57' fill='none' stroke='%23121212' stroke-width='2.8' stroke-linecap='round'/%3E%3Cpath d='M24.4 11.58A10 10 0 0 1 11.58 24.4' fill='none' stroke='%23e3120b' stroke-width='2.8' stroke-linecap='round'/%3E%3Cpath d='M7.5 22.5L14 16' stroke='%23e3120b' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M25 5L12.2 11.6L18.4 17.8Z' fill='%23121212'/%3E%3C/svg%3E">
@@ -347,6 +347,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink)
       <li class="dn-dd">
         <a href="#" onclick="return false;" aria-haspopup="true">{% trans "Who it's for" %}<span class="dn-caret">▼</span></a>
         <ul class="dn-dd-menu">
+          <li><a href="{% url 'industries' %}">{% trans "Industries" %}</a></li>
           <li><a href="{% url 'for_trading_desks' %}">{% trans "Trading &amp; dealing desks" %}</a></li>
           <li><a href="{% url 'for_cfo' %}">{% trans "CFO &amp; finance" %}</a></li>
           <li><a href="{% url 'for_investors' %}">{% trans "Investors &amp; board" %}</a></li>
@@ -383,6 +384,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink)
   <a href="{% url 'how_it_works' %}">{% trans "How it works" %}</a>
   <a href="{% url 'demo' %}">{% trans "Platform" %}</a>
   <div class="grp">{% trans "Who it's for" %}</div>
+  <a class="sub" href="{% url 'industries' %}">{% trans "Industries" %}</a>
   <a class="sub" href="{% url 'for_trading_desks' %}">{% trans "Trading &amp; dealing desks" %}</a>
   <a class="sub" href="{% url 'for_cfo' %}">{% trans "CFO &amp; finance" %}</a>
   <a class="sub" href="{% url 'for_investors' %}">{% trans "Investors &amp; board" %}</a>
@@ -414,7 +416,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink)
           <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M6.34 20A10 10 0 0 1 22.66 8.57" fill="none" stroke="#121212" stroke-width="2.6" stroke-linecap="round"/><path d="M24.4 11.58A10 10 0 0 1 11.58 24.4" fill="none" stroke="#e3120b" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 22.5L14 16" stroke="#e3120b" stroke-width="3" stroke-linecap="round"/><path d="M25 5L12.2 11.6L18.4 17.8Z" fill="#121212"/><circle cx="4.6" cy="25.4" r="1.7" fill="#e3120b"/></svg>
           <span class="dn-brand-text">DataNaut</span>
         </a>
-        <p>{% trans "Contract and market data cost optimisation for trading and finance teams." %}</p>
+        <p>{% trans "Control of software, data and subscription costs for companies of every size." %}</p>
       </div>
       <div>
         <h5>{% trans "Product" %}</h5>
@@ -425,6 +427,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink)
       </div>
       <div>
         <h5>{% trans "Who it's for" %}</h5>
+        <a href="{% url 'industries' %}">{% trans "Industries" %}</a>
         <a href="{% url 'for_trading_desks' %}">{% trans "Trading desks" %}</a>
         <a href="{% url 'for_cfo' %}">{% trans "CFO &amp; finance" %}</a>
         <a href="{% url 'for_investors' %}">{% trans "Investors &amp; board" %}</a>
