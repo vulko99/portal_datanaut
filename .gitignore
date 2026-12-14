@@ -26,3 +26,8 @@ venv/
 # Static/media if генерирани
 staticfiles/
 media/
+
+# Secrets / backups
+.secret_key
+*.sqlite3.bak
+*.bak

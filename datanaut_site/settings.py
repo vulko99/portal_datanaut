@@ -1,11 +1,30 @@
+import os
 from pathlib import Path
+
+from django.core.management.utils import get_random_secret_key
 from django.utils.translation import gettext_lazy as _
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = "django-insecure-%ndk%m=r^+t_i&$1s@-&tw@x2zcqu&w^zfwm_r6#(tc=%am&0b"
+# ---------- SECURITY ----------
+# Secrets and environment-specific values come from environment variables.
+#   DJANGO_SECRET_KEY   – required in production (if missing, a key is generated
+#                         once and kept in .secret_key, which is not committed)
+#   DJANGO_DEBUG        – "1" only on a development machine
+def _secret_key():
+    key = os.environ.get("DJANGO_SECRET_KEY")
+    if key:
+        return key
+    key_file = BASE_DIR / ".secret_key"
+    if not key_file.exists():
+        key_file.write_text(get_random_secret_key())
+        key_file.chmod(0o600)
+    return key_file.read_text().strip()
 
-DEBUG = True
+
+SECRET_KEY = _secret_key()
+
+DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
 
 ALLOWED_HOSTS = [
     ".pythonanywhere.com",
@@ -132,10 +151,40 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ---------- EMAIL / CONTACT ----------
 
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-DEFAULT_FROM_EMAIL = "no-reply@datanaut.local"
+# SMTP is used when EMAIL_HOST is set (e.g. smtp.office365.com, smtp.gmail.com);
+# otherwise emails are printed to the console (development).
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
+EMAIL_TIMEOUT = 10
+EMAIL_BACKEND = (
+    "django.core.mail.backends.smtp.EmailBackend"
+    if EMAIL_HOST
+    else "django.core.mail.backends.console.EmailBackend"
+)
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "no-reply@datanaut.space")
 
-CONTACT_NOTIFY_EMAIL = "your.email@example.com"  # може да го смениш по-късно
+# Where new website leads are sent. Every lead is also stored in the database
+# (Django admin → Landing → Contact requests), so nothing is lost if email fails.
+CONTACT_NOTIFY_EMAIL = os.environ.get("CONTACT_NOTIFY_EMAIL", "clients.datanaut@outlook.com")
+
+# ---------- PRODUCTION HARDENING ----------
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "same-origin"
+    X_FRAME_OPTIONS = "DENY"
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": "WARNING"},
+}
 
 # ---------- AUTH / PORTАЛ / SSO ----------
 
