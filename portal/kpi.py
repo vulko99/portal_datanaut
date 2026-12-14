@@ -1,30 +1,43 @@
 # portal/kpi.py
+"""
+Dashboard KPIs.
+
+Every figure here is derived from data that exists in the portal. There are no
+assumed factors or industry averages: when something cannot be priced from the
+data, it is counted as "unpriced" instead of being estimated. Amounts are in
+EUR, converted with portal.fx.
+
+  * Leaver licences   – licences still assigned to deactivated users
+                         (cost only for named-user licences).
+  * Overlapping access – users holding named-user services (terminals,
+                         analytics) of one category from more than one
+                         vendor, e.g. two terminals. These are
+                         review candidates, not confirmed savings.
+  * Invoice issues     – findings from portal.reconcile (duplicates, billing
+                         after contract end, price increases, ...).
+
+"Identified savings" only adds up hard findings (leaver licences + invoice
+amounts at risk). Overlaps are shown separately because they need a business
+decision before they are a saving.
+"""
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import timedelta
+from collections import defaultdict
 from decimal import Decimal
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Optional
 
-from django.db.models import Sum, Count
-from django.utils import timezone
+from .fx import to_eur
+from .models import InvoiceLine, Service, ServiceAssignment
+from .reconcile import PER_USER_CATEGORIES, reconcile_invoices, summarise
 
-from .models import (
-    InvoiceLine,
-    Service,
-    ServiceAssignment,
-)
-
-
-@dataclass(frozen=True)
-class DashboardKpis:
-    dormant_exposure: Decimal = Decimal("0")
-    duplicate_exposure: Decimal = Decimal("0")
-    est_optimisation_pct: Optional[Decimal] = None
-    est_optimisation_amount: Optional[Decimal] = None
+PERIODS_PER_YEAR = {
+    Service.BILLING_MONTHLY: Decimal("12"),
+    Service.BILLING_QUARTERLY: Decimal("4"),
+    Service.BILLING_YEARLY: Decimal("1"),
+}
 
 
-def _safe_decimal(v) -> Decimal:
+def _dec(v) -> Decimal:
     if v is None:
         return Decimal("0")
     if isinstance(v, Decimal):
@@ -35,247 +48,153 @@ def _safe_decimal(v) -> Decimal:
         return Decimal("0")
 
 
-def compute_dashboard_kpis(*, owner, total_spend_12m: Decimal) -> Dict[str, Any]:
+def _periods_per_year(line: InvoiceLine, service: Service) -> Optional[Decimal]:
+    inv = line.invoice
+    if inv.period_start and inv.period_end and inv.period_end > inv.period_start:
+        days = (inv.period_end - inv.period_start).days + 1
+        # Snap to the nearest common billing cycle to avoid 365/91 noise.
+        if days <= 45:
+            return Decimal("12")
+        if days <= 135:
+            return Decimal("4")
+        if days <= 270:
+            return Decimal("2")
+        return Decimal("1")
+    return PERIODS_PER_YEAR.get(service.default_billing_frequency or "")
+
+
+def annual_unit_costs(*, owner) -> Dict[int, Decimal]:
     """
-    Enterprise-safe KPI computation for dashboard.
-
-    Works even when:
-      - InvoiceLine is empty
-      - Service.list_price is empty
-
-    Falls back to indicative model:
-      - avg_cost_per_assignment = total_spend_12m / total_assignments
-      - dormant_exposure = dormant_assignments * avg_cost_per_assignment * dormant_factor
-      - duplicate_exposure = overlap_assignments * avg_cost_per_assignment * duplicate_factor
+    Annual cost in EUR of one licence per service, from the owner's own data:
+      1. the latest invoiced unit price for that service, annualised by the
+         invoice period (or the service's billing frequency);
+      2. otherwise the service list price (stored as an annual price).
+    Services that cannot be priced or converted are left out.
     """
-    total_spend_12m = _safe_decimal(total_spend_12m)
-
-    # If there is zero spend, we can still show zeros safely
-    if total_spend_12m <= 0:
-        return {
-            "kpi_dormant_exposure": Decimal("0"),
-            "kpi_duplicate_exposure": Decimal("0"),
-            "kpi_est_optimisation_pct": None,
-            "kpi_est_optimisation_amount": None,
-        }
-
-    dormant = _compute_dormant_exposure(owner=owner, total_spend_12m=total_spend_12m)
-    duplicate = _compute_duplicate_coverage_exposure(owner=owner, total_spend_12m=total_spend_12m)
-
-    # Exposure can never exceed what was actually spent.
-    dormant = min(_safe_decimal(dormant), total_spend_12m)
-    duplicate = min(_safe_decimal(duplicate), total_spend_12m)
-    num = min(dormant + duplicate, total_spend_12m)
-
-    est_pct = None
-    est_amount = None
-    if num > 0 and total_spend_12m > 0:
-        est_amount = num
-        est_pct = (num / total_spend_12m) * Decimal("100")
-
-    return {
-        "kpi_dormant_exposure": dormant,
-        "kpi_duplicate_exposure": duplicate,
-        "kpi_est_optimisation_pct": est_pct,
-        "kpi_est_optimisation_amount": est_amount,
-    }
-
-
-# -----------------------------
-# Helpers for fallback model
-# -----------------------------
-
-def _avg_cost_per_assignment(*, total_spend_12m: Decimal) -> Decimal:
-    """
-    Average annual cost per ServiceAssignment across the dataset.
-    This is a robust fallback when list_price / invoice lines are not available.
-    """
-    total_assignments = ServiceAssignment.objects.count()
-    if total_assignments <= 0:
-        return Decimal("0")
-    return total_spend_12m / Decimal(str(total_assignments))
-
-
-def _service_cost_map_from_list_price_or_lines(*, owner) -> Dict[int, Decimal]:
-    """
-    Best-effort baseline cost per service assignment:
-      - Service.list_price (assumed annual per licence) if present
-      - else InvoiceLine spend over 12m / assignment count (per service)
-    """
-    today = timezone.now().date()
-    start_12m = today - timedelta(days=365)
-
     costs: Dict[int, Decimal] = {}
 
-    # 1) list_price wins
-    for s in Service.objects.all():
-        if s.list_price is not None and s.list_price > 0:
-            costs[s.id] = _safe_decimal(s.list_price)
-
-    # 2) fallback from InvoiceLine allocations (if lines exist)
-    # NOTE: InvoiceLine doesn't have owner directly; owner is on invoice.
-    alloc = (
+    lines = (
         InvoiceLine.objects
-        .filter(invoice__owner=owner, invoice__invoice_date__gte=start_12m)
-        .exclude(service_id__isnull=True)
-        .values("service_id")
-        .annotate(total=Sum("line_amount"))
+        .filter(invoice__owner=owner, service__isnull=False, unit_price__gt=0)
+        .select_related("invoice", "service")
+        .order_by("service_id", "-invoice__invoice_date", "-id")
     )
-    alloc_map = {row["service_id"]: _safe_decimal(row["total"]) for row in alloc if row["service_id"]}
-
-    assn = (
-        ServiceAssignment.objects
-        .values("service_id")
-        .annotate(cnt=Count("id"))
-    )
-    assn_map = {row["service_id"]: int(row["cnt"] or 0) for row in assn if row["service_id"]}
-
-    for service_id, total in alloc_map.items():
-        if service_id in costs:
+    seen = set()
+    for line in lines:
+        if line.service_id in seen:
             continue
-        cnt = assn_map.get(service_id, 0)
-        if cnt > 0 and total > 0:
-            costs[service_id] = total / Decimal(str(cnt))
+        seen.add(line.service_id)
+        ppy = _periods_per_year(line, line.service)
+        if not ppy:
+            continue
+        eur = to_eur(_dec(line.unit_price) * ppy, line.currency or line.invoice.currency)
+        if eur is not None:
+            costs[line.service_id] = eur
+
+    for s in Service.objects.filter(list_price__gt=0).exclude(id__in=costs.keys()):
+        eur = to_eur(_dec(s.list_price), s.default_currency)
+        if eur is not None:
+            costs[s.id] = eur
 
     return costs
 
 
-# -----------------------------
-# KPI 1: Dormant exposure
-# -----------------------------
-
-def _compute_dormant_exposure(*, owner, total_spend_12m: Decimal) -> Decimal:
+def _leaver_licences(costs: Dict[int, Decimal]) -> Dict[str, Any]:
     """
-    Dormant exposure model (robust):
-      - If InvoiceLine exists: dormant = users with assignments but no InvoiceLine in last 90d
-        exposure = sum(cost per assigned service)
-      - If not: fallback to indicative model on assignments:
-        dormant_exposure = total_assignments * dormant_factor * avg_cost_per_assignment
-
-    dormant_factor default = 0.12 (12% of assigned population / exposure proxy)
-    You can tune it later based on real usage tracking.
+    Access still assigned to deactivated users. Only named-user licences
+    (terminals, analytics) carry a saving; shared feeds and index licences do
+    not get cheaper when one user leaves, so they are counted as access to
+    revoke without a cost.
     """
-    today = timezone.now().date()
-    cutoff = today - timedelta(days=90)
-
-    # If we have InvoiceLines, try the more specific logic
-    lines_exist = InvoiceLine.objects.filter(invoice__owner=owner).exists()
-    if lines_exist:
-        # assigned users
-        assigned_user_ids = list(
-            ServiceAssignment.objects
-            .filter(user__is_active=True)
-            .values_list("user_id", flat=True)
-            .distinct()
-        )
-        if not assigned_user_ids:
-            return Decimal("0")
-
-        active_recent_user_ids = set(
-            InvoiceLine.objects
-            .filter(invoice__owner=owner, invoice__invoice_date__gte=cutoff, user_id__in=assigned_user_ids)
-            .exclude(user_id__isnull=True)
-            .values_list("user_id", flat=True)
-            .distinct()
-        )
-
-        dormant_user_ids = [uid for uid in assigned_user_ids if uid not in active_recent_user_ids]
-        if not dormant_user_ids:
-            return Decimal("0")
-
-        service_cost = _service_cost_map_from_list_price_or_lines(owner=owner)
-        total = Decimal("0")
-
-        assignments = (
-            ServiceAssignment.objects
-            .filter(user_id__in=dormant_user_ids)
-            .select_related("service")
-        )
-
-        avg_cost = _avg_cost_per_assignment(total_spend_12m=total_spend_12m)
-
-        for a in assignments:
-            sid = a.service_id
-            c = service_cost.get(sid)
-            # if we can't price the service, fall back to avg assignment cost
-            total += c if (c is not None and c > 0) else avg_cost
-
-        return total
-
-    # Fallback: purely indicative from assignment base
-    total_assignments = ServiceAssignment.objects.count()
-    if total_assignments <= 0:
-        return Decimal("0")
-
-    avg_cost = _avg_cost_per_assignment(total_spend_12m=total_spend_12m)
-    dormant_factor = Decimal("0.12")  # 12% indicative
-    return (Decimal(str(total_assignments)) * avg_cost * dormant_factor)
-
-
-# -----------------------------
-# KPI 2: Duplicate coverage exposure
-# -----------------------------
-
-def _compute_duplicate_coverage_exposure(*, owner, total_spend_12m: Decimal) -> Decimal:
-    """
-    Duplicate coverage exposure model:
-      - Detect overlaps at cost_center + category level:
-        if a cost center has assignments for >1 vendor within same service.category => overlap
-      - Exposure estimated from "extra vendors" baseline costs.
-      - If we can't price per service, fallback to avg assignment cost.
-
-    duplicate_factor is applied as a conservative redundancy multiplier (default 0.35).
-    """
-    service_cost = _service_cost_map_from_list_price_or_lines(owner=owner)
-    avg_cost = _avg_cost_per_assignment(total_spend_12m=total_spend_12m)
-
-    assignments = (
+    qs = (
         ServiceAssignment.objects
-        .select_related("service__vendor", "user__profile__cost_center", "service")
+        .filter(user__is_active=False, service__is_active=True)
+        .values_list("service_id", "service__category")
     )
-
-    # cc -> category -> vendor -> list(service_id)
-    bucket: Dict[int, Dict[str, Dict[int, list[int]]]] = {}
-
-    for a in assignments:
-        profile = getattr(a.user, "profile", None)
-        cc = getattr(profile, "cost_center", None) if profile else None
-        if cc is None:
+    count = 0
+    named = 0
+    unpriced = 0
+    total = Decimal("0")
+    for service_id, category in qs:
+        count += 1
+        if category not in PER_USER_CATEGORIES:
             continue
+        named += 1
+        c = costs.get(service_id)
+        if c:
+            total += c
+        else:
+            unpriced += 1
+    return {"count": count, "named": named, "cost": total, "unpriced": unpriced}
 
-        svc = a.service
-        if svc is None or svc.vendor is None:
-            continue
 
-        cc_id = cc.id
-        category = (svc.category or "other").strip() or "other"
-        vendor_id = svc.vendor_id
-        service_id = svc.id
+def _overlapping_access(costs: Dict[int, Decimal]) -> Dict[str, Any]:
+    """
+    For each active user: services grouped by category. If one category holds
+    services from more than one vendor, everything except the most expensive
+    service counts as overlap.
+    """
+    per_user: Dict[int, Dict[str, Dict[int, list]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+    rows = (
+        ServiceAssignment.objects
+        .filter(user__is_active=True, service__is_active=True)
+        .filter(service__category__in=PER_USER_CATEGORIES)
+        .values_list("user_id", "service__category", "service__vendor_id", "service_id")
+    )
+    for user_id, category, vendor_id, service_id in rows:
+        per_user[user_id][category][vendor_id].append(service_id)
 
-        bucket.setdefault(cc_id, {}).setdefault(category, {}).setdefault(vendor_id, []).append(service_id)
-
-    total_dup_base = Decimal("0")
-
-    for cc_id, by_cat in bucket.items():
-        for category, by_vendor in by_cat.items():
-            if len(by_vendor) <= 1:
+    users = 0
+    licences = 0
+    unpriced = 0
+    total = Decimal("0")
+    for by_cat in per_user.values():
+        user_flagged = False
+        for by_vendor in by_cat.values():
+            if len(by_vendor) < 2:
                 continue
+            user_flagged = True
+            services = [sid for sids in by_vendor.values() for sid in sids]
+            services.sort(key=lambda sid: costs.get(sid, Decimal("0")), reverse=True)
+            for sid in services[1:]:
+                licences += 1
+                c = costs.get(sid)
+                if c:
+                    total += c
+                else:
+                    unpriced += 1
+        if user_flagged:
+            users += 1
+    return {"users": users, "licences": licences, "cost": total, "unpriced": unpriced}
 
-            # price each vendor inside this cc/category
-            vendor_costs: list[Tuple[int, Decimal]] = []
-            for vid, service_ids in by_vendor.items():
-                v_total = Decimal("0")
-                for sid in service_ids:
-                    c = service_cost.get(sid)
-                    v_total += c if (c is not None and c > 0) else avg_cost
-                vendor_costs.append((vid, v_total))
 
-            vendor_costs.sort(key=lambda x: x[1], reverse=True)
+def compute_dashboard_kpis(*, owner, total_spend_12m: Decimal) -> Dict[str, Any]:
 
-            # keep top as "primary", count rest as duplicate base
-            for vid, v_total in vendor_costs[1:]:
-                total_dup_base += v_total
+    total_spend_12m = _dec(total_spend_12m)
+    costs = annual_unit_costs(owner=owner)
 
-    # Apply conservative redundancy factor (not everything is fully redundant)
-    duplicate_factor = Decimal("0.35")
-    return total_dup_base * duplicate_factor
+    leavers = _leaver_licences(costs)
+    overlap = _overlapping_access(costs)
+
+    findings = reconcile_invoices(owner=owner)
+    summary = summarise(findings)
+
+    at_risk_eur = Decimal("0")
+    for ccy, amt in summary["at_risk_by_currency"]:
+        eur = to_eur(amt, ccy)
+        if eur is not None:
+            at_risk_eur += eur
+    summary["at_risk_eur"] = at_risk_eur
+
+    identified = leavers["cost"] + at_risk_eur
+    identified_pct = None
+    if total_spend_12m > 0 and identified > 0:
+        identified_pct = min(identified / total_spend_12m * Decimal("100"), Decimal("100"))
+
+    return {
+        "kpi_leavers": leavers,
+        "kpi_overlap": overlap,
+        "kpi_invoice_issues": summary,
+        "kpi_identified_savings": identified,
+        "kpi_identified_pct": identified_pct,
+    }

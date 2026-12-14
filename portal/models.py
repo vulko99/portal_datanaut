@@ -855,3 +855,64 @@ class AuditEvent(models.Model):
     def __str__(self) -> str:
         who = self.actor_display or (self.actor.username if self.actor else "system")
         return f"{self.object_type}#{self.object_id} · {self.occurred_at:%Y-%m-%d %H:%M} · {who}"
+
+
+# ---------- INVOICE CHECKS / RENEWAL REMINDERS ----------
+
+class InvoiceCheckDismissal(models.Model):
+    """
+    A reconciliation finding (portal.reconcile) that a user reviewed and
+    marked as accepted, e.g. an agreed price increase.
+    """
+    invoice = models.ForeignKey(
+        Invoice,
+        on_delete=models.CASCADE,
+        related_name="check_dismissals",
+    )
+    code = models.CharField(max_length=40)
+    note = models.CharField(max_length=500, blank=True)
+    dismissed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [("invoice", "code")]
+
+    def __str__(self) -> str:
+        return f"{self.invoice} · {self.code}"
+
+
+class RenewalReminder(models.Model):
+    """
+    One reminder email sent for a contract deadline. Used so that each
+    reminder (e.g. "notice deadline in 30 days") is only sent once.
+    """
+    KIND_NOTICE = "notice"
+    KIND_RENEWAL = "renewal"
+    KIND_CHOICES = [
+        (KIND_NOTICE, "Notice deadline"),
+        (KIND_RENEWAL, "Renewal / end date"),
+    ]
+
+    contract = models.ForeignKey(
+        Contract,
+        on_delete=models.CASCADE,
+        related_name="renewal_reminders",
+    )
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES)
+    deadline = models.DateField()
+    days_before = models.PositiveSmallIntegerField()
+    sent_to = models.CharField(max_length=500, blank=True)
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-sent_at"]
+        unique_together = [("contract", "kind", "deadline", "days_before")]
+
+    def __str__(self) -> str:
+        return f"{self.contract} · {self.kind} {self.deadline} · {self.days_before}d"

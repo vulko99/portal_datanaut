@@ -6,6 +6,9 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
 from landing import views as landing_views
+from portal.auth_forms import AdminLoginForm, PortalAuthenticationForm
+
+admin.site.login_form = AdminLoginForm
 
 urlpatterns = [
     path("i18n/", include("django.conf.urls.i18n")),
@@ -17,7 +20,10 @@ urlpatterns += i18n_patterns(
     # ----- PORTAL LOGIN / LOGOUT -----
     path(
         "portal/login/",
-        auth_views.LoginView.as_view(template_name="portal/login.html"),
+        auth_views.LoginView.as_view(
+            template_name="portal/login.html",
+            authentication_form=PortalAuthenticationForm,
+        ),
         name="portal_login",
     ),
     path(

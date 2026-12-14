@@ -3,11 +3,14 @@ from django.db import migrations
 
 def col_exists(schema_editor, table, col):
     """
-    Helper: връща True ако колоната съществува в дадена sqlite таблица.
+    Helper: връща True ако колоната съществува в таблицата.
+    Works on SQLite and PostgreSQL (uses Django's introspection API).
     """
-    with schema_editor.connection.cursor() as cursor:
-        cursor.execute(f"PRAGMA table_info({table});")
-        return col in [row[1] for row in cursor.fetchall()]
+    connection = schema_editor.connection
+    with connection.cursor() as cursor:
+        if table not in connection.introspection.table_names(cursor):
+            return False
+        return col in [c.name for c in connection.introspection.get_table_description(cursor, table)]
 
 
 def forwards(apps, schema_editor):

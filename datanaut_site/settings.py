@@ -6,6 +6,30 @@ from django.utils.translation import gettext_lazy as _
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
+# ---------- .env ----------
+# Settings can be kept in a .env file next to manage.py (KEY=value per line).
+# It is read by the website, by scheduled tasks and by manage.py alike, so a
+# secret only has to be set in one place. Real environment variables win.
+# .env is listed in .gitignore and must never be committed.
+def _load_env_file(path: Path) -> None:
+    if not path.exists():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[len("export "):]
+        key, value = line.split("=", 1)
+        key, value = key.strip(), value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        os.environ.setdefault(key, value)
+
+
+_load_env_file(BASE_DIR / ".env")
+
 # ---------- SECURITY ----------
 # Secrets and environment-specific values come from environment variables.
 #   DJANGO_SECRET_KEY   – required in production (if missing, a key is generated
@@ -96,12 +120,44 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "datanaut_site.wsgi.application"
 
+# SQLite by default (local development). In production set DATABASE_URL, e.g.
+#   DATABASE_URL=postgres://user:password@host:5432/dbname
+def _database_from_url(url: str) -> dict:
+    from urllib.parse import unquote, urlparse, parse_qs
+
+    u = urlparse(url)
+    if u.scheme in ("postgres", "postgresql", "pgsql"):
+        cfg = {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(u.path.lstrip("/")),
+            "USER": unquote(u.username or ""),
+            "PASSWORD": unquote(u.password or ""),
+            "HOST": u.hostname or "",
+            "PORT": str(u.port or ""),
+            "CONN_MAX_AGE": 60,
+            "CONN_HEALTH_CHECKS": True,
+        }
+        opts = {k: v[-1] for k, v in parse_qs(u.query).items()}
+        if opts:
+            cfg["OPTIONS"] = opts  # e.g. ?sslmode=require
+        return cfg
+    if u.scheme == "sqlite":
+        return {"ENGINE": "django.db.backends.sqlite3", "NAME": u.path or str(BASE_DIR / "db.sqlite3")}
+    raise ValueError(f"Unsupported DATABASE_URL scheme: {u.scheme}")
+
+
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": (
+        _database_from_url(os.environ["DATABASE_URL"])
+        if os.environ.get("DATABASE_URL")
+        else {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}
+    )
 }
+
+# While moving to PostgreSQL, the old SQLite file stays readable as a second
+# database so that "python manage.py copy_from_sqlite" can copy it across.
+if os.environ.get("DATABASE_URL") and (BASE_DIR / "db.sqlite3").exists():
+    DATABASES["sqlite_legacy"] = {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -166,9 +222,48 @@ EMAIL_BACKEND = (
 )
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "no-reply@datanaut.space")
 
+# Public address of the site, used for links in emails.
+SITE_URL = os.environ.get("SITE_URL", "https://datanaut.space")
+
+# Extra recipients for contract renewal reminders (comma-separated).
+RENEWAL_REMINDER_CC = [e for e in os.environ.get("RENEWAL_REMINDER_CC", "").split(",") if e.strip()]
+
+# Where backups are written (python manage.py backup_data).
+BACKUP_DIR = Path(os.environ.get("BACKUP_DIR", BASE_DIR / "backups"))
+BACKUP_KEEP = int(os.environ.get("BACKUP_KEEP", "14"))
+
 # Where new website leads are sent. Every lead is also stored in the database
 # (Django admin → Landing → Contact requests), so nothing is lost if email fails.
 CONTACT_NOTIFY_EMAIL = os.environ.get("CONTACT_NOTIFY_EMAIL", "clients.datanaut@outlook.com")
+
+# ---------- REPORTING CURRENCY ----------
+# EUR per 1 unit of each currency, used to show totals in EUR on the dashboard.
+# Override without a code change: FX_RATES_TO_EUR="USD=0.86,GBP=1.15"
+FX_RATES_TO_EUR = {"USD": "0.86", "GBP": "1.15", "CHF": "1.07", "JPY": "0.0057"}
+FX_RATES_AS_OF = os.environ.get("FX_RATES_AS_OF", "")
+if os.environ.get("FX_RATES_TO_EUR"):
+    for _pair in os.environ["FX_RATES_TO_EUR"].split(","):
+        if "=" in _pair:
+            _code, _rate = _pair.split("=", 1)
+            FX_RATES_TO_EUR[_code.strip().upper()] = _rate.strip()
+
+# ---------- SIGN-IN PROTECTION ----------
+LOGIN_MAX_FAILURES = 5            # wrong passwords per username …
+LOGIN_MAX_FAILURES_PER_IP = 20    # … or per IP address …
+LOGIN_LOCKOUT_SECONDS = 15 * 60   # … within this window, then paused for it
+
+# Sessions end after 8 hours, and when the browser is closed.
+SESSION_COOKIE_AGE = 8 * 60 * 60
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+
+# Failed-login counters must be shared by all web workers, so they live in the
+# database (created by: python manage.py createcachetable).
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
+    }
+}
 
 # ---------- PRODUCTION HARDENING ----------
 if not DEBUG:
@@ -178,6 +273,9 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = "same-origin"
     X_FRAME_OPTIONS = "DENY"
+    # Browsers only use HTTPS for this site for a year once they have seen it.
+    SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "31536000"))
+    SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT", "0") == "1"  # PythonAnywhere: use "Force HTTPS" in the Web tab instead
 
 LOGGING = {
     "version": 1,

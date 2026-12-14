@@ -1,0 +1,80 @@
+{% extends "portal/base_portal.html" %}
+{% load portal_extras %}
+
+{% block title_suffix %} · Invoice checks{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12">
+    <div class="portal-card">
+      <div class="section-header mb-3">
+        <div class="section-eyebrow">Invoicing</div>
+        <h1 class="section-title mb-0">Invoice checks</h1>
+        <p class="section-subtitle mb-0">
+          Every invoice is checked against its contract, earlier invoices and licence assignments.
+          Amounts at risk are in the invoice currency and are not estimates.
+        </p>
+      </div>
+
+      <div class="dn-check-tiles mb-3">
+        <div class="dn-check-tile">
+          <div class="metric-label">Open issues</div>
+          <div class="metric-value">{{ summary.count }}</div>
+          <div class="small text-muted">{{ summary.high }} high · {{ summary.medium }} medium · {{ summary.low }} low</div>
+        </div>
+        <div class="dn-check-tile">
+          <div class="metric-label">Amount at risk</div>
+          <div class="metric-value">
+            {% for ccy, amt in summary.at_risk_by_currency %}
+              <div>{{ amt|money:ccy }}</div>
+            {% empty %}—{% endfor %}
+          </div>
+          <div class="small text-muted">Duplicates, over-billing, leavers, price increases</div>
+        </div>
+        <div class="dn-check-tile">
+          <div class="metric-label">Invoices checked</div>
+          <div class="metric-value">{{ invoices_checked }}</div>
+          <div class="small text-muted">{{ summary.invoices_flagged }} with open issues · {{ summary.dismissed }} reviewed</div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <div class="dn-segment">
+          <a class="{% if not severity %}active{% endif %}" href="?show={{ show }}">All</a>
+          <a class="{% if severity == 'high' %}active{% endif %}" href="?severity=high&show={{ show }}">High</a>
+          <a class="{% if severity == 'medium' %}active{% endif %}" href="?severity=medium&show={{ show }}">Medium</a>
+          <a class="{% if severity == 'low' %}active{% endif %}" href="?severity=low&show={{ show }}">Low</a>
+        </div>
+        <div class="dn-segment">
+          <a class="{% if show != 'all' %}active{% endif %}" href="?severity={{ severity }}&show=open">Open</a>
+          <a class="{% if show == 'all' %}active{% endif %}" href="?severity={{ severity }}&show=all">Include reviewed</a>
+        </div>
+      </div>
+
+      {% if findings %}
+        {% include "portal/_invoice_findings.html" with findings=findings show_invoice=True next_url=request.get_full_path %}
+      {% elif invoices_checked %}
+        <div class="dn-empty">No open issues{% if severity %} with this severity{% endif %}. All checked invoices match their contracts.</div>
+      {% else %}
+        <div class="dn-empty">No invoices yet. Upload invoices and link them to contracts to start checking.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="portal-card">
+      <div class="section-eyebrow mb-2">What is checked</div>
+      <div class="row g-2 small">
+        <div class="col-md-6"><strong>Possible duplicate</strong> – same vendor and amount, same period or issued within 10 days.</div>
+        <div class="col-md-6"><strong>Billed after contract end / before start</strong> – billing period outside the contract term.</div>
+        <div class="col-md-6"><strong>Above annual contract value</strong> – invoices in one contract year exceed the annual value by more than 2%.</div>
+        <div class="col-md-6"><strong>Unit price increase</strong> – unit price more than 3% above the previous invoice for the same service.</div>
+        <div class="col-md-6"><strong>Deactivated user</strong> – licence lines billed for users who have left.</div>
+        <div class="col-md-6"><strong>Not assigned</strong> – licence lines for users without that service assigned in the portal.</div>
+        <div class="col-md-6"><strong>Total vs lines</strong> – invoice lines do not add up to the invoice total.</div>
+        <div class="col-md-6"><strong>Currency / no contract</strong> – the invoice cannot be checked against agreed terms.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

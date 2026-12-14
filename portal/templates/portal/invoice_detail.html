@@ -67,6 +67,21 @@
         </div>
     </div>
 
+    <!-- CHECKS -->
+    <div class="col-12">
+        <div class="portal-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="section-eyebrow mb-0">Invoice checks</div>
+                <a class="small link-inline" href="{% url 'portal:invoice_checks' %}">All checks</a>
+            </div>
+            {% if findings %}
+                {% include "portal/_invoice_findings.html" with findings=findings next_url=request.get_full_path %}
+            {% else %}
+                <div class="small text-muted">No issues found. This invoice matches its contract, earlier invoices and licence assignments.</div>
+            {% endif %}
+        </div>
+    </div>
+
     <!-- LEFT: VIEW MODE -->
     <div class="col-lg-7" id="invoice-view-mode">
         <div class="portal-card h-100">
