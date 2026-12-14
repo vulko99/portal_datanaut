@@ -846,3 +846,102 @@ class UsageReportTests(OrgTestCase):
         self.assertEqual(_date("28.11.2026"), date(2026, 11, 28))
         self.assertEqual(_date("Nov 28, 2026"), date(2026, 11, 28))
         self.assertIsNone(_date("Never"))
+
+
+class ExchangeDeclarationTests(OrgTestCase):
+    def setUp(self):
+        super().setUp()
+        from datetime import date
+        from .models import Exchange, ExchangeEntitlement
+        self.ann = make_user("ann", "ann@bank.example", "pw-123456789")
+        self.ben = make_user("ben", "ben@bank.example", "pw-123456789")
+        self.cat = make_user("cat", "cat@bank.example", "pw-123456789")
+        self.viewer = make_user("vic", password="pw-123456789", role="viewer")
+        self.bbg = Vendor.objects.create(name="Bloomberg")
+        self.lseg = Vendor.objects.create(name="LSEG")
+        self.lse = Exchange.objects.create(name="London Stock Exchange", code="LSE")
+        E = ExchangeEntitlement
+        E.objects.create(user=self.ann, exchange=self.lse, vendor=self.bbg, start_date=date(2026, 1, 1))
+        E.objects.create(user=self.ann, exchange=self.lse, vendor=self.lseg, start_date=date(2026, 6, 1))   # 2 platforms, 1 user
+        E.objects.create(user=self.ben, exchange=self.lse, vendor=self.bbg, start_date=date(2026, 1, 1), end_date=date(2026, 11, 3))
+        E.objects.create(user=self.cat, exchange=self.lse, vendor=self.bbg, start_date=date(2026, 11, 20),
+                         subscriber_type=E.NON_PROFESSIONAL)
+
+    def test_counts_users_once_with_any_day_in_month(self):
+        from datetime import date
+        from .declarations import compute
+        r = compute(self.lse, date(2026, 11, 1))
+        self.assertEqual(r["total_users"], 3)                       # ben ended on 3 Nov: still billable in November
+        self.assertEqual(dict(r["by_vendor"]), {"Bloomberg": 3, "LSEG": 1})
+        self.assertEqual(dict(r["categories"]), {"Professional · display": 2, "Non-professional · display": 1})
+        self.assertEqual(r["multi_platform"], 1)
+        self.assertEqual(r["added"], ["cat"])
+        d = compute(self.lse, date(2026, 12, 1))
+        self.assertEqual(d["total_users"], 2)
+        self.assertEqual(d["removed_ids"], {self.ben.pk})
+
+    def test_submit_keeps_evidence_and_flags_later_changes(self):
+        from datetime import date
+        from .models import ExchangeDeclaration, ExchangeEntitlement
+        self.client.force_login(self.ann)
+        self.client.post(reverse("portal:exchange_declarations"), {"action": "submit", "exchange_id": self.lse.pk, "month": "2026-11", "reference": "LSE-123"})
+        d = ExchangeDeclaration.objects.get()
+        self.assertEqual((d.total_users, d.reference, d.month), (3, "LSE-123", date(2026, 11, 1)))
+        self.assertEqual(sorted(u["username"] for u in d.data["users"]), ["ann", "ben", "cat"])
+        r = self.client.get(reverse("portal:exchange_declarations") + "?month=2026-11")
+        self.assertContains(r, "Submitted")
+        self.assertNotContains(r, "Access changed since submission")
+        ExchangeEntitlement.objects.create(user=self.viewer, exchange=self.lse, vendor=self.bbg, start_date=date(2026, 11, 2))
+        r = self.client.get(reverse("portal:exchange_declarations") + "?month=2026-11")
+        self.assertContains(r, "Access changed since submission")
+        # second submit for the same month is refused
+        self.client.post(reverse("portal:exchange_declarations"), {"action": "submit", "exchange_id": self.lse.pk, "month": "2026-11"})
+        self.assertEqual(ExchangeDeclaration.objects.count(), 1)
+
+    def test_viewer_cannot_submit_and_other_client_sees_nothing(self):
+        from .models import ExchangeDeclaration
+        self.client.force_login(self.viewer)
+        self.client.post(reverse("portal:exchange_declarations"), {"action": "submit", "exchange_id": self.lse.pk, "month": "2026-11"})
+        self.assertFalse(ExchangeDeclaration.objects.exists())
+        rival = make_user("rival", password="pw-123456789", org=self.other_org)
+        self.client.force_login(rival)
+        r = self.client.get(reverse("portal:exchange_declarations") + "?month=2026-11")
+        self.assertNotContains(r, "London Stock Exchange")
+        r = self.client.post(reverse("portal:exchange_declarations"), {"action": "submit", "exchange_id": self.lse.pk, "month": "2026-11"})
+        self.assertEqual(r.status_code, 404)
+
+    def test_deactivated_user_with_open_access_is_warned(self):
+        self.cat.is_active = False
+        self.cat.save()
+        self.client.force_login(self.ann)
+        r = self.client.get(reverse("portal:exchange_declarations") + "?month=2026-11")
+        self.assertContains(r, "deactivated user still has LSE access")
+
+    def test_excel_export(self):
+        import openpyxl
+        from io import BytesIO
+        self.client.force_login(self.viewer)
+        r = self.client.get(reverse("portal:exchange_declaration_export") + "?month=2026-11")
+        wb = openpyxl.load_workbook(BytesIO(r.content))
+        self.assertEqual(wb.sheetnames, ["Summary", "LSE"])
+        self.assertEqual(wb["Summary"]["C4"].value, 3)
+        self.assertEqual(wb["LSE"].max_row, 4)
+
+    def test_import_add_and_end(self):
+        from datetime import date
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from .models import Exchange, ExchangeEntitlement
+        csv_data = (
+            "Email,Exchange,Vendor,Subscriber type,Use,Start date,End date\n"
+            "ben@bank.example,EUREX,LSEG,Non-professional,Non-display,01.10.2026,\n"
+            "nobody@bank.example,EUREX,LSEG,,,2026-10-01,\n"
+            "ann@bank.example,EUREX,Unknown Vendor,,,2026-10-01,\n"
+        )
+        self.client.force_login(self.ann)
+        self.client.post(reverse("portal:exchange_entitlements"), {"action": "import", "file": SimpleUploadedFile("e.csv", csv_data.encode())})
+        e = ExchangeEntitlement.objects.get(exchange__code="EUREX")
+        self.assertEqual((e.user, e.subscriber_type, e.use_type, e.start_date), (self.ben, "non_professional", "non_display", date(2026, 10, 1)))
+        self.assertTrue(Exchange.objects.filter(code="EUREX").exists())
+        self.client.post(reverse("portal:exchange_entitlements"), {"action": "end", "entitlement_id": e.pk, "end_date": "2026-12-31"})
+        e.refresh_from_db()
+        self.assertEqual(e.end_date, date(2026, 12, 31))

@@ -1068,3 +1068,71 @@ class UsageRecord(TenantModel):
 
     def __str__(self):
         return f"{self.account_name or self.account_id} – {self.service or self.product_label}"
+
+
+# ---------- EXCHANGE DECLARATIONS ----------
+
+class Exchange(TenantModel):
+    """A trading venue whose market data must be declared monthly (e.g. LSE, Eurex, Nasdaq)."""
+    name = models.CharField(max_length=255)
+    code = models.CharField(max_length=30, help_text="Short code used in imports, e.g. LSE, XETRA, NASDAQ.")
+    notes = models.TextField(blank=True, help_text="Reporting rules, contact, deadline (e.g. 15th of the following month).")
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(fields=["organization", "code"], name="uniq_exchange_code_per_org"),
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.code})"
+
+
+class ExchangeEntitlement(TenantModel):
+    """One user's access to one exchange's data through one vendor platform."""
+    PROFESSIONAL = "professional"
+    NON_PROFESSIONAL = "non_professional"
+    SUBSCRIBER_CHOICES = [(PROFESSIONAL, "Professional"), (NON_PROFESSIONAL, "Non-professional")]
+    DISPLAY = "display"
+    NON_DISPLAY = "non_display"
+    USE_CHOICES = [(DISPLAY, "Display"), (NON_DISPLAY, "Non-display")]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="exchange_entitlements")
+    exchange = models.ForeignKey(Exchange, on_delete=models.CASCADE, related_name="entitlements")
+    vendor = models.ForeignKey(Vendor, on_delete=models.PROTECT, related_name="exchange_entitlements",
+                               help_text="Platform delivering the data, e.g. Bloomberg, LSEG.")
+    subscriber_type = models.CharField(max_length=20, choices=SUBSCRIBER_CHOICES, default=PROFESSIONAL)
+    use_type = models.CharField(max_length=20, choices=USE_CHOICES, default=DISPLAY)
+    start_date = models.DateField()
+    end_date = models.DateField(null=True, blank=True)
+    notes = models.CharField(max_length=255, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["exchange__name", "user__username", "-start_date"]
+        indexes = [models.Index(fields=["exchange", "start_date", "end_date"])]
+
+    def __str__(self):
+        return f"{self.user} – {self.exchange.code} via {self.vendor.name}"
+
+
+class ExchangeDeclaration(TenantModel):
+    """A submitted monthly declaration: the counts and user list as they were sent to the exchange."""
+    exchange = models.ForeignKey(Exchange, on_delete=models.CASCADE, related_name="declarations")
+    month = models.DateField(help_text="First day of the declared month.")
+    total_users = models.PositiveIntegerField(default=0)
+    data = models.JSONField(default=dict)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    submitted_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    reference = models.CharField(max_length=255, blank=True, help_text="Exchange portal reference / ticket, if any.")
+
+    class Meta:
+        ordering = ["-month", "exchange__name"]
+        constraints = [
+            models.UniqueConstraint(fields=["organization", "exchange", "month"], name="uniq_declaration_per_month"),
+        ]
+
+    def __str__(self):
+        return f"{self.exchange.code} {self.month:%Y-%m}"
