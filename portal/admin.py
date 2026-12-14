@@ -155,7 +155,8 @@ class OrganizationAdmin(admin.ModelAdmin):
 class ProfileInline(admin.StackedInline):
     model = UserProfile
     can_delete = False
-    fields = ("organization", "role", "full_name", "cost_center", "manager")
+    fields = ("organization", "role", "full_name", "cost_center", "manager", "report_departments")
+    filter_horizontal = ("report_departments",)
     extra = 1
     max_num = 1
     fk_name = "user"

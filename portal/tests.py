@@ -1193,3 +1193,105 @@ class ProvisioningApprovalTests(OrgTestCase):
         with use_organization(self.other_org):
             Service.objects.create(vendor=Vendor.objects.create(name="Rival Vendor"), name="Rival Feed")
         self.assertNotContains(self.client.get(reverse("portal:provisioning_catalog")), "Rival Feed")
+
+
+@override_settings(FX_RATES_TO_EUR={"EUR": "1", "USD": "0.5"})
+class ReportsTests(OrgTestCase):
+    """Reports in EUR, Excel/CSV exports, and department heads limited to their departments."""
+    def setUp(self):
+        super().setUp()
+        from .models import CostCenter
+        self.gas = CostCenter.objects.create(code="CC-GAS", name="Gas Trading")
+        self.metal = CostCenter.objects.create(code="CC-MET", name="Metal Trading")
+        self.team = make_user("tina", password="pw-123456789", role="editor")
+        self.gus = make_user("gus", password="pw-123456789", role="requester", first_name="Gus", last_name="Gasman")
+        self.mel = make_user("mel", password="pw-123456789", role="requester", first_name="Mel", last_name="Metals")
+        self.head = make_user("hgas", password="pw-123456789", role="head")
+        for u, cc in ((self.gus, self.gas), (self.mel, self.metal)):
+            p = UserProfile.all_objects.get(user=u)
+            p.cost_center = cc
+            p.save()
+        UserProfile.all_objects.get(user=self.head).report_departments.set([self.gas])
+        self.vendor = Vendor.objects.create(name="Bloomberg")
+        self.term = Service.objects.create(vendor=self.vendor, name="Terminal", category=Service.TERMINAL,
+                                           list_price=Decimal("20000"), default_currency="USD")
+        self.feed = Service.objects.create(vendor=Vendor.objects.create(name="ICE"), name="Metals Feed",
+                                           category=Service.TERMINAL, list_price=Decimal("8000"), default_currency="EUR")
+        ServiceAssignment.objects.create(user=self.gus, service=self.term)
+        ServiceAssignment.objects.create(user=self.mel, service=self.term)
+        ServiceAssignment.objects.create(user=self.mel, service=self.feed)
+        self.gas_contract = Contract.objects.create(vendor=self.vendor, contract_name="Gas BBG", owner=self.team,
+                                                    owning_cost_center=self.gas, annual_value=Decimal("40000"), currency="USD",
+                                                    end_date=date.today() + timedelta(days=200), notice_period_days=90)
+        self.metal_contract = Contract.objects.create(vendor=self.feed.vendor, contract_name="Metal ICE", owner=self.team,
+                                                      owning_cost_center=self.metal, annual_value=Decimal("8000"), currency="EUR",
+                                                      end_date=date.today() + timedelta(days=100))
+        self.metal_contract.related_services.add(self.feed)
+
+    def get(self, user, view, **params):
+        self.client.force_login(user)
+        return self.client.get(reverse("portal:reports"), {"view": view, **params})
+
+    def test_every_report_renders_and_exports(self):
+        for view in ("users_cost", "services_catalog", "contracts_renewals", "vendor_spend_year", "licence_usage", "builder"):
+            self.assertEqual(self.get(self.team, view).status_code, 200, view)
+            r = self.get(self.team, view, export="xlsx")
+            self.assertEqual(r.status_code, 200, view)
+            self.assertIn("spreadsheetml", r["Content-Type"], view)
+            r = self.get(self.team, view, export="csv")
+            self.assertIn("text/csv", r["Content-Type"], view)
+        self.assertEqual(self.get(self.team, "user_activity_timeline").context["active_view"], "licence_usage")
+
+    def test_costs_are_in_eur(self):
+        r = self.get(self.team, "users_cost")
+        rows = {row["username"]: row for row in r.context["report"].rows}
+        self.assertEqual(rows["gus"]["cost"], Decimal("10000"))          # 20,000 USD × 0.5
+        self.assertEqual(rows["mel"]["cost"], Decimal("18000"))          # 10,000 + 8,000 EUR
+        self.assertEqual(r.context["report"].totals["cost"], Decimal("28000"))
+
+    def test_renewals_show_notice_deadline(self):
+        r = self.get(self.team, "contracts_renewals")
+        row = next(x for x in r.context["report"].rows if x["contract"] == "Gas BBG")
+        self.assertEqual(row["notice"], self.gas_contract.end_date - timedelta(days=90))
+        self.assertEqual(row["value"], Decimal("20000"))
+
+    def test_head_sees_only_own_department(self):
+        r = self.get(self.head, "users_cost")
+        self.assertEqual([x["username"] for x in r.context["report"].rows], ["gus"])
+        self.assertContains(r, "CC-GAS Gas Trading")
+        r = self.get(self.head, "services_catalog")
+        self.assertEqual([x["service"] for x in r.context["report"].rows], ["Terminal"])
+        self.assertEqual(r.context["report"].rows[0]["users"], 1)
+        r = self.get(self.head, "contracts_renewals")
+        self.assertEqual([x["contract"] for x in r.context["report"].rows], ["Gas BBG"])
+        r = self.get(self.head, "builder", dataset="user_access", export="csv")
+        body = r.content.decode()
+        self.assertIn("gus", body)
+        self.assertNotIn("mel", body)
+        r = self.get(self.head, "users_cost", export="xlsx")
+        self.assertEqual(r.status_code, 200)
+
+    def test_head_cannot_open_rest_of_portal(self):
+        self.client.force_login(self.head)
+        for name in ("contracts", "invoices", "users", "chargeback"):
+            r = self.client.get(reverse(f"portal:{name}"))
+            self.assertEqual(r.status_code, 302, name)
+            self.assertEqual(r["Location"], reverse("portal:reports"))
+        self.assertEqual(self.client.get(reverse("portal:provisioning_hub")).status_code, 200)
+        self.client.post(reverse("portal:vendors"), {"name": "Sneaky", "vendor_type": "market_data"})
+        self.assertFalse(Vendor.all_objects.filter(name="Sneaky").exists())
+
+    def test_head_without_departments_sees_nothing(self):
+        UserProfile.all_objects.get(user=self.head).report_departments.clear()
+        r = self.get(self.head, "users_cost")
+        self.assertEqual(r.context["report"].rows, [])
+        self.assertContains(r, "No departments are assigned")
+
+    def test_admin_sets_departments_on_users_page(self):
+        boss = make_user("boss", password="pw-123456789", role="admin")
+        self.client.force_login(boss)
+        self.client.post(reverse("portal:users"), {
+            "selected": self.head.pk, "username": "hgas", "role": "head", "is_active": "1",
+            "departments_submitted": "1", "report_departments": [self.gas.pk, self.metal.pk],
+        })
+        self.assertEqual(UserProfile.all_objects.get(user=self.head).report_departments.count(), 2)

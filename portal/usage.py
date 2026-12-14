@@ -404,7 +404,7 @@ def licence_review(*, organization, costs: dict | None = None) -> dict:
                 by_service_user[(sid, rec.user_id)] = rec
 
     assigned = set()
-    unused, low = [], []
+    unused, low, active = [], [], []
     total = Decimal("0")
     unpriced = 0
     assignments = (ServiceAssignment.objects
@@ -435,6 +435,8 @@ def licence_review(*, organization, costs: dict | None = None) -> dict:
             (rec.minutes is not None and rec.minutes <= low_minutes)
         ):
             low.append(item)
+        else:
+            active.append(item)
 
     for (sid, uid), rec in by_service_user.items():
         if (sid, uid) not in assigned:
@@ -447,6 +449,7 @@ def licence_review(*, organization, costs: dict | None = None) -> dict:
         "services_covered": len(latest_upload),
         "unused": unused,
         "low": low,
+        "active": active,
         "unknown": unknown,
         "unused_cost": total,
         "unused_named": sum(1 for i in unused if i["named"]),

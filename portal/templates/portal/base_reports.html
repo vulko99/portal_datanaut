@@ -194,9 +194,11 @@
     }
 
     .reports-table-shell{
-      max-height: 520px;
-      overflow-y: auto;
+      max-height: 70vh;
+      overflow: auto;
     }
+    .reports-table-shell thead th{position:sticky;top:0;z-index:2}
+    .reports-table-shell tfoot td{position:sticky;bottom:0;z-index:2;background:#fff}
 
     .reports-table-toolbar{
       display:flex;
@@ -469,9 +471,12 @@
         </div>
       </div>
       <div class="d-flex align-items-center gap-2">
-        <a href="{% url 'portal:dashboard' %}" class="btn btn-ghost btn-sm">
-          Back to portal
-        </a>
+        {% if portal_role == "head" %}
+          <a href="{% url 'portal:provisioning_hub' %}" class="btn btn-ghost btn-sm">Provisioning Hub</a>
+          <form method="post" action="{% url 'portal_logout' %}" class="m-0 p-0">{% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm">Logout</button></form>
+        {% else %}
+          <a href="{% url 'portal:dashboard' %}" class="btn btn-ghost btn-sm">Back to portal</a>
+        {% endif %}
       </div>
     </header>
 
@@ -484,51 +489,15 @@
               <a href="{% url 'portal:reports' %}"
                  class="reports-nav-link {% if active_view == 'overview' %}active{% endif %}">
                 <span class="label">Overview</span>
-                <span class="tag">summary</span>
               </a>
             </li>
+            {% for r in available_reports %}
             <li>
-              <a href="{% url 'portal:reports' %}?view=users_cost"
-                 class="reports-nav-link {% if active_view == 'users_cost' %}active{% endif %}">
-                <span class="label">Users · access cost</span>
-                <span class="tag">inventory</span>
+              <a href="{{ r.url }}" class="reports-nav-link {% if active_view == r.code %}active{% endif %}">
+                <span class="label">{{ r.name }}</span>
               </a>
             </li>
-            <li>
-              <a href="{% url 'portal:reports' %}?view=services_catalog"
-                 class="reports-nav-link {% if active_view == 'services_catalog' %}active{% endif %}">
-                <span class="label">Services catalog (pricing)</span>
-                <span class="tag">services</span>
-              </a>
-            </li>
-            <li>
-              <a href="{% url 'portal:reports' %}?view=contracts_renewals"
-                 class="reports-nav-link {% if active_view == 'contracts_renewals' %}active{% endif %}">
-                <span class="label">Contracts renewals schedule</span>
-                <span class="tag">renewals</span>
-              </a>
-            </li>
-            <li>
-              <a href="{% url 'portal:reports' %}?view=vendor_spend_year"
-                 class="reports-nav-link {% if active_view == 'vendor_spend_year' %}active{% endif %}">
-                <span class="label">Vendor spend by year</span>
-                <span class="tag">spend</span>
-              </a>
-            </li>
-            <li>
-              <a href="{% url 'portal:reports' %}?view=user_activity_timeline"
-                 class="reports-nav-link {% if active_view == 'user_activity_timeline' %}active{% endif %}">
-                <span class="label">User activity timeline</span>
-                <span class="tag">usage</span>
-              </a>
-            </li>
-            <li>
-              <a href="{% url 'portal:reports' %}?view=builder"
-                 class="reports-nav-link {% if active_view == 'builder' %}active{% endif %}">
-                <span class="label">Report builder</span>
-                <span class="tag">self-service</span>
-              </a>
-            </li>
+            {% endfor %}
           </ul>
         </aside>
 

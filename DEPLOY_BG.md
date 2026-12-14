@@ -239,3 +239,20 @@ FX_RATES_AS_OF=Dec 2026
 - **Market data team mailbox**: общ имейл на екипа. Ако е празно, пишем на всички Editors и Administrators.
 
 Line manager се задава на потребителя: Портал → Users → Manager (или колона `manager_username` при импорт).
+
+## 16. Отчети (Reports) и роля Department head
+
+Отчетите са в EUR и всеки има бутон **Export Excel** (и CSV) със същите числа като на екрана:
+- **Access cost by user**: кой какви услуги има и колко струват годишно.
+- **Services & prices**: цена на лиценз, брой хора, годишна цена.
+- **Renewals & notice deadlines**: договорите, подредени по крайния срок за предизвестие (Decide now ≤ 30 дни, Plan review ≤ 90 дни).
+- **Spend by vendor and year**: разход по доставчици по години и промяна спрямо миналата година (същите числа като Cost allocation).
+- **Licence usage by user**: кой реално ползва лиценза си според отчетите на доставчиците и колко може да се спести.
+- **Report builder**: свободен списък с избрани колони.
+
+**Роля Department head** (напр. Head of Gas Trading):
+- вижда **само Reports**, ограничени до неговите отдели, и Provisioning Hub (може да одобрява заявки като line manager);
+- не вижда останалата част от портала и не може да променя нищо;
+- Administrator задава отделите: Портал → Users → потребителя → Role: Department head → **Departments in reports** (Ctrl за няколко).
+
+Market data екипът (Administrator, Editor) и Viewer виждат отчетите за цялата организация.
