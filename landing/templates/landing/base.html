@@ -46,6 +46,7 @@
 *{margin:0;padding:0;box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:90px}
 body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:16.5px;line-height:1.6;overflow-x:clip;font-feature-settings:"tnum" 1,"cv11" 1}
+:lang(bg) *{font-feature-settings:"locl" 0,"tnum" 1}
 body.lock{overflow:hidden}
 a{color:inherit;text-decoration:none}
 img{max-width:100%;display:block}
@@ -230,6 +231,7 @@ a.dn-card:hover h3{color:var(--red)}
 .dn-tbl th{text-align:left;padding:12px 14px;font-weight:600;font-size:.85rem;color:var(--mute);border-bottom:1px solid var(--ink);white-space:nowrap}
 .dn-tbl td{padding:13px 14px;border-bottom:1px solid var(--rule);color:var(--ink-2);white-space:nowrap}
 .dn-tbl td.k{color:var(--ink);font-weight:600}
+@media(max-width:560px){.dn-tbl{font-size:.85rem}.dn-tbl th,.dn-tbl td{padding:10px 8px;white-space:normal}}
 
 /* timeline */
 .dn-tl{border-left:2px solid var(--ink);margin-left:6px;padding-left:clamp(22px,3vw,34px);display:flex;flex-direction:column;gap:30px}

@@ -403,7 +403,10 @@
 .rp-cap{font-size:.8rem;color:var(--mute);padding:10px 20px;border-top:1px solid var(--rule);background:var(--wash)}
 @media(max-width:560px){
   .rp-tbl th,.rp-tbl td{padding-left:12px;padding-right:12px}
-  .rp-tbl td:last-child{white-space:normal}
+  .rp-tbl thead{display:none}
+  .rp-tbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--rule)}
+  .rp-tbl td{border-bottom:0;width:auto!important}
+  .rp-tbl td:last-child{grid-column:1/-1;padding-top:0}
   .rp-cols span{padding:7px 12px}
   .rp-head,.rp-foot>div,.rp-cap{padding-left:12px;padding-right:12px}
   .rp-foot b{font-size:1.5rem}
