@@ -702,3 +702,147 @@ class MicrosoftSignInTests(OrgTestCase):
         self.org.require_2fa = True
         self.org.save()
         self.assertEqual(self.client.get(reverse("portal:contracts")).status_code, 200)
+
+
+class UsageReportTests(OrgTestCase):
+    """Vendor usage reports: parsing, matching, unused licences, savings."""
+    def setUp(self):
+        super().setUp()
+        self.ann = make_user("ann", "anna.petrova@bank.example", "pw-123456789", first_name="Anna", last_name="Petrova")
+        self.ben = make_user("ben", "ben.ivanov@bank.example", "pw-123456789", first_name="Ben", last_name="Ivanov")
+        self.cat = make_user("cat", "cat@bank.example", "pw-123456789")
+        self.viewer = make_user("vic", password="pw-123456789", role="viewer")
+        self.bbg = Vendor.objects.create(name="Bloomberg")
+        self.terminal = Service.objects.create(vendor=self.bbg, name="Terminal", category=Service.TERMINAL,
+                                               list_price=Decimal("24000"), default_currency="EUR")
+        self.lseg = Vendor.objects.create(name="LSEG")
+        self.workspace = Service.objects.create(vendor=self.lseg, name="Workspace", category=Service.TERMINAL,
+                                                list_price=Decimal("12000"), default_currency="EUR")
+        for u in (self.ann, self.ben, self.cat):
+            ServiceAssignment.objects.create(user=u, service=self.terminal)
+
+    def upload(self, content, name="report.csv", vendor=None, service=None, user=None, **extra):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        self.client.force_login(user or self.ann)
+        data = {"vendor": (vendor or self.bbg).pk, "file": SimpleUploadedFile(name, content if isinstance(content, bytes) else content.encode())}
+        if service:
+            data["service"] = service.pk
+        data.update(extra)
+        return self.client.post(reverse("portal:usage_upload"), data)
+
+    def review(self):
+        from .usage import licence_review
+        return licence_review(organization=self.org)
+
+    def test_bloomberg_style_report_with_title_rows(self):
+        report = (
+            "Bloomberg Terminal Usage Report\n"
+            "Account: ACME BANK,,,,\n"
+            "\n"
+            "UUID,Name,Product,Last Login Date,Login Count\n"
+            "1234567,\"Petrova, Anna\",Bloomberg Terminal,28/11/2026,41\n"
+            "2345678,Ben Ivanov,Bloomberg Terminal,02/05/2026,3\n"
+            "9999999,Ghost User,Bloomberg Terminal,27/11/2026,12\n"
+            "Total,,,,56\n"
+        )
+        r = self.upload(report, period_end="2026-11-30")
+        self.assertRedirects(r, reverse("portal:licence_usage"), fetch_redirect_response=False)
+        rv = self.review()
+        unused = {i["assignment"].user.username: i for i in rv["unused"]}
+        self.assertEqual(set(unused), {"ben", "cat"})           # ben: 212 days ago; cat: not in report
+        self.assertEqual(unused["cat"]["reason"], "Not in the vendor report")
+        self.assertEqual(rv["unused_cost"], Decimal("48000"))
+        self.assertEqual([i["record"].account_name for i in rv["unknown"]], ["Ghost User"])
+
+    def test_lseg_style_semicolon_csv_with_emails_and_hours(self):
+        report = (
+            "User Email;First Name;Last Name;Application;Last Access Date;Hours\n"
+            "anna.petrova@bank.example;Anna;Petrova;Workspace;2026-11-20;120,5\n"
+            "ben.ivanov@bank.example;Ben;Ivanov;Workspace;2026-11-25;0,5\n"
+        )
+        ServiceAssignment.objects.create(user=self.ann, service=self.workspace)
+        ServiceAssignment.objects.create(user=self.ben, service=self.workspace)
+        self.upload(report, vendor=self.lseg, period_end="2026-11-30")
+        rv = self.review()
+        ws_unused = [i for i in rv["unused"] if i["assignment"].service_id == self.workspace.pk]
+        self.assertEqual(ws_unused, [])
+        self.assertEqual([i["assignment"].user.username for i in rv["low"]], ["ben"])  # 30 minutes
+        from .models import UsageRecord
+        self.assertEqual(UsageRecord.objects.get(user=self.ann, service=self.workspace).minutes, 7230)
+
+    def test_excel_report_with_default_service_and_daily_rows(self):
+        import openpyxl
+        from io import BytesIO
+        from datetime import date
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.append(["Daily usage"])
+        ws.append(["Date", "Login", "Sessions"])
+        ws.append([date(2026, 11, 1), "ann", 2])
+        ws.append([date(2026, 11, 2), "ann", 0])
+        ws.append([date(2026, 11, 29), "ben", 1])
+        ws.append([date(2026, 11, 29), "cat", 0])
+        buf = BytesIO()
+        wb.save(buf)
+        self.upload(buf.getvalue(), name="daily.xlsx", service=self.terminal)
+        rv = self.review()
+        self.assertEqual([i["assignment"].user.username for i in rv["unused"]], ["cat"])
+        from .models import UsageRecord
+        self.assertEqual(UsageRecord.objects.get(user=self.ann).logins, 2)
+        self.assertEqual(UsageRecord.objects.get(user=self.ann).last_active, date(2026, 11, 1))
+
+    def test_latest_report_wins(self):
+        self.upload("Email,Last login\nanna.petrova@bank.example,2026-01-10\n", service=self.terminal, period_end="2026-03-31")
+        self.upload("Email,Last login\nanna.petrova@bank.example,2026-11-10\n", service=self.terminal, period_end="2026-11-30")
+        self.assertNotIn("ann", [i["assignment"].user.username for i in self.review()["unused"]])
+
+    def test_unrecognised_file_is_explained(self):
+        r = self.upload("foo,bar\n1,2\n", service=self.terminal)
+        self.assertRedirects(r, reverse("portal:usage_upload"), fetch_redirect_response=False)
+        from .models import UsageUpload
+        self.assertFalse(UsageUpload.objects.exists())
+
+    def test_dashboard_counts_unused_licences_in_savings(self):
+        self.upload("Email,Last login\nanna.petrova@bank.example,2026-11-10\nben.ivanov@bank.example,2026-11-11\n",
+                    service=self.terminal, period_end="2026-11-30")
+        k = compute_dashboard_kpis(organization=self.org, total_spend_12m=Decimal("1000000"))
+        self.assertEqual(k["kpi_unused"]["count"], 1)            # cat
+        self.assertEqual(k["kpi_unused"]["cost"], Decimal("24000"))
+        self.assertEqual(k["kpi_identified_savings"], Decimal("24000"))
+
+    def test_remove_access_and_viewer_cannot(self):
+        self.upload("Email,Last login\nanna.petrova@bank.example,2026-11-10\n", service=self.terminal, period_end="2026-11-30")
+        a = ServiceAssignment.objects.get(user=self.cat, service=self.terminal)
+        self.client.force_login(self.viewer)
+        self.client.post(reverse("portal:licence_usage"), {"action": "remove_access", "assignment_id": a.pk})
+        self.assertTrue(ServiceAssignment.objects.filter(pk=a.pk).exists())
+        self.client.force_login(self.ann)
+        r = self.client.get(reverse("portal:licence_usage"))
+        self.assertContains(r, "Not in the vendor report")
+        self.client.post(reverse("portal:licence_usage"), {"action": "remove_access", "assignment_id": a.pk})
+        self.assertFalse(ServiceAssignment.objects.filter(pk=a.pk).exists())
+
+    def test_other_client_cannot_see_or_touch_reports(self):
+        from .models import UsageUpload
+        self.upload("Email,Last login\nanna.petrova@bank.example,2026-11-10\n", service=self.terminal)
+        up = UsageUpload.objects.get()
+        rival = make_user("rival", password="pw-123456789", org=self.other_org)
+        self.client.force_login(rival)
+        r = self.client.get(reverse("portal:usage_upload"))
+        self.assertNotContains(r, "report.csv")
+        self.assertEqual(self.client.post(reverse("portal:usage_upload_delete", args=[up.pk])).status_code, 404)
+        r = self.client.post(reverse("portal:usage_upload"), {"vendor": self.bbg.pk})
+        self.assertEqual(UsageUpload.all_objects.count(), 1)
+        r = self.client.get(reverse("portal:licence_usage"))
+        self.assertNotContains(r, "anna")
+
+    def test_number_and_date_formats(self):
+        from datetime import date
+        from .usage import _date, _num
+        self.assertEqual(_num("1,234.5"), Decimal("1234.5"))
+        self.assertEqual(_num("12,5"), Decimal("12.5"))
+        self.assertEqual(_num("1:30"), Decimal("1.5"))
+        self.assertEqual(_date("2026-11-28T09:15:00Z"), date(2026, 11, 28))
+        self.assertEqual(_date("28.11.2026"), date(2026, 11, 28))
+        self.assertEqual(_date("Nov 28, 2026"), date(2026, 11, 28))
+        self.assertIsNone(_date("Never"))

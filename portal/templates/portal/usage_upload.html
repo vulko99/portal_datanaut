@@ -1,0 +1,101 @@
+{% extends "portal/base_portal.html" %}
+
+{% block title_suffix %} · Upload usage report{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12">
+    <div class="portal-card">
+      <div class="section-header mb-3">
+        <div class="section-eyebrow"><a class="link-inline" href="{% url 'portal:licence_usage' %}">Licence usage</a></div>
+        <h1 class="section-title mb-0">Upload a vendor usage report</h1>
+        <p class="section-subtitle mb-0">
+          Export the usage report from the vendor's admin tool and upload it as it is (CSV or Excel).
+          Columns are recognised by name: <strong>E-mail</strong>, <strong>Login / UUID</strong> or <strong>Name</strong>, and
+          <strong>Last login</strong>, <strong>Logins</strong>, <strong>Hours</strong> or <strong>Minutes</strong>; optionally <strong>Product</strong>.
+          Title rows above the table are skipped. <a class="link-inline" href="{% url 'portal:usage_template' %}">Download an example</a>.
+        </p>
+      </div>
+
+      {% if can_edit %}
+      <form method="post" enctype="multipart/form-data" class="row g-3">
+        {% csrf_token %}
+        <div class="col-md-4">
+          <label class="form-label small" for="vendor">Vendor</label>
+          <select class="form-select form-select-sm" name="vendor" id="vendor" required>
+            <option value="">Choose…</option>
+            {% for v in vendors %}<option value="{{ v.pk }}">{{ v.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small" for="service">Service (if the report has no product column)</label>
+          <select class="form-select form-select-sm" name="service" id="service">
+            <option value="">— from the Product column —</option>
+            {% for s in services %}<option value="{{ s.pk }}" data-vendor="{{ s.vendor_id }}">{{ s.vendor.name }} – {{ s.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small" for="period_start">Period from (optional)</label>
+          <input class="form-control form-control-sm" type="date" name="period_start" id="period_start">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small" for="period_end">Report date (optional)</label>
+          <input class="form-control form-control-sm" type="date" name="period_end" id="period_end">
+        </div>
+        <div class="col-md-8">
+          <label class="form-label small" for="file">Report file</label>
+          <input class="form-control form-control-sm" type="file" name="file" id="file" accept=".csv,.txt,.xlsx,.xlsm" required>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+          <button class="btn-add" type="submit">Import</button>
+        </div>
+      </form>
+      <script>
+        (function(){
+          var v=document.getElementById('vendor'), s=document.getElementById('service');
+          function f(){ for (var i=0;i<s.options.length;i++){ var o=s.options[i]; if(!o.dataset.vendor) continue;
+            o.hidden = v.value && o.dataset.vendor!==v.value; if(o.hidden && o.selected){ s.value=''; } } }
+          v.addEventListener('change', f); f();
+        })();
+      </script>
+      {% else %}
+        <p class="text-muted mb-0">Your role is read-only. Ask an Editor or Administrator to upload usage reports.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="portal-card">
+      <h2 class="h5 mb-3">Uploaded reports</h2>
+      {% if uploads %}
+      <div class="table-responsive">
+        <table class="portal-table align-middle">
+          <thead><tr><th>Vendor</th><th>File</th><th>Report date</th><th class="text-end">Accounts</th><th class="text-end">Matched</th><th>Uploaded</th><th></th></tr></thead>
+          <tbody>
+          {% for u in uploads %}
+            <tr>
+              <td>{{ u.vendor.name }}</td>
+              <td>{{ u.file_name }}{% if u.default_service %} <span class="text-muted small">· {{ u.default_service.name }}</span>{% endif %}</td>
+              <td>{{ u.period_end|date:"d M Y"|default:"—" }}</td>
+              <td class="text-end">{{ u.records.count }}</td>
+              <td class="text-end">{{ u.rows_matched }}</td>
+              <td class="small text-muted">{{ u.uploaded_at|date:"d M Y H:i" }}{% if u.uploaded_by %} · {{ u.uploaded_by.username }}{% endif %}</td>
+              <td class="text-end">
+                {% if can_edit %}
+                <form method="post" action="{% url 'portal:usage_upload_delete' u.pk %}" class="d-inline" onsubmit="return confirm('Delete this usage report?')">
+                  {% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Delete</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="text-muted mb-0">No reports uploaded yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

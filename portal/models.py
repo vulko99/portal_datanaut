@@ -1023,3 +1023,48 @@ class RecoveryCode(models.Model):
 
     def __str__(self):
         return f"Recovery code for {self.user}"
+
+
+# ---------- VENDOR USAGE REPORTS ----------
+
+class UsageUpload(TenantModel):
+    """One vendor usage report (Bloomberg, LSEG, FactSet, ... export) uploaded to the portal."""
+    vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE, related_name="usage_uploads")
+    default_service = models.ForeignKey(
+        Service, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+        help_text="Used for rows without a product column.",
+    )
+    file_name = models.CharField(max_length=255, blank=True)
+    period_start = models.DateField(null=True, blank=True)
+    period_end = models.DateField(null=True, blank=True)
+    rows_read = models.PositiveIntegerField(default=0)
+    rows_matched = models.PositiveIntegerField(default=0)
+    uploaded_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-uploaded_at", "-id"]
+
+    def __str__(self):
+        return f"{self.vendor.name} usage {self.period_end or self.uploaded_at:%Y-%m-%d}"
+
+
+class UsageRecord(TenantModel):
+    """Usage of one vendor account for one service in one report."""
+    upload = models.ForeignKey(UsageUpload, on_delete=models.CASCADE, related_name="records")
+    service = models.ForeignKey(Service, on_delete=models.CASCADE, null=True, blank=True, related_name="usage_records")
+    product_label = models.CharField(max_length=255, blank=True)
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="usage_records")
+    account_id = models.CharField(max_length=255, blank=True, help_text="Login, UUID or e-mail as shown in the report.")
+    account_name = models.CharField(max_length=255, blank=True)
+    period_end = models.DateField(null=True, blank=True)
+    last_active = models.DateField(null=True, blank=True)
+    logins = models.PositiveIntegerField(null=True, blank=True)
+    minutes = models.PositiveIntegerField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-period_end", "-id"]
+        indexes = [models.Index(fields=["service", "user"])]
+
+    def __str__(self):
+        return f"{self.account_name or self.account_id} – {self.service or self.product_label}"

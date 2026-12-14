@@ -346,3 +346,8 @@ SOCIALACCOUNT_LOGIN_ON_GET = False
 
 # Superusers see every client: Django admin needs two-factor (or Microsoft sign-in).
 ADMIN_REQUIRE_2FA = os.environ.get("ADMIN_REQUIRE_2FA", "1") == "1"
+
+# ----- Licence usage review (portal.usage) -----
+USAGE_UNUSED_DAYS = int(os.environ.get("USAGE_UNUSED_DAYS", "90"))
+USAGE_LOW_LOGINS = int(os.environ.get("USAGE_LOW_LOGINS", "2"))
+USAGE_LOW_MINUTES = int(os.environ.get("USAGE_LOW_MINUTES", "60"))

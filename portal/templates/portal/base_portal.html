@@ -959,6 +959,9 @@
           <a class="side-link {% if current_view == 'invoice_checks' %}active{% endif %}"
              href="{% url 'portal:invoice_checks' %}">Invoice checks</a>
 
+          <a class="side-link {% if current_view == 'licence_usage' or current_view == 'usage_upload' %}active{% endif %}"
+             href="{% url 'portal:licence_usage' %}">Licence usage</a>
+
           <a class="side-link {% if current_view == 'users' %}active{% endif %}"
              href="{% url 'portal:users' %}">Users</a>
 
