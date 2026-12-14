@@ -34,3 +34,6 @@ media/
 
 # Local backups (python manage.py backup_data)
 backups/
+
+# Local run
+.venv/
