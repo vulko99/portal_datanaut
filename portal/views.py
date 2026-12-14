@@ -1691,6 +1691,128 @@ def _invoice_snapshot(inv):
     }
 
 
+@login_required
+def invoice_detail(request, pk):
+    invoice = get_object_or_404(
+        Invoice.objects.select_related("vendor", "contract", "owner"),
+        pk=pk,
+        owner=request.user,
+    )
+
+    if request.method == "POST":
+        action = _as_str(request.POST.get("action")) or "update"
+
+        if action == "delete":
+            number = invoice.invoice_number
+            _audit_log_event(
+                request=request,
+                object_type="Invoice",
+                object_id=invoice.pk,
+                action="delete",
+                description=f"Deleted invoice '{number}'.",
+            )
+            invoice.delete()
+            messages.success(request, f"Invoice '{number}' was deleted.")
+            return redirect("portal:invoices")
+
+        errors: list[str] = []
+        before = _invoice_snapshot(invoice)
+
+        vendor_id = _as_str(request.POST.get("vendor_id"))
+        contract_pk = _as_str(request.POST.get("contract_id"))
+        invoice_number = _as_str(request.POST.get("invoice_number"))
+        currency = _as_str(request.POST.get("currency")).upper()
+        notes = _as_str(request.POST.get("notes"))
+
+        vendor = Vendor.objects.filter(pk=vendor_id).first() if vendor_id else None
+        if not vendor:
+            errors.append("Vendor is required.")
+
+        contract = None
+        if contract_pk:
+            contract = Contract.objects.filter(pk=contract_pk, owner=request.user).first()
+            if not contract:
+                errors.append("Selected contract does not exist.")
+
+        if not invoice_number:
+            errors.append("Invoice number is required.")
+
+        invoice_date = period_start = period_end = None
+        total_amount = tax_amount = None
+        try:
+            invoice_date = _parse_date(_as_str(request.POST.get("invoice_date")))
+            if _as_str(request.POST.get("period_start")):
+                period_start = _parse_date(_as_str(request.POST.get("period_start")))
+            if _as_str(request.POST.get("period_end")):
+                period_end = _parse_date(_as_str(request.POST.get("period_end")))
+        except Exception as e:
+            errors.append(str(e))
+        if not invoice_date:
+            errors.append("Invoice date is required.")
+        if period_start and period_end and period_start > period_end:
+            errors.append("Period start must be on or before period end.")
+
+        try:
+            total_amount = _parse_decimal(_as_str(request.POST.get("total_amount")))
+            if _as_str(request.POST.get("tax_amount")):
+                tax_amount = _parse_decimal(_as_str(request.POST.get("tax_amount")))
+        except Exception as e:
+            errors.append(str(e))
+        if total_amount is None:
+            errors.append("Total amount is required.")
+
+        if errors:
+            for e in errors:
+                messages.error(request, e)
+        else:
+            invoice.vendor = vendor
+            invoice.contract = contract
+            invoice.invoice_number = invoice_number
+            invoice.invoice_date = invoice_date
+            invoice.currency = currency or invoice.currency
+            invoice.total_amount = total_amount
+            invoice.tax_amount = tax_amount
+            invoice.period_start = period_start
+            invoice.period_end = period_end
+            invoice.notes = notes
+            if request.FILES.get("file"):
+                invoice.file = request.FILES["file"]
+            invoice.save()
+
+            changes = _diff_snapshots(before, _invoice_snapshot(invoice))
+            _audit_log_event(
+                request=request,
+                object_type="Invoice",
+                object_id=invoice.pk,
+                action="update",
+                description="; ".join(changes) if changes else "Invoice updated.",
+            )
+            messages.success(request, "Invoice updated successfully.")
+            return redirect("portal:invoice_detail", pk=invoice.pk)
+
+    lines = invoice.lines.select_related("service", "cost_center")
+    allocation_by_cost_center = (
+        lines.values("cost_center__code", "cost_center__name")
+        .annotate(total=Sum("line_amount"))
+        .order_by("-total")
+    )
+    service_breakdown = (
+        lines.values("service__vendor__name", "service__name")
+        .annotate(total=Sum("line_amount"))
+        .order_by("-total")
+    )
+
+    context = {
+        "invoice": invoice,
+        "lines": lines,
+        "allocation_by_cost_center": allocation_by_cost_center,
+        "service_breakdown": service_breakdown,
+        "vendors": Vendor.objects.all().order_by("name"),
+        "contracts": Contract.objects.filter(owner=request.user).select_related("vendor").order_by("contract_name"),
+    }
+    return render(request, "portal/invoice_detail.html", context)
+
+
 def _render_description(pattern: str, ctx: dict) -> str:
     """
     Проста замяна на плейсхолдъри:
