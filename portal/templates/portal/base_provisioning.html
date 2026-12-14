@@ -606,10 +606,12 @@
           Catalog
         </a>
 
+        {% if show_approvals %}
         <a class="side-link {% if current_view == 'provisioning_approvals' %}active{% endif %}"
            href="{% url 'portal:provisioning_approvals' %}">
-          Approvals
+          Approvals{% if approvals_waiting %} <span class="dn-count">{{ approvals_waiting }}</span>{% endif %}
         </a>
+        {% endif %}
       </nav>
     {% endwith %}
 

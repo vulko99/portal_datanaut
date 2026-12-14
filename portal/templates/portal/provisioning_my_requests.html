@@ -163,8 +163,8 @@
       <span class="dot"></span>Cancelled
     </span>
   {% elif r.status == status_pending %}
-    <span class="status-pill status-pending">
-      <span class="dot"></span>Pending
+    <span class="status-pill status-pending" title="Waiting for {{ r.waiting_for }}">
+      <span class="dot"></span>{% if r.stage == 'manager' %}With line manager{% else %}With market data team{% endif %}
     </span>
   {% else %}
     <span class="status-pill status-pending">

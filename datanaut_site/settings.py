@@ -121,6 +121,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "portal.context_processors.acting_access_context",
                 "portal.context_processors.portal_role_context",
+                "portal.context_processors.provisioning_approvals_context",
             ],
         },
     },

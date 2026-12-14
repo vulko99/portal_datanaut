@@ -8,6 +8,7 @@ from datetime import datetime, date, timedelta
 from collections import defaultdict
 
 from django.contrib.auth.models import User
+from . import provisioning as prov
 from .models import Invoice, InvoiceLine, Service, Vendor, Contract, CostCenter
 from django.contrib import messages
 from django.contrib.auth import logout
@@ -4074,11 +4075,7 @@ def provisioning_hub(request):
         .first()
     )
 
-    approvals_open = 0
-    if is_prov_admin:
-        approvals_open = ProvisioningRequest.objects.filter(
-            status=ProvisioningRequest.STATUS_PENDING
-        ).count()
+    approvals_open = prov.approvals_waiting_count(request.user)
 
     primary_currency = list(currencies)[0] if len(currencies) == 1 else None
 
@@ -4206,17 +4203,8 @@ def provisioning_catalog_request_bulk(request):
                 skipped_vendor_closed += 1
                 continue
 
-            try:
-                ProvisioningRequest.objects.create(
-                    requester=acting_user,
-                    service=svc,
-                    status=ProvisioningRequest.STATUS_PENDING,
-                    reason=reason,
-                )
+            if prov.create_request(request, acting_user, svc, reason) is not None:
                 created += 1
-            except IntegrityError:
-                # unique pending constraint
-                pass
 
     if created:
         if acting_user.pk != request.user.pk:
@@ -4288,16 +4276,16 @@ def provisioning_approvals(request):
     Shows pending requests only.
     """
     is_prov_admin = _is_prov_admin(request.user)
-    if not is_prov_admin:
-        messages.error(request, "You do not have permission to access approvals.")
+    if not prov.can_see_approvals(request.user):
+        messages.error(request, "Approvals are for line managers and the market data team.")
         return redirect("portal:provisioning_hub")
 
-    approvals = (
-        ProvisioningRequest.objects
-        .select_related("requester", "service", "service__vendor")
-        .filter(status=ProvisioningRequest.STATUS_PENDING)
-        .order_by("-created_at", "-id")
-    )
+    approvals = list(prov.approvals_queue(request.user))
+    for r in approvals:
+        r.can_decide = prov.can_decide(request.user, r)
+    # The team works on its own step first; requests still with a line manager follow.
+    if is_prov_admin:
+        approvals.sort(key=lambda r: (r.stage == ProvisioningRequest.STAGE_MANAGER and r.manager_approver_id != request.user.pk, r.created_at))
 
     return render(
         request,
@@ -4305,6 +4293,8 @@ def provisioning_approvals(request):
         {
             "is_prov_admin": is_prov_admin,
             "approvals": approvals,
+            "stage_manager": ProvisioningRequest.STAGE_MANAGER,
+            "manager_step_on": getattr(getattr(request, "organization", None), "manager_approval", True),
         },
     )
 
@@ -4363,13 +4353,7 @@ def provisioning_request_create(request, service_pk: int):
     )
 
         # 3) създаваме request с reason
-        try:
-            ProvisioningRequest.objects.create(
-                requester=acting_user,
-                service=service,
-                status=ProvisioningRequest.STATUS_PENDING,
-                reason=reason,
-            )
+        if prov.create_request(request, acting_user, service, reason) is not None:
             if acting_user.pk != request.user.pk:
                 messages.success(
                     request,
@@ -4381,7 +4365,7 @@ def provisioning_request_create(request, service_pk: int):
                     request,
                     f"Request submitted: {service.vendor.name} – {service.name}.",
                 )
-        except IntegrityError:
+        else:
             messages.info(request, "A pending request already exists for this service.")
 
         return redirect("portal:provisioning_my_requests")
@@ -4401,13 +4385,7 @@ def provisioning_request_create(request, service_pk: int):
 
 @login_required
 def provisioning_approval_decide(request, pk: int):
-    """
-    Keep single-item endpoint for backward compatibility.
-    """
-    if not _is_prov_admin(request.user):
-        messages.error(request, "You do not have permission to access approvals.")
-        return redirect("portal:provisioning_hub")
-
+    """Decide one request (line manager or market data team)."""
     if request.method != "POST":
         messages.error(request, "POST required.")
         return redirect("portal:provisioning_approvals")
@@ -4417,125 +4395,60 @@ def provisioning_approval_decide(request, pk: int):
         messages.error(request, "Invalid decision.")
         return redirect("portal:provisioning_approvals")
 
-    pr = get_object_or_404(ProvisioningRequest, pk=pk)
-
-    if pr.status != ProvisioningRequest.STATUS_PENDING:
-        messages.warning(request, "This request is no longer pending.")
-        return redirect("portal:provisioning_approvals")
-
-    with transaction.atomic():
-        pr = ProvisioningRequest.objects.select_for_update().get(pk=pk)
-
-        if pr.status != ProvisioningRequest.STATUS_PENDING:
-            messages.warning(request, "This request is no longer pending.")
-            return redirect("portal:provisioning_approvals")
-
-        pr.decided_at = timezone.now()
-        pr.decided_by = request.user
-
-        if decision == "approve":
-            pr.status = ProvisioningRequest.STATUS_APPROVED
-            pr.save(update_fields=["status", "decided_at", "decided_by"])
-            ServiceAssignment.objects.get_or_create(
-                user=pr.requester,
-                service=pr.service,
-                defaults={"assigned_by": request.user},
-            )
-        else:
-            pr.status = ProvisioningRequest.STATUS_REJECTED
-            pr.save(update_fields=["status", "decided_at", "decided_by"])
-
-    messages.success(request, f"Decision recorded: {decision}.")
+    note = (request.POST.get("decision_note") or "").strip()
+    outcome = prov.decide(request, pk, decision, note)
+    if outcome is None:
+        messages.warning(request, "This request is no longer waiting for your decision.")
+    else:
+        messages.success(request, _decision_message({outcome: 1}))
     return redirect("portal:provisioning_approvals")
+
+
+def _decision_message(counts: dict) -> str:
+    parts = []
+    if counts.get(prov.APPROVED):
+        parts.append(f"{counts[prov.APPROVED]} approved – access granted")
+    if counts.get(prov.FORWARDED):
+        parts.append(f"{counts[prov.FORWARDED]} approved and sent to the market data team")
+    if counts.get(prov.REJECTED):
+        parts.append(f"{counts[prov.REJECTED]} rejected")
+    return "; ".join(parts) + "."
 
 
 @login_required
 def provisioning_approvals_decide_bulk(request):
     """
-    Bulk approve/reject selected pending requests.
-    POST:
-      - ids: list of ProvisioningRequest ids
-      - decision: approve|reject
-      - decision_note: optional text, записва се върху всички
+    Approve or reject the selected requests.
+    POST: ids (list), decision approve|reject, decision_note (optional, stored on all).
     """
     if request.method != "POST":
         messages.error(request, "POST required.")
         return redirect("portal:provisioning_approvals")
-
-    if not _is_prov_admin(request.user):
-        messages.error(request, "You do not have permission to access approvals.")
-        return redirect("portal:provisioning_hub")
 
     decision = (request.POST.get("decision") or "").strip().lower()
     if decision not in ("approve", "reject"):
         messages.error(request, "Invalid decision.")
         return redirect("portal:provisioning_approvals")
 
-    # избрани заявки
-    raw_ids = request.POST.getlist("ids")
-    ids = [int(i) for i in raw_ids if str(i).isdigit()]
+    ids = [int(i) for i in request.POST.getlist("ids") if str(i).isdigit()]
     if not ids:
         messages.warning(request, "No requests selected.")
         return redirect("portal:provisioning_approvals")
 
-    decision_note = (request.POST.get("decision_note") or "").strip()
+    note = (request.POST.get("decision_note") or "").strip()
+    counts: dict = {}
+    for pk in ids:
+        outcome = prov.decide(request, pk, decision, note)
+        if outcome:
+            counts[outcome] = counts.get(outcome, 0) + 1
 
-    processed = 0
-
-    with transaction.atomic():
-        qs = (
-            ProvisioningRequest.objects
-            .select_related("service", "service__vendor", "requester")
-            .select_for_update()
-            .filter(id__in=ids, status=ProvisioningRequest.STATUS_PENDING)
-        )
-
-        for pr in qs:
-            pr.decided_at = timezone.now()
-            pr.decided_by = request.user
-
-            # ако имаме decision_note – запиши го
-            if decision_note and hasattr(pr, "decision_note"):
-                pr.decision_note = decision_note
-
-            if decision == "approve":
-                pr.status = ProvisioningRequest.STATUS_APPROVED
-                pr.save(
-                    update_fields=[
-                        "status",
-                        "decided_at",
-                        "decided_by",
-                        *(["decision_note"] if decision_note and hasattr(pr, "decision_note") else []),
-                    ]
-                )
-
-                # създай assignment, ако още го няма
-                ServiceAssignment.objects.get_or_create(
-                    user=pr.requester,
-                    service=pr.service,
-                    defaults={"assigned_by": request.user},
-                )
-            else:
-                pr.status = ProvisioningRequest.STATUS_REJECTED
-                pr.save(
-                    update_fields=[
-                        "status",
-                        "decided_at",
-                        "decided_by",
-                        *(["decision_note"] if decision_note and hasattr(pr, "decision_note") else []),
-                    ]
-                )
-
-            processed += 1
-
-    if processed:
-        messages.success(request, f"{processed} request(s) {decision}d.")
+    if counts:
+        messages.success(request, _decision_message(counts))
     else:
-        messages.warning(request, "No pending requests matched your selection.")
-
+        messages.warning(request, "None of the selected requests are waiting for your decision.")
     return redirect("portal:provisioning_approvals")
 
-    
+
 @login_required
 @require_POST
 def provisioning_access_remove(request, service_pk: int):

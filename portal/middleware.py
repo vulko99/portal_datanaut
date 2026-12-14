@@ -36,12 +36,14 @@ SELF_SERVICE_VIEWS = {
     "provisioning_access_remove",
     "provisioning_acting_set",
     "provisioning_acting_clear",
+    # Approvals: line managers (any role) and the market data team; the views check who may decide.
+    "provisioning_approvals",
+    "provisioning_approval_decide",
+    "provisioning_approvals_decide_bulk",
     "portal_logout",
 }
 # Reachable without an organization and before two-factor is set up.
 ALWAYS_ALLOWED_VIEWS = {"security", "portal_logout"}
-# Approvals: decided by Editors and Administrators.
-APPROVAL_VIEWS = {"provisioning_approvals", "provisioning_approval_decide", "provisioning_approvals_decide_bulk"}
 # Changes only Administrators may make.
 ADMIN_ONLY_POST_VIEWS = {"users"}
 
@@ -146,11 +148,6 @@ class OrganizationMiddleware:
             if request.method == "POST":
                 return self._deny(request, "Your role only allows requesting access in the Provisioning Hub.")
             return redirect("portal:provisioning_hub")
-
-        if name in APPROVAL_VIEWS:
-            if role in ("admin", "editor"):
-                return None
-            return self._deny(request, "Only Editors and Administrators can decide access requests.", "portal:provisioning_hub")
 
         if request.method in ("POST", "PUT", "PATCH", "DELETE"):
             if name in ADMIN_ONLY_POST_VIEWS and role != "admin":
