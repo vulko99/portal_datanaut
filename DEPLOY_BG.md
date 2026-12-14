@@ -266,3 +266,17 @@ Market data екипът (Administrator, Editor) и Viewer виждат отче
 - импортът на ползване разпознава експорта от Microsoft 365 (Admin center → Reports → Active users → Export).
 
 След обновяване пуснете: `python manage.py migrate` (миграция 0028).
+
+## 18. Настройки за клиенти извън трейдинга и демо данни
+
+В Admin → Organizations → клиента:
+- **Exchange declarations**: махнете отметката за клиенти, които не търгуват на борси. Страниците за борсови декларации изчезват от менюто.
+- **Approving team**: името на екипа, който одобрява втората стъпка на заявките за достъп (напр. „IT team“, „Procurement“). По подразбиране е „Market data team“.
+
+Демо организацията (slug `demo`) получава Microsoft 365, Adobe, Salesforce, мобилни планове и облак с договори, фактури и отчет за ползване. Локално това става само при `start_local`. На сървъра пуснете веднъж:
+
+```bash
+cd ~/portal_datanaut && /home/vulko99/.virtualenvs/portal_portal/bin/python manage.py migrate && /home/vulko99/.virtualenvs/portal_portal/bin/python manage.py add_demo_licences
+```
+
+Повторното пускане не дублира нищо.

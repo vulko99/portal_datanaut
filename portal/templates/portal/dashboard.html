@@ -44,7 +44,7 @@
           <div class="section-eyebrow mb-1">DataNaut Portal</div>
           <h1 class="section-title mb-2">Welcome, {{ request.user.username }}.</h1>
           <p class="section-subtitle mb-0">
-            Executive overview of your market data, contracts and vendor spend –
+            Executive overview of your licences, contracts and vendor spend –
             designed for management, procurement and finance teams.
           </p>
         </div>
@@ -124,7 +124,7 @@
             </div>
             <div class="metric-tagline">
               {% if kpi_leavers.unpriced %}{{ kpi_leavers.unpriced }} licence{{ kpi_leavers.unpriced|pluralize }} without a price.{% else %}Priced from your latest invoiced unit prices.{% endif %}
-              {% if kpi_overlap.users %}Overlaps need a desk review.{% endif %}
+              {% if kpi_overlap.users %}Overlaps need a review with the department.{% endif %}
             </div>
           </div>
 
@@ -198,7 +198,7 @@
       <div class="section-eyebrow mb-1">Quick links</div>
       <h5 class="section-title mb-2">Actions for this month</h5>
       <p class="section-subtitle">
-        Typical checks a data management team would run every month.
+        Checks worth running every month.
       </p>
       <ul class="small mb-3">
         <li>
@@ -208,7 +208,7 @@
         </li>
         <li>
           <a href="{% url 'portal:usage' %}" class="link-inline">
-            Identify desks with underused or duplicate licences
+            Identify departments with underused or duplicate licences
           </a>
         </li>
         <li>
@@ -223,10 +223,7 @@
         </li>
       </ul>
 
-      <div class="small text-muted">
-        In a live instance these can be saved views and scheduled exports
-        for stakeholders.
-      </div>
+
     </div>
   </div>
 </div>

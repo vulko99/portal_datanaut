@@ -112,7 +112,7 @@
                         {{ c.contract_name }}
                       </a>
                       {% if c.contract_id %}
-                        <div class="cell-muted small">Vendor ID: {{ c.contract_id }}</div>
+                        <div class="cell-muted small">No. {{ c.contract_id }}</div>
                       {% endif %}
                     </td>
                     <td class="cell-muted">{{ c.vendor.name }}</td>
@@ -137,11 +137,6 @@
             </table>
           </div>
         </div>
-
-        <p class="portal-card-muted mt-2 mb-0">
-          In a full deployment this grid can be extended with contract owners, renewal alerts, linked
-          cost centres and workflow status.
-        </p>
 
         {# PAGINATION #}
         {% if page_obj %}

@@ -46,11 +46,19 @@ class Organization(models.Model):
     )
     manager_approval = models.BooleanField(
         "Line manager approves first", default=True,
-        help_text="Access requests go to the requester's line manager first, then to the market data team. "
+        help_text="Access requests go to the requester's line manager first, then to the approving team. "
                   "Requests from users without a line manager go straight to the team.",
     )
+    approvals_team_name = models.CharField(
+        "Approving team", max_length=60, default="Market data team",
+        help_text="Name shown for the second approval step, e.g. Market data team, IT team, Procurement.",
+    )
+    trading_features = models.BooleanField(
+        "Exchange declarations", default=True,
+        help_text="Show exchange declarations and exchange access (for trading firms). Switch off for other clients.",
+    )
     approvals_email = models.EmailField(
-        "Market data team mailbox", blank=True,
+        "Approving team mailbox", blank=True,
         help_text="Shared mailbox that is told about requests waiting for the team. "
                   "Leave empty to e-mail every Editor and Administrator of this client.",
     )
@@ -461,7 +469,7 @@ class ProvisioningRequest(TenantModel):
     STAGE_TEAM = "team"
     STAGE_CHOICES = [
         (STAGE_MANAGER, "Line manager"),
-        (STAGE_TEAM, "Market data team"),
+        (STAGE_TEAM, "Approving team"),
     ]
     stage = models.CharField(
         max_length=16, choices=STAGE_CHOICES, default=STAGE_TEAM, db_index=True,
@@ -482,7 +490,9 @@ class ProvisioningRequest(TenantModel):
     def waiting_for(self) -> str:
         if self.status != self.STATUS_PENDING:
             return ""
-        return "line manager" if self.stage == self.STAGE_MANAGER else "market data team"
+        if self.stage == self.STAGE_MANAGER:
+            return "line manager"
+        return getattr(self.organization, "approvals_team_name", "") or "Market data team"
 
     class Meta:
         ordering = ["-created_at", "-id"]

@@ -9,7 +9,9 @@ from datetime import date, timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
-from django.http import HttpResponse
+from functools import wraps
+
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
@@ -24,11 +26,23 @@ def _audit(request, object_type, object_id, description, action="update"):
     _audit_log_event(request=request, object_type=object_type, object_id=object_id, action=action, description=description)
 
 
+def trading_only(view):
+    """Exchange declarations are a module for trading firms; hidden when the client has it off."""
+    @wraps(view)
+    def inner(request, *args, **kwargs):
+        org = getattr(request, "organization", None)
+        if org is not None and not org.trading_features:
+            raise Http404("Exchange declarations are not enabled for this organization.")
+        return view(request, *args, **kwargs)
+    return inner
+
+
 def _back(month):
     return redirect(f"{reverse('portal:exchange_declarations')}?month={month:%Y-%m}")
 
 
 @login_required
+@trading_only
 def exchange_declarations(request):
     month = parse_month(request.GET.get("month") or request.POST.get("month"))
 
@@ -69,6 +83,7 @@ def exchange_declarations(request):
 
 
 @login_required
+@trading_only
 def exchange_declaration_export(request):
     import openpyxl
     from openpyxl.styles import Font
@@ -114,6 +129,7 @@ def exchange_declaration_export(request):
 
 
 @login_required
+@trading_only
 def exchange_entitlements(request):
     from .views import org_users
 
@@ -205,6 +221,7 @@ def exchange_entitlements(request):
 
 
 @login_required
+@trading_only
 def exchange_import_template(request):
     body = ",".join(IMPORT_HEADERS) + "\r\nanna.petrova@bank.example,LSE,Bloomberg,Professional,Display,2026-01-01,\r\n"
     resp = HttpResponse(body, content_type="text/csv; charset=utf-8")

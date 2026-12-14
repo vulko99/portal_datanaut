@@ -4282,7 +4282,7 @@ def provisioning_approvals(request):
     """
     is_prov_admin = _is_prov_admin(request.user)
     if not prov.can_see_approvals(request.user):
-        messages.error(request, "Approvals are for line managers and the market data team.")
+        messages.error(request, "Approvals are for line managers and the approving team.")
         return redirect("portal:provisioning_hub")
 
     approvals = list(prov.approvals_queue(request.user))
@@ -4405,16 +4405,17 @@ def provisioning_approval_decide(request, pk: int):
     if outcome is None:
         messages.warning(request, "This request is no longer waiting for your decision.")
     else:
-        messages.success(request, _decision_message({outcome: 1}))
+        messages.success(request, _decision_message({outcome: 1}, getattr(request.organization, "approvals_team_name", "")))
     return redirect("portal:provisioning_approvals")
 
 
-def _decision_message(counts: dict) -> str:
+def _decision_message(counts: dict, team: str = "") -> str:
     parts = []
     if counts.get(prov.APPROVED):
         parts.append(f"{counts[prov.APPROVED]} approved – access granted")
     if counts.get(prov.FORWARDED):
-        parts.append(f"{counts[prov.FORWARDED]} approved and sent to the market data team")
+        team = team or "the approving team"
+        parts.append(f"{counts[prov.FORWARDED]} approved and sent to {team}")
     if counts.get(prov.REJECTED):
         parts.append(f"{counts[prov.REJECTED]} rejected")
     return "; ".join(parts) + "."
@@ -4448,7 +4449,7 @@ def provisioning_approvals_decide_bulk(request):
             counts[outcome] = counts.get(outcome, 0) + 1
 
     if counts:
-        messages.success(request, _decision_message(counts))
+        messages.success(request, _decision_message(counts, getattr(request.organization, "approvals_team_name", "")))
     else:
         messages.warning(request, "None of the selected requests are waiting for your decision.")
     return redirect("portal:provisioning_approvals")
@@ -4709,6 +4710,9 @@ def report_center(request):
 # USAGE
 # ----------
 
+_NO_OVERLAP_CATEGORIES = {"software_license", "mobile", "subscription", "cloud"}
+
+
 def _build_usage_snapshot():
     """
     Общ usage snapshot, който ползваме за:
@@ -4799,7 +4803,10 @@ def _build_usage_snapshot():
         d["licences"] += 1
         d["all_users"].add(user.pk)
         d["total_price"] += list_price
-        d["vendor_by_category"][category].add(vendor_name)
+        # Different products of a general kind (office vs CRM software, mobile, cloud) are not
+        # duplicates; overlap only means something for data and analytics coverage.
+        if category not in _NO_OVERLAP_CATEGORIES:
+            d["vendor_by_category"][category].add(vendor_name)
 
         if is_recent:
             d["recent_users"].add(user.pk)
@@ -4947,7 +4954,8 @@ def _build_usage_snapshot():
                 continue
             vendors_label = " / ".join(sorted(vendors))
             if category:
-                opportunity = f"Multiple vendors for {category} – review bundles."
+                label = dict(Service.CATEGORY_CHOICES).get(category, category).lower()
+                opportunity = f"Multiple vendors for {label} – review bundles."
             else:
                 opportunity = "Multiple vendors for similar coverage – consider consolidation."
             overlapping_rows.append(
@@ -5069,8 +5077,13 @@ def usage_overview(request):
         return _csv_response(filename, headers, rows)
     # ---------------------------------------------------
 
+    from . import usage as usage_mod
+    review = usage_mod.licence_review(organization=request.organization)
+    kpis = dict(snapshot["kpis"])
+    kpis["potential_savings"] = review["unused_cost"]
+    kpis["review_services"] = review["services_covered"]
     context = {
-        "kpis": snapshot["kpis"],
+        "kpis": kpis,
         "desk_rows": desk_rows,
         "dormant_users": snapshot["dormant_users"][:10],
         "overlapping_rows": snapshot["overlapping_rows"][:10],

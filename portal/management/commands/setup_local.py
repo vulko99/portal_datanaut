@@ -14,6 +14,7 @@ Safe to run again: it never changes users that already have a profile.
 import getpass
 
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
@@ -57,6 +58,13 @@ class Command(BaseCommand):
                 added += 1
             if added:
                 self.stdout.write(f"Linked {added} user(s) to {org.name}.")
+
+        if org.slug == "demo":
+            # demo only: everyday licences (Microsoft 365, Adobe, mobile plans, cloud) next to market data
+            try:
+                call_command("add_demo_licences", org=org.slug, stdout=self.stdout)
+            except Exception as exc:  # the portal must start even if the demo data cannot be added
+                self.stdout.write(f"Demo licences not added: {exc}")
 
         admins = ", ".join(User.objects.filter(is_superuser=True, is_active=True).values_list("username", flat=True))
         self.stdout.write(self.style.SUCCESS(
