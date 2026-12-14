@@ -40,6 +40,15 @@ from .models import (
 
 )
 from .forms import ContractUploadForm, InvoiceUploadForm, VendorCreateForm, validate_upload
+from .tenancy import get_current_organization
+
+
+def org_users():
+    """Users who belong to the current organization (all users outside a request)."""
+    org = get_current_organization()
+    qs = User.objects.all()
+    return qs.filter(profile__organization=org) if org is not None else qs
+
 from .reconcile import CHECKS as INVOICE_CHECKS, reconcile_invoices, summarise as summarise_findings
 
 User = get_user_model()
@@ -117,11 +126,13 @@ def _user_snapshot(user_obj: User, profile: UserProfile | None = None) -> dict:
         "legal_entity": getattr(prof, "legal_entity", "") if prof else "",
         "phone_number": getattr(prof, "phone_number", "") if prof else "",
         "is_active": bool(getattr(user_obj, "is_active", True)),
+        "role": prof.get_role_display() if prof else "",
     }
 
 
 def _diff_snapshots(before: dict, after: dict) -> list[str]:
     field_labels = {
+        "role": "Role",
         "name": "Name",
         "vendor_type": "Vendor type",
         "primary_contact_name": "Primary contact name",
@@ -552,7 +563,7 @@ def _import_contracts(rows: list[dict], request_user) -> dict:
             )
 
         contract_id = _as_str(r.get("contract_id"))
-        qs = Contract.objects.filter(owner=request_user, vendor=vendor, contract_name__iexact=contract_name)
+        qs = Contract.objects.filter(organization=get_current_organization(), vendor=vendor, contract_name__iexact=contract_name)
         if contract_id:
             qs = qs.filter(contract_id__iexact=contract_id)
 
@@ -643,10 +654,10 @@ def _import_invoices(rows: list[dict], request_user) -> dict:
         contract_name = _as_str(r.get("contract_name"))
         if contract_name:
             contract = Contract.objects.filter(
-                owner=request_user, vendor=vendor, contract_name__iexact=contract_name
+                organization=get_current_organization(), vendor=vendor, contract_name__iexact=contract_name
             ).first()
             if not contract:
-                contract = Contract.objects.filter(owner=request_user, contract_name__iexact=contract_name).first()
+                contract = Contract.objects.filter(organization=get_current_organization(), contract_name__iexact=contract_name).first()
 
         defaults = {
             "invoice_date": _parse_date(invoice_date),
@@ -665,7 +676,7 @@ def _import_invoices(rows: list[dict], request_user) -> dict:
             if _as_str(v):
                 defaults[field] = _parse_date(v)
 
-        obj = Invoice.objects.filter(owner=request_user, vendor=vendor, invoice_number__iexact=invoice_number).first()
+        obj = Invoice.objects.filter(organization=get_current_organization(), vendor=vendor, invoice_number__iexact=invoice_number).first()
         if obj:
             for k, v in defaults.items():
                 if v is not None and v != "":
@@ -730,6 +741,8 @@ def _import_users(rows: list[dict], request_user) -> dict:
             is_active = True
 
         user = User.objects.filter(username__iexact=username).first()
+        if user and not org_users().filter(pk=user.pk).exists():
+            raise ValueError(f"Username '{username}' is already in use by another account.")
         if user:
             updated += 1
         else:
@@ -761,7 +774,7 @@ def _import_users(rows: list[dict], request_user) -> dict:
 
         manager = None
         if manager_username:
-            manager = User.objects.filter(username__iexact=manager_username).first()
+            manager = org_users().filter(username__iexact=manager_username).first()
         profile.manager = manager
 
         if location:
@@ -796,7 +809,7 @@ def _import_permissions(rows: list[dict], request_user) -> dict:
         if not (username and vendor_name and service_name):
             continue
 
-        user = User.objects.filter(username__iexact=username).first()
+        user = org_users().filter(username__iexact=username).first()
         if not user:
             raise ValueError(f"User not found for permission row (username='{username}').")
 
@@ -902,7 +915,7 @@ DATA_ENTITIES = {
                 _as_str(c.notice_date) if getattr(c, "notice_date", None) else "",
                 c.status or "",
             ]
-            for c in Contract.objects.filter(owner=user)
+            for c in Contract.objects.filter(organization=get_current_organization())
                 .select_related("vendor")
                 .order_by("-created_at")
         ],
@@ -927,7 +940,7 @@ DATA_ENTITIES = {
                 _as_str(i.period_end) if i.period_end else "",
                 i.notes or "",
             ]
-            for i in Invoice.objects.filter(owner=user)
+            for i in Invoice.objects.filter(organization=get_current_organization())
                 .select_related("vendor", "contract")
                 .order_by("-invoice_date", "-id")
         ],
@@ -962,7 +975,7 @@ DATA_ENTITIES = {
                 getattr(getattr(u, "profile", None), "legal_entity", "") or "",
                 "Active" if u.is_active else "Closed",
             ]
-            for u in User.objects
+            for u in org_users()
                 .select_related("profile", "profile__cost_center", "profile__manager")
                 .order_by("username")
         ],
@@ -1052,7 +1065,7 @@ def dashboard(request):
     used_currencies: set[str] = set()
 
     if amount_field and date_field:
-        base_qs = Invoice.objects.filter(owner=user)
+        base_qs = Invoice.objects.filter(organization=request.organization)
 
         # текущи 12 месеца
         last12_filter = {
@@ -1151,7 +1164,7 @@ def dashboard(request):
     # 2) КОНТРАКТИ – hero KPIs, status pie, upcoming renewals
     # ==========================================================
     contracts_qs = (
-        Contract.objects.filter(owner=user)
+        Contract.objects.filter(organization=request.organization)
         .select_related("vendor")
         .order_by("renewal_date", "end_date")
     )
@@ -1241,7 +1254,7 @@ def dashboard(request):
     # ==========================================================
     context.update(
     compute_dashboard_kpis(
-        owner=user,
+        organization=request.organization,
         total_spend_12m=hero_total_spend,
     )
 )
@@ -1286,7 +1299,7 @@ def contract_list(request):
 
     # Базов queryset – всички контракти на този user
     base_qs = (
-        Contract.objects.filter(owner=request.user)
+        Contract.objects.filter(organization=request.organization)
         .select_related("vendor", "owning_cost_center")
         .order_by("-start_date", "-created_at")
     )
@@ -1527,7 +1540,7 @@ def contract_detail(request, pk):
     contract = get_object_or_404(
         Contract.objects.select_related("vendor", "owning_cost_center", "owner"),
         pk=pk,
-        owner=request.user,
+        organization=request.organization,
     )
 
     invoices = (
@@ -1722,7 +1735,7 @@ def invoice_detail(request, pk):
     invoice = get_object_or_404(
         Invoice.objects.select_related("vendor", "contract", "owner"),
         pk=pk,
-        owner=request.user,
+        organization=request.organization,
     )
 
     if request.method == "POST":
@@ -1756,7 +1769,7 @@ def invoice_detail(request, pk):
 
         contract = None
         if contract_pk:
-            contract = Contract.objects.filter(pk=contract_pk, owner=request.user).first()
+            contract = Contract.objects.filter(pk=contract_pk, organization=request.organization).first()
             if not contract:
                 errors.append("Selected contract does not exist.")
 
@@ -1840,8 +1853,8 @@ def invoice_detail(request, pk):
         "allocation_by_cost_center": allocation_by_cost_center,
         "service_breakdown": service_breakdown,
         "vendors": Vendor.objects.all().order_by("name"),
-        "contracts": Contract.objects.filter(owner=request.user).select_related("vendor").order_by("contract_name"),
-        "findings": reconcile_invoices(owner=request.user, invoice_ids=[invoice.pk]),
+        "contracts": Contract.objects.filter(organization=request.organization).select_related("vendor").order_by("contract_name"),
+        "findings": reconcile_invoices(organization=request.organization, invoice_ids=[invoice.pk]),
     }
     return render(request, "portal/invoice_detail.html", context)
 
@@ -1908,7 +1921,7 @@ def invoice_list(request):
         # 1) INLINE операции върху вече избран invoice
         if inline_selected:
             invoice = (
-                Invoice.objects.filter(owner=request.user)
+                Invoice.objects.filter(organization=request.organization)
                 .select_related("vendor", "contract")
                 .filter(pk=inline_selected)
                 .first()
@@ -2159,7 +2172,7 @@ def invoice_list(request):
 
                 user = None
                 if user_id:
-                    user = User.objects.filter(pk=user_id).first()
+                    user = org_users().filter(pk=user_id).first()
                     if not user:
                         errors.append("Selected user does not exist.")
 
@@ -2241,7 +2254,7 @@ def invoice_list(request):
             contract = None
             if contract_id:
                 contract = (
-                    Contract.objects.filter(owner=request.user, pk=contract_id)
+                    Contract.objects.filter(organization=request.organization, pk=contract_id)
                     .select_related("vendor")
                     .first()
                 )
@@ -2328,7 +2341,7 @@ def invoice_list(request):
 
         # 2) ADD (modal) – няма selected
         else:
-            form = InvoiceUploadForm(request.POST, request.FILES, owner=request.user)
+            form = InvoiceUploadForm(request.POST, request.FILES, organization=request.organization)
             if form.is_valid():
                 invoice = form.save(owner=request.user)
 
@@ -2356,13 +2369,13 @@ def invoice_list(request):
             else:
                 add_form_has_errors = True
     else:
-        form = InvoiceUploadForm(owner=request.user)
+        form = InvoiceUploadForm(organization=request.organization)
 
     # -------------------------
     # GET (и POST с грешен Add form)
     # -------------------------
     base_qs = (
-        Invoice.objects.filter(owner=request.user)
+        Invoice.objects.filter(organization=request.organization)
         .select_related("vendor", "contract")
         .order_by("-invoice_date", "-id")
     )
@@ -2385,7 +2398,7 @@ def invoice_list(request):
     if selected_id:
         try:
             selected_invoice = (
-                Invoice.objects.filter(owner=request.user)
+                Invoice.objects.filter(organization=request.organization)
                 .select_related("vendor", "contract")
                 .get(pk=int(selected_id))
             )
@@ -2423,7 +2436,7 @@ def invoice_list(request):
 
     vendors = Vendor.objects.all().order_by("name")
     contracts = (
-        Contract.objects.filter(owner=request.user)
+        Contract.objects.filter(organization=request.organization)
         .select_related("vendor")
         .order_by("vendor__name", "contract_name")
     )
@@ -2435,7 +2448,7 @@ def invoice_list(request):
         .order_by("vendor__name", "name")
     )
     cost_centers = CostCenter.objects.all().order_by("code")
-    users = User.objects.all().order_by("username")
+    users = org_users().all().order_by("username")
 
     context = {
         "invoices": invoices_page,
@@ -2662,13 +2675,13 @@ def vendor_detail(request, pk):
     vendor = get_object_or_404(Vendor, pk=pk)
 
     contracts = (
-        Contract.objects.filter(owner=request.user, vendor=vendor)
+        Contract.objects.filter(organization=request.organization, vendor=vendor)
         .select_related("owning_cost_center")
         .order_by("-start_date", "-created_at")
     )
 
     invoices = (
-        Invoice.objects.filter(owner=request.user, vendor=vendor)
+        Invoice.objects.filter(organization=request.organization, vendor=vendor)
         .select_related("contract")
         .order_by("-invoice_date", "-id")
     )
@@ -2928,7 +2941,7 @@ def service_list(request):
             contract_not_found = False
 
             if primary_contract_id:
-                pc = Contract.objects.filter(owner=request.user, pk=primary_contract_id).first()
+                pc = Contract.objects.filter(organization=request.organization, pk=primary_contract_id).first()
                 if pc:
                     primary_contract = pc
                 else:
@@ -2942,7 +2955,7 @@ def service_list(request):
                     pass
 
                 primary_contract = (
-                    Contract.objects.filter(owner=request.user, vendor=vendor)
+                    Contract.objects.filter(organization=request.organization, vendor=vendor)
                     .filter(contract_filters)
                     .first()
                 )
@@ -3069,7 +3082,7 @@ def service_list(request):
                 pass
 
             primary_contract = (
-                Contract.objects.filter(owner=request.user, vendor=vendor)
+                Contract.objects.filter(organization=request.organization, vendor=vendor)
                 .filter(contract_filters)
                 .first()
             )
@@ -3235,7 +3248,7 @@ def users_list(request):
         selected_id = None
 
     # base queryset (ensure profiles exist)
-    base_qs = User.objects.all().order_by("username")
+    base_qs = org_users().all().order_by("username")
     if not show_closed:
         base_qs = base_qs.filter(is_active=True)
 
@@ -3245,7 +3258,7 @@ def users_list(request):
 
     # real queryset for screen
     users_qs = (
-        User.objects.select_related("profile", "profile__cost_center", "profile__manager")
+        org_users().select_related("profile", "profile__cost_center", "profile__manager")
         .order_by("username")
     )
     if not show_closed:
@@ -3278,7 +3291,7 @@ def users_list(request):
             return redirect("portal:users")
 
         user_obj = get_object_or_404(
-            User.objects.select_related("profile", "profile__cost_center", "profile__manager"),
+            org_users().select_related("profile", "profile__cost_center", "profile__manager"),
             pk=post_selected_id,
         )
         profile, _ = UserProfile.objects.get_or_create(user=user_obj)
@@ -3314,9 +3327,9 @@ def users_list(request):
         manager_id = _as_str(request.POST.get("manager_id"))
         manager_username = _as_str(request.POST.get("manager"))
         if manager_id:
-            manager = User.objects.filter(pk=manager_id).first()
+            manager = org_users().filter(pk=manager_id).first()
         elif manager_username:
-            manager = User.objects.filter(username__iexact=manager_username).first()
+            manager = org_users().filter(username__iexact=manager_username).first()
 
         errors: list[str] = []
 
@@ -3346,12 +3359,21 @@ def users_list(request):
                 f"&show_closed={'1' if show_closed else '0'}&selected={user_obj.pk}#user-details"
             )
 
+        new_role = _as_str(request.POST.get("role")) or profile.role
+        if new_role not in dict(UserProfile.ROLE_CHOICES):
+            new_role = profile.role
+        if user_obj.pk == request.user.pk and (new_role != UserProfile.ROLE_ADMIN or not is_active_flag) \
+                and not request.user.is_superuser:
+            messages.error(request, "You cannot remove your own Administrator role or close your own account.")
+            return redirect(f"{reverse('portal:users')}?selected={user_obj.pk}#user-details")
+
         # persist
         user_obj.username = username
         user_obj.email = email
         user_obj.is_active = is_active_flag
         user_obj.save()
 
+        profile.role = new_role
         profile.full_name = full_name
         profile.cost_center = cost_center
         profile.manager = manager
@@ -3397,7 +3419,7 @@ def users_list(request):
     audit_events = []  # NEW: audit лог за избрания user
 
     if selected_id:
-        selected_user = User.objects.select_related(
+        selected_user = org_users().select_related(
             "profile", "profile__cost_center", "profile__manager"
         ).filter(pk=selected_id).first()
 
@@ -3454,7 +3476,8 @@ def users_list(request):
             "audit_events": audit_events,  # NEW: подаваме към шаблона
             "can_manage_users": is_portal_admin(request.user),
             "cost_center_options": CostCenter.objects.order_by("code"),
-            "manager_options": User.objects.filter(is_active=True).order_by("username"),
+            "manager_options": org_users().filter(is_active=True).order_by("username"),
+            "role_options": [(code, label, UserProfile.ROLE_HELP[code]) for code, label in UserProfile.ROLE_CHOICES],
         },
     )
 
@@ -3483,7 +3506,7 @@ def permissions(request):
     vendor_id = _as_str(request.GET.get("vendor_id") or request.POST.get("vendor_id"))
     selected_vendor = Vendor.objects.filter(pk=vendor_id).first() if vendor_id else None
 
-    users_qs = User.objects.select_related("profile", "profile__cost_center").order_by("username")
+    users_qs = org_users().select_related("profile", "profile__cost_center").order_by("username")
     if not show_closed_users:
         users_qs = users_qs.filter(is_active=True)
 
@@ -3506,7 +3529,7 @@ def permissions(request):
         elif not user_ids or not service_ids:
             messages.error(request, "Select at least 1 user and 1 service.")
         else:
-            users_sel = User.objects.filter(pk__in=user_ids)
+            users_sel = org_users().filter(pk__in=user_ids)
             services_sel = Service.objects.filter(pk__in=service_ids, vendor=selected_vendor)
 
             if not users_sel.exists():
@@ -3605,7 +3628,7 @@ def permissions_toggle(request):
     if not user_id or not service_id:
         return JsonResponse({"ok": False, "error": "Missing user_id/service_id."}, status=400)
 
-    u = User.objects.filter(pk=user_id).first()
+    u = org_users().filter(pk=user_id).first()
     s = Service.objects.filter(pk=service_id).select_related("vendor").first()
     if not u or not s:
         return JsonResponse({"ok": False, "error": "User or Service not found."}, status=404)
@@ -3678,7 +3701,7 @@ def global_search(request):
 
         contracts = (
             Contract.objects.select_related("vendor", "owning_cost_center")
-            .filter(owner=request.user)
+            .filter(organization=request.organization)
             .filter(
                 Q(contract_name__icontains=query)
                 | Q(contract_id__icontains=query)
@@ -3689,7 +3712,7 @@ def global_search(request):
 
         invoices = (
             Invoice.objects.select_related("vendor", "contract")
-            .filter(owner=request.user)
+            .filter(organization=request.organization)
             .filter(
                 Q(invoice_number__icontains=query)
                 | Q(vendor__name__icontains=query)
@@ -3699,7 +3722,7 @@ def global_search(request):
         )
 
         users = (
-            User.objects.select_related("profile", "profile__cost_center")
+            org_users().select_related("profile", "profile__cost_center")
             .filter(
                 Q(username__icontains=query)
                 | Q(first_name__icontains=query)
@@ -3742,11 +3765,11 @@ def data_hub(request):
         elif key == "services":
             count = Service.objects.count()
         elif key == "contracts":
-            count = Contract.objects.filter(owner=request.user).count()
+            count = Contract.objects.filter(organization=request.organization).count()
         elif key == "invoices":
-            count = Invoice.objects.filter(owner=request.user).count()
+            count = Invoice.objects.filter(organization=request.organization).count()
         elif key == "users":
-            count = User.objects.count()
+            count = org_users().count()
         elif key == "permissions":
             count = ServiceAssignment.objects.count()
         else:
@@ -3853,12 +3876,18 @@ User = get_user_model()
 PROV_ACTING_SESSION_KEY = "prov_acting_user_id"
 
 
+def _portal_role(user) -> str | None:
+    if not getattr(user, "is_authenticated", False):
+        return None
+    if getattr(user, "is_superuser", False):
+        return "admin"
+    profile = UserProfile.all_objects.filter(user=user).only("role").first()
+    return profile.role if profile else None
+
+
 def _is_prov_admin(user) -> bool:
-    return (
-        getattr(user, "is_superuser", False)
-        or getattr(user, "is_staff", False)
-        or user.groups.filter(name__in=["Provisioning Hub Admins", "ProvisioningHubAdmins"]).exists()
-    )
+    """Who decides access requests: Editors and Administrators."""
+    return _portal_role(user) in ("admin", "editor")
 
 
 def _can_act_for(manager_user, target_user) -> bool:
@@ -3888,17 +3917,9 @@ def _can_act_for(manager_user, target_user) -> bool:
     return False
 
 def is_portal_admin(user) -> bool:
-    """
-    Кой вижда целия „админ“ портал:
-      - superuser
-      - staff
-      - член на група PortalAdmins
-    """
-    if not user.is_authenticated:
-        return False
-    if getattr(user, "is_superuser", False) or getattr(user, "is_staff", False):
-        return True
-    return user.groups.filter(name="PortalAdmins").exists()
+    """Administrators of the user's organization (and DataNaut superusers)."""
+    return _portal_role(user) == "admin"
+
 
 def _safe_next(request, url, fallback):
     """Only redirect back to this site; anything else goes to the fallback."""
@@ -3918,7 +3939,7 @@ def _get_acting_user(request):
         return request.user
 
     try:
-        target = User.objects.select_related("profile").get(pk=int(acting_id))
+        target = org_users().select_related("profile").get(pk=int(acting_id))
     except Exception:
         request.session.pop(PROV_ACTING_SESSION_KEY, None)
         return request.user
@@ -3937,11 +3958,11 @@ def _get_manageable_users(request):
     - manager: direct reports only
     """
     if _is_prov_admin(request.user):
-        return User.objects.order_by("username")
+        return org_users().order_by("username")
 
     # direct reports
     return (
-        User.objects.filter(profile__manager=request.user)
+        org_users().filter(profile__manager=request.user)
         .order_by("username")
     )
 
@@ -3960,7 +3981,7 @@ def provisioning_acting_set(request):
         messages.error(request, "Invalid selection.")
         return redirect(next_url)
 
-    target = get_object_or_404(User, pk=int(user_id))
+    target = get_object_or_404(org_users(), pk=int(user_id))
 
     if not _can_act_for(request.user, target):
         messages.error(request, "You do not have permission to manage access for this user.")
@@ -4783,7 +4804,7 @@ def report_center(request):
     if active_view == "contracts_renewals":
         today = date.today()
 
-        qs = Contract.objects.select_related("vendor").filter(owner=request.user)
+        qs = Contract.objects.select_related("vendor").filter(organization=request.organization)
 
         for c in qs:
             vendor = getattr(c, "vendor", None)
@@ -4900,7 +4921,7 @@ def report_center(request):
         if amount_field and date_field and currency_field:
             qs = (
                 Invoice.objects
-                .filter(owner=request.user)
+                .filter(organization=request.organization)
                 .select_related("vendor")
                 .annotate(year=ExtractYear(date_field))
                 .values("year", "vendor__name", currency_field)
@@ -4944,7 +4965,7 @@ def report_center(request):
         dormant_threshold = today - timedelta(days=dormant_days)
 
         users_qs = (
-            User.objects
+            org_users()
             .select_related("profile")
             .order_by("username")
         )
@@ -5047,7 +5068,7 @@ def report_center(request):
             ]
 
             qs = (
-                User.objects
+                org_users()
                 .select_related("profile", "profile__cost_center", "profile__manager")
                 .order_by("username")
             )
@@ -5278,7 +5299,7 @@ def _build_usage_snapshot():
       - user inventory
     """
     UserModel = get_user_model()
-    for u in UserModel.objects.all().iterator():
+    for u in org_users().iterator():
         UserProfile.objects.get_or_create(user=u)
 
     now = timezone.now()
@@ -5642,7 +5663,7 @@ def usage_overview(request):
 @login_required
 def usage_contract(request):
     contracts = (
-        Contract.objects.filter(owner=request.user)
+        Contract.objects.filter(organization=request.organization)
         .select_related("vendor", "owning_cost_center")
         .order_by("-start_date", "-created_at")
     )
@@ -5765,7 +5786,7 @@ def usage_vendors(request):
 @login_required
 def usage_invoices(request):
     invoices = (
-        Invoice.objects.filter(owner=request.user)
+        Invoice.objects.filter(organization=request.organization)
         .select_related("vendor", "contract")
         .order_by("-invoice_date", "-id")
     )
@@ -5979,7 +6000,7 @@ def invoice_checks(request):
     from .models import InvoiceCheckDismissal
 
     if request.method == "POST":
-        invoice = get_object_or_404(Invoice, pk=request.POST.get("invoice_id"), owner=request.user)
+        invoice = get_object_or_404(Invoice, pk=request.POST.get("invoice_id"), organization=request.organization)
         code = (request.POST.get("code") or "").strip()
         action = request.POST.get("action")
         if code in INVOICE_CHECKS:
@@ -6006,7 +6027,7 @@ def invoice_checks(request):
             return redirect(nxt)
         return redirect("portal:invoice_checks")
 
-    findings = reconcile_invoices(owner=request.user)
+    findings = reconcile_invoices(organization=request.organization)
     summary = summarise_findings(findings)
 
     severity = request.GET.get("severity", "")
@@ -6022,7 +6043,7 @@ def invoice_checks(request):
         "summary": summary,
         "severity": severity,
         "show": show,
-        "invoices_checked": Invoice.objects.filter(owner=request.user).count(),
+        "invoices_checked": Invoice.objects.filter(organization=request.organization).count(),
         "checks": INVOICE_CHECKS,
     }
     return render(request, "portal/invoice_checks.html", context)
@@ -6067,13 +6088,13 @@ def _serve_private_file(field_file):
 
 @login_required
 def contract_file(request, pk):
-    contract = get_object_or_404(Contract, pk=pk, owner=request.user)
+    contract = get_object_or_404(Contract, pk=pk, organization=request.organization)
     return _serve_private_file(contract.file)
 
 
 @login_required
 def invoice_file(request, pk):
-    invoice = get_object_or_404(Invoice, pk=pk, owner=request.user)
+    invoice = get_object_or_404(Invoice, pk=pk, organization=request.organization)
     return _serve_private_file(invoice.file)
 
 
@@ -6095,7 +6116,10 @@ def _create_portal_user(request):
     email = _as_str(request.POST.get("new_email")).strip().lower()
     full_name = _as_str(request.POST.get("new_full_name")).strip()
     cost_center = CostCenter.objects.filter(pk=_as_str(request.POST.get("new_cost_center_id")) or 0).first()
-    manager = User.objects.filter(pk=_as_str(request.POST.get("new_manager_id")) or 0).first()
+    manager = org_users().filter(pk=_as_str(request.POST.get("new_manager_id")) or 0).first()
+    role = _as_str(request.POST.get("new_role")) or UserProfile.ROLE_REQUESTER
+    if role not in dict(UserProfile.ROLE_CHOICES):
+        role = UserProfile.ROLE_REQUESTER
 
     errors = []
     if not username or not re.fullmatch(r"[\w.@+-]{2,150}", username):
@@ -6122,7 +6146,9 @@ def _create_portal_user(request):
             user.first_name = parts[0][:150]
             user.last_name = (parts[1] if len(parts) > 1 else "")[:150]
         user.save()
-        profile, _ = UserProfile.objects.get_or_create(user=user)
+        profile, _ = UserProfile.objects.get_or_create(user=user, defaults={"organization": request.organization})
+        profile.organization = request.organization
+        profile.role = role
         profile.full_name = full_name
         profile.cost_center = cost_center
         profile.manager = manager
@@ -6130,7 +6156,7 @@ def _create_portal_user(request):
 
     _audit_log_event(
         request=request, object_type="User", object_id=user.pk, action="create",
-        description=f"Created user '{username}' ({email}).",
+        description=f"Created user '{username}' ({email}) as {dict(UserProfile.ROLE_CHOICES)[role]}.",
     )
 
     site = getattr(dj_settings, "SITE_URL", "").rstrip("/")

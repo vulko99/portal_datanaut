@@ -34,3 +34,20 @@ def acting_access_context(request):
         "acting_user": acting_user,
         "is_acting": is_acting,
     }
+
+
+def portal_role_context(request):
+    """
+    Role flags for templates:
+      can_edit         – Editors and Administrators (show Add / Edit / Delete)
+      is_org_admin     – Administrators (user management)
+      portal_role      – raw role code
+      organization     – the signed-in user's organization
+    """
+    role = getattr(request, "portal_role", None)
+    return {
+        "portal_role": role,
+        "can_edit": role in ("admin", "editor"),
+        "is_org_admin": role == "admin",
+        "organization": getattr(request, "organization", None),
+    }

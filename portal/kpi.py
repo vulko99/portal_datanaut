@@ -63,9 +63,9 @@ def _periods_per_year(line: InvoiceLine, service: Service) -> Optional[Decimal]:
     return PERIODS_PER_YEAR.get(service.default_billing_frequency or "")
 
 
-def annual_unit_costs(*, owner) -> Dict[int, Decimal]:
+def annual_unit_costs(*, organization) -> Dict[int, Decimal]:
     """
-    Annual cost in EUR of one licence per service, from the owner's own data:
+    Annual cost in EUR of one licence per service, from the organization's own data:
       1. the latest invoiced unit price for that service, annualised by the
          invoice period (or the service's billing frequency);
       2. otherwise the service list price (stored as an annual price).
@@ -75,7 +75,7 @@ def annual_unit_costs(*, owner) -> Dict[int, Decimal]:
 
     lines = (
         InvoiceLine.objects
-        .filter(invoice__owner=owner, service__isnull=False, unit_price__gt=0)
+        .filter(invoice__organization=organization, service__isnull=False, unit_price__gt=0)
         .select_related("invoice", "service")
         .order_by("service_id", "-invoice__invoice_date", "-id")
     )
@@ -91,7 +91,7 @@ def annual_unit_costs(*, owner) -> Dict[int, Decimal]:
         if eur is not None:
             costs[line.service_id] = eur
 
-    for s in Service.objects.filter(list_price__gt=0).exclude(id__in=costs.keys()):
+    for s in Service.objects.filter(organization=organization, list_price__gt=0).exclude(id__in=costs.keys()):
         eur = to_eur(_dec(s.list_price), s.default_currency)
         if eur is not None:
             costs[s.id] = eur
@@ -99,7 +99,7 @@ def annual_unit_costs(*, owner) -> Dict[int, Decimal]:
     return costs
 
 
-def _leaver_licences(costs: Dict[int, Decimal]) -> Dict[str, Any]:
+def _leaver_licences(costs: Dict[int, Decimal], organization) -> Dict[str, Any]:
     """
     Access still assigned to deactivated users. Only named-user licences
     (terminals, analytics) carry a saving; shared feeds and index licences do
@@ -108,7 +108,7 @@ def _leaver_licences(costs: Dict[int, Decimal]) -> Dict[str, Any]:
     """
     qs = (
         ServiceAssignment.objects
-        .filter(user__is_active=False, service__is_active=True)
+        .filter(organization=organization, user__is_active=False, service__is_active=True)
         .values_list("service_id", "service__category")
     )
     count = 0
@@ -128,7 +128,7 @@ def _leaver_licences(costs: Dict[int, Decimal]) -> Dict[str, Any]:
     return {"count": count, "named": named, "cost": total, "unpriced": unpriced}
 
 
-def _overlapping_access(costs: Dict[int, Decimal]) -> Dict[str, Any]:
+def _overlapping_access(costs: Dict[int, Decimal], organization) -> Dict[str, Any]:
     """
     For each active user: services grouped by category. If one category holds
     services from more than one vendor, everything except the most expensive
@@ -137,7 +137,7 @@ def _overlapping_access(costs: Dict[int, Decimal]) -> Dict[str, Any]:
     per_user: Dict[int, Dict[str, Dict[int, list]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     rows = (
         ServiceAssignment.objects
-        .filter(user__is_active=True, service__is_active=True)
+        .filter(organization=organization, user__is_active=True, service__is_active=True)
         .filter(service__category__in=PER_USER_CATEGORIES)
         .values_list("user_id", "service__category", "service__vendor_id", "service_id")
     )
@@ -168,15 +168,15 @@ def _overlapping_access(costs: Dict[int, Decimal]) -> Dict[str, Any]:
     return {"users": users, "licences": licences, "cost": total, "unpriced": unpriced}
 
 
-def compute_dashboard_kpis(*, owner, total_spend_12m: Decimal) -> Dict[str, Any]:
+def compute_dashboard_kpis(*, organization, total_spend_12m: Decimal) -> Dict[str, Any]:
 
     total_spend_12m = _dec(total_spend_12m)
-    costs = annual_unit_costs(owner=owner)
+    costs = annual_unit_costs(organization=organization)
 
-    leavers = _leaver_licences(costs)
-    overlap = _overlapping_access(costs)
+    leavers = _leaver_licences(costs, organization)
+    overlap = _overlapping_access(costs, organization)
 
-    findings = reconcile_invoices(owner=owner)
+    findings = reconcile_invoices(organization=organization)
     summary = summarise(findings)
 
     at_risk_eur = Decimal("0")

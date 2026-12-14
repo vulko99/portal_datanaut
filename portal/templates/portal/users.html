@@ -95,6 +95,7 @@
                 <th style="width: 18%;">Full name</th>
                 <th style="width: 20%;">Email</th>
                 <th style="width: 14%;">Status</th>
+                <th style="width: 10%;">Role</th>
                 <th style="width: 14%;">Cost center</th>
                 <th style="width: 16%;">Manager</th>
               </tr>
@@ -116,6 +117,7 @@
                   <td class="cell-muted">{{ u.profile.full_name|default:"—" }}</td>
                   <td class="cell-muted">{{ u.email|default:"—" }}</td>
                   <td class="cell-muted">{% if u.is_active %}Active{% else %}Closed{% endif %}</td>
+                  <td class="cell-muted">{{ u.profile.get_role_display|default:"—" }}</td>
                   <td class="cell-muted">
                     {% if u.profile.cost_center %}
                       {{ u.profile.cost_center.code }} – {{ u.profile.cost_center.name }}
@@ -312,6 +314,15 @@
                     </select>
                   </div>
 
+                  <div class="col-md-12">
+                    <label class="form-label small text-muted">Role</label>
+                    <select class="form-select form-select-sm" name="role" {% if not is_org_admin %}disabled{% endif %}>
+                      {% for code, label, help in role_options %}
+                        <option value="{{ code }}" {% if selected_user.profile.role == code %}selected{% endif %}>{{ label }} – {{ help }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+
                   <div class="col-md-6">
                     <label class="form-label small text-muted">Full name</label>
                     <input class="form-control form-control-sm" name="full_name" value="{{ selected_user.profile.full_name|default_if_none:'' }}">
@@ -431,7 +442,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body px-4 pb-4">
-        {% if can_manage_users %}
+        {% if is_org_admin %}
           <form method="post" action="{% url 'portal:users' %}">
             {% csrf_token %}
             <input type="hidden" name="action" value="create">
@@ -443,6 +454,14 @@
               <div class="col-md-6">
                 <label class="form-label form-label-sm" for="nu-email">E-mail</label>
                 <input id="nu-email" name="new_email" type="email" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-md-12">
+                <label class="form-label form-label-sm" for="nu-role">Role</label>
+                <select id="nu-role" name="new_role" class="form-select form-select-sm">
+                  {% for code, label, help in role_options %}
+                    <option value="{{ code }}" {% if code == "requester" %}selected{% endif %}>{{ label }} – {{ help }}</option>
+                  {% endfor %}
+                </select>
               </div>
               <div class="col-md-12">
                 <label class="form-label form-label-sm" for="nu-name">Full name</label>

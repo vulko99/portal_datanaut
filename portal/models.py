@@ -7,12 +7,37 @@ from django.urls import reverse
 from django.utils import timezone
 from django.db.models import Q, Sum  # Q си го имаше, добавих Sum
 
+from .tenancy import TenantModel
+
 User = get_user_model()
+
+
+# ---------- ORGANIZATION (CLIENT) ----------
+
+class Organization(models.Model):
+    """
+    One client company. Every portal record belongs to exactly one
+    organization and is never visible to another (see portal.tenancy).
+    """
+    name = models.CharField(max_length=255, unique=True)
+    slug = models.SlugField(max_length=80, unique=True)
+    is_active = models.BooleanField(
+        default=True,
+        help_text="Inactive organizations cannot sign in to the portal.",
+    )
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
 
 
 # ---------- VENDOR ----------
 
-class Vendor(models.Model):
+class Vendor(TenantModel):
     MARKET_DATA = "market_data"
     REFERENCE_DATA = "reference_data"
     INDEXES = "indexes"
@@ -74,8 +99,8 @@ class Vendor(models.Model):
 
 # ---------- COST CENTER ----------
 
-class CostCenter(models.Model):
-    code = models.CharField(max_length=50, unique=True)
+class CostCenter(TenantModel):
+    code = models.CharField(max_length=50)
     name = models.CharField(max_length=255)
 
     business_unit = models.CharField(max_length=255, blank=True)
@@ -92,6 +117,9 @@ class CostCenter(models.Model):
 
     class Meta:
         ordering = ["code"]
+        constraints = [
+            models.UniqueConstraint(fields=["organization", "code"], name="uniq_cost_center_code_per_org"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.code} – {self.name}"
@@ -99,7 +127,34 @@ class CostCenter(models.Model):
 
 # ---------- USER PROFILE ----------
 
-class UserProfile(models.Model):
+class UserProfile(TenantModel):
+    """
+    Portal membership: which organization a user belongs to and their role.
+    """
+    ROLE_ADMIN = "admin"
+    ROLE_EDITOR = "editor"
+    ROLE_VIEWER = "viewer"
+    ROLE_REQUESTER = "requester"
+    ROLE_CHOICES = [
+        (ROLE_ADMIN, "Administrator"),
+        (ROLE_EDITOR, "Editor"),
+        (ROLE_VIEWER, "Viewer"),
+        (ROLE_REQUESTER, "Requester"),
+    ]
+    ROLE_HELP = {
+        ROLE_ADMIN: "Everything, including users, roles and deleting records.",
+        ROLE_EDITOR: "Manages vendors, services, contracts, invoices, imports and access approvals.",
+        ROLE_VIEWER: "Sees all data and reports and can export; cannot change anything.",
+        ROLE_REQUESTER: "Only the Provisioning Hub: requests access to services for themselves.",
+    }
+
+    role = models.CharField(
+        max_length=20,
+        choices=ROLE_CHOICES,
+        default=ROLE_REQUESTER,
+        help_text="What this user may do in the portal.",
+    )
+
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
@@ -147,7 +202,7 @@ class UserProfile(models.Model):
 
 # ---------- SERVICE ----------
 
-class Service(models.Model):
+class Service(TenantModel):
     DATA_FEED = "data_feed"
     TERMINAL = "terminal"
     ANALYTICS = "analytics"
@@ -250,7 +305,7 @@ class Service(models.Model):
 
 # ---------- PERMISSIONS / ASSIGNMENTS (NEW) ----------
 
-class ServiceAssignment(models.Model):
+class ServiceAssignment(TenantModel):
     """
     Assign portal users to services (license/entitlement style).
     This is intentionally simple for UAT; later we can scope by Portal/Tenant.
@@ -291,7 +346,7 @@ class ServiceAssignment(models.Model):
 
 # ---------- PROVISIONING REQUEST (NEW) ----------
 
-class ProvisioningRequest(models.Model):
+class ProvisioningRequest(TenantModel):
     STATUS_PENDING = "pending"
     STATUS_APPROVED = "approved"
     STATUS_REJECTED = "rejected"
@@ -364,7 +419,7 @@ created_by = models.ForeignKey(
 
 # ---------- CONTRACT ----------
 
-class Contract(models.Model):
+class Contract(TenantModel):
     TYPE_MASTER = "master"
     TYPE_ORDER_FORM = "order_form"
     TYPE_AMENDMENT = "amendment"
@@ -526,7 +581,7 @@ class Contract(models.Model):
 
 # ---------- INVOICE ----------
 
-class Invoice(models.Model):
+class Invoice(TenantModel):
     vendor = models.ForeignKey(
         Vendor,
         on_delete=models.PROTECT,
@@ -731,7 +786,7 @@ class Invoice(models.Model):
 
 # ---------- INVOICE LINE ----------
 
-class InvoiceLine(models.Model):
+class InvoiceLine(TenantModel):
     invoice = models.ForeignKey(
         Invoice,
         on_delete=models.CASCADE,
@@ -799,7 +854,7 @@ class InvoiceLine(models.Model):
 
 # ---------- AUDIT EVENT ----------
 
-class AuditEvent(models.Model):
+class AuditEvent(TenantModel):
     """
     Audit log model aligned with:
       - current views.py (_audit_log_event uses object_type/object_id + actor + actor_display + occurred_at + description)
@@ -859,7 +914,7 @@ class AuditEvent(models.Model):
 
 # ---------- INVOICE CHECKS / RENEWAL REMINDERS ----------
 
-class InvoiceCheckDismissal(models.Model):
+class InvoiceCheckDismissal(TenantModel):
     """
     A reconciliation finding (portal.reconcile) that a user reviewed and
     marked as accepted, e.g. an agreed price increase.
@@ -887,7 +942,7 @@ class InvoiceCheckDismissal(models.Model):
         return f"{self.invoice} · {self.code}"
 
 
-class RenewalReminder(models.Model):
+class RenewalReminder(TenantModel):
     """
     One reminder email sent for a contract deadline. Used so that each
     reminder (e.g. "notice deadline in 30 days") is only sent once.

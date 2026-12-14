@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DataNaut · No access</title>
+  <style>
+    body{margin:0;font-family:Inter,system-ui,sans-serif;background:#f4f6f7;color:#121212;display:flex;min-height:100vh;align-items:center;justify-content:center}
+    .box{background:#fff;border-top:3px solid #e3120b;max-width:480px;padding:32px;margin:16px}
+    h1{font-family:"Source Serif 4",Georgia,serif;font-size:1.5rem;margin:0 0 12px}
+    p{line-height:1.5;color:#4a5260}
+    form button,a.btn{display:inline-block;margin-top:12px;padding:8px 14px;border:1px solid #121212;background:#fff;color:#121212;text-decoration:none;font:inherit;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Your account is not linked to a client</h1>
+    <p>You are signed in as <strong>{{ request.user.get_username }}</strong>, but this account does not belong to an active organization, so there is no data to show.</p>
+    <p>Ask your organization's administrator, or DataNaut, to add you.</p>
+    <form method="post" action="{% url 'portal_logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+  </div>
+</body>
+</html>
