@@ -945,3 +945,91 @@ class ExchangeDeclarationTests(OrgTestCase):
         self.client.post(reverse("portal:exchange_entitlements"), {"action": "end", "entitlement_id": e.pk, "end_date": "2026-12-31"})
         e.refresh_from_db()
         self.assertEqual(e.end_date, date(2026, 12, 31))
+
+
+@override_settings(FX_RATES_TO_EUR={"EUR": "1", "USD": "0.5"})
+class ChargebackTests(OrgTestCase):
+    def setUp(self):
+        super().setUp()
+        from datetime import date
+        from .models import CostCenter
+        self.trading = CostCenter.objects.create(code="CC-100", name="Rates Trading", business_unit="Markets")
+        self.research = CostCenter.objects.create(code="CC-400", name="Research")
+        self.risk = CostCenter.objects.create(code="CC-500", name="Risk")
+        self.ann = make_user("ann", password="pw-123456789")
+        self.ben = make_user("ben")
+        self.cat = make_user("cat")
+        for u, cc in ((self.ann, self.trading), (self.ben, self.research)):
+            p = UserProfile.all_objects.get(user=u)
+            p.cost_center = cc
+            p.save()
+        self.vendor = Vendor.objects.create(name="Bloomberg")
+        self.terminal = Service.objects.create(vendor=self.vendor, name="Terminal", category=Service.TERMINAL)
+        self.feed = Service.objects.create(vendor=self.vendor, name="B-PIPE", category=Service.DATA_FEED,
+                                           allocation_split="60% Rates Trading / 40% CC-400")
+        self.contract = Contract.objects.create(vendor=self.vendor, contract_name="BBG", owning_cost_center=self.risk, owner=self.ann)
+        self.d = date(2026, 11, 10)
+
+    def invoice(self, number, amount, currency="EUR", tax="0", contract=None, d=None):
+        return Invoice.objects.create(vendor=self.vendor, invoice_number=number, invoice_date=d or self.d,
+                                      total_amount=Decimal(amount), tax_amount=Decimal(tax), currency=currency,
+                                      contract=contract, owner=self.ann)
+
+    def run_alloc(self):
+        from datetime import date
+        from .chargeback import allocate
+        return allocate(organization=self.org, start=date(2026, 11, 1), end=date(2026, 11, 30))
+
+    def totals(self, r):
+        return {(row["cost_center"].code if row["cost_center"] else None): row["total"] for row in r["rows"]}
+
+    def test_rules_in_order(self):
+        inv = self.invoice("A", "1000")
+        InvoiceLine.objects.create(invoice=inv, service=self.terminal, description="ann", line_amount=Decimal("300"), user=self.ann)
+        InvoiceLine.objects.create(invoice=inv, service=self.feed, description="feed", line_amount=Decimal("500"))
+        InvoiceLine.objects.create(invoice=inv, service=self.terminal, description="x", line_amount=Decimal("200"), cost_center=self.risk)
+        r = self.run_alloc()
+        self.assertEqual(self.totals(r), {"CC-100": Decimal("600.00"), "CC-400": Decimal("200.00"), "CC-500": Decimal("200.00")})
+        self.assertEqual(r["total"], Decimal("1000.00"))
+        self.assertEqual(r["allocated_pct"], Decimal("100"))
+
+    def test_invoice_without_lines_uses_licence_holders_then_contract_owner(self):
+        self.contract.related_services.add(self.terminal)
+        ServiceAssignment.objects.create(user=self.ann, service=self.terminal)
+        ServiceAssignment.objects.create(user=self.ben, service=self.terminal)
+        self.invoice("B", "1200", currency="USD", tax="200", contract=self.contract)   # net 1000 USD = 500 EUR
+        r = self.run_alloc()
+        self.assertEqual(self.totals(r), {"CC-100": Decimal("250.00"), "CC-400": Decimal("250.00")})
+        ServiceAssignment.objects.all().delete()
+        r = self.run_alloc()
+        self.assertEqual(self.totals(r), {"CC-500": Decimal("500.00")})
+
+    def test_unallocated_is_explained(self):
+        inv = self.invoice("C", "100")
+        InvoiceLine.objects.create(invoice=inv, service=self.terminal, description="cat", line_amount=Decimal("100"), user=self.cat)
+        self.invoice("D", "50")
+        r = self.run_alloc()
+        self.assertEqual(self.totals(r), {None: Decimal("150.00")})
+        self.assertIn("user cat has no cost center", [a.note for a in r["unallocated"]])
+
+    def test_outside_period_and_other_client_excluded(self):
+        from datetime import date
+        self.invoice("OLD", "999", d=date(2026, 10, 31))
+        with use_organization(self.other_org):
+            v = Vendor.objects.create(name="Other")
+            Invoice.objects.create(vendor=v, invoice_number="R", invoice_date=self.d, total_amount=Decimal("777"), currency="EUR", owner=make_user("rv", org=self.other_org))
+        self.assertEqual(self.run_alloc()["total"], Decimal("0"))
+
+    def test_page_and_excel(self):
+        import openpyxl
+        from io import BytesIO
+        inv = self.invoice("A", "300")
+        InvoiceLine.objects.create(invoice=inv, service=self.terminal, description="ann", line_amount=Decimal("300"), user=self.ann)
+        self.client.force_login(self.ann)
+        r = self.client.get(reverse("portal:chargeback") + "?from=2026-11&to=2026-11")
+        self.assertContains(r, "Rates Trading")
+        r = self.client.get(reverse("portal:chargeback_export") + "?from=2026-11&to=2026-11")
+        wb = openpyxl.load_workbook(BytesIO(r.content))
+        self.assertEqual(wb.sheetnames, ["By cost center", "Cost center x vendor", "Detail"])
+        self.assertEqual(wb["By cost center"]["A4"].value, "CC-100")
+        self.assertEqual(wb["Detail"]["G2"].value, "User")

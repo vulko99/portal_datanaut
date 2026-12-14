@@ -1,6 +1,6 @@
 # portal/urls.py
 from django.urls import path
-from . import views, views_exchanges, views_security, views_usage
+from . import views, views_chargeback, views_exchanges, views_security, views_usage
 
 app_name = "portal"
 
@@ -27,6 +27,8 @@ urlpatterns = [
     path("exchange-declarations/export/", views_exchanges.exchange_declaration_export, name="exchange_declaration_export"),
     path("exchange-access/", views_exchanges.exchange_entitlements, name="exchange_entitlements"),
     path("exchange-access/template.csv", views_exchanges.exchange_import_template, name="exchange_import_template"),
+    path("cost-allocation/", views_chargeback.chargeback, name="chargeback"),
+    path("cost-allocation/export/", views_chargeback.chargeback_export, name="chargeback_export"),
     path("invoices/<int:pk>/", views.invoice_detail, name="invoice_detail"),
     path("invoices/<int:pk>/file/", views.invoice_file, name="invoice_file"),
     path("contracts/<int:pk>/file/", views.contract_file, name="contract_file"),
