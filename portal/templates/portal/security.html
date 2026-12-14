@@ -1,0 +1,152 @@
+{% extends "portal/base_portal.html" %}
+
+{% block title_suffix %} · Security{% endblock %}
+
+{% block content %}
+<style>
+  .dn-sec-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+  @media (max-width: 900px){.dn-sec-grid{grid-template-columns:1fr}}
+  .dn-qr svg{width:220px;height:220px;display:block;border:1px solid #e1e4e7}
+  .dn-secret{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;font-size:.95rem;background:#f4f6f7;padding:6px 10px;display:inline-block}
+  .dn-codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.05rem;background:#f4f6f7;padding:16px 18px;max-width:420px}
+  .dn-code-input{max-width:180px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em}
+  .dn-status{display:inline-block;padding:2px 10px;font-size:.8rem;font-weight:600;border:1px solid currentColor}
+  .dn-status.on{color:#1d7a46}
+  .dn-status.off{color:#a10e08}
+</style>
+
+<div class="row g-3">
+  <div class="col-12">
+    <div class="portal-card">
+      <div class="section-header mb-3">
+        <div class="section-eyebrow">Account</div>
+        <h1 class="section-title mb-0">Security</h1>
+        <p class="section-subtitle mb-0">
+          Two-factor authentication: after your password, enter a 6-digit code from an authenticator app on your phone
+          (Microsoft Authenticator, Google Authenticator, 1Password, …).
+        </p>
+      </div>
+
+      {% if new_codes %}
+        <div class="alert alert-warning">
+          <strong>Your recovery codes.</strong> Each works once, when your phone is not at hand.
+          Store them in your password manager or print them. They are shown only now.
+        </div>
+        <div class="dn-codes mb-3">{% for c in new_codes %}<div>{{ c }}</div>{% endfor %}</div>
+        <a class="btn btn-ghost btn-sm mb-4" href="{% url 'portal:security' %}">I have saved them</a>
+      {% endif %}
+
+      {% if signed_in_with_microsoft %}
+        <p class="mb-3"><span class="dn-status on">Signed in with Microsoft</span>
+          <span class="text-muted small ms-2">Your company's Microsoft account protects this sign-in.</span></p>
+      {% endif %}
+
+      {% if device %}
+        <p><span class="dn-status on">On</span>
+          <span class="text-muted small ms-2">since {{ device.created_at|date:"d M Y" }} · {{ codes_left }} recovery code{{ codes_left|pluralize }} left</span></p>
+
+        <div class="dn-sec-grid mt-3">
+          <form method="post" class="border p-3">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="new_codes">
+            <h2 class="h6">New recovery codes</h2>
+            <p class="small text-muted">Replaces all old codes.</p>
+            <label class="form-label small" for="code-new">Current code from your app</label>
+            <div class="d-flex gap-2">
+              <input id="code-new" class="form-control form-control-sm dn-code-input" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+              <button class="btn btn-ghost btn-sm" type="submit">Create</button>
+            </div>
+          </form>
+
+          <form method="post" class="border p-3">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="disable">
+            <h2 class="h6">Turn off</h2>
+            {% if mandatory %}
+              <p class="small text-muted mb-0">Required for your account – it cannot be turned off. If you have a new phone, ask your administrator to reset it.</p>
+            {% else %}
+              <p class="small text-muted">Your account will be protected by the password only.</p>
+              <label class="form-label small" for="code-off">Current code from your app</label>
+              <div class="d-flex gap-2">
+                <input id="code-off" class="form-control form-control-sm dn-code-input" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+                <button class="btn btn-ghost btn-sm" type="submit">Turn off</button>
+              </div>
+            {% endif %}
+          </form>
+        </div>
+      {% else %}
+        <p><span class="dn-status off">Off</span>
+          {% if mandatory %}<span class="small ms-2"><strong>Required for your account.</strong> Set it up to continue.</span>{% endif %}</p>
+
+        <div class="dn-sec-grid mt-3">
+          <div>
+            <h2 class="h6">1. Scan with your authenticator app</h2>
+            <div class="dn-qr my-2">{{ setup_qr|safe }}</div>
+            <p class="small text-muted mb-1">Can't scan? Enter this key in the app:</p>
+            <span class="dn-secret">{{ setup_secret }}</span>
+          </div>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="enable">
+            <h2 class="h6">2. Enter the 6-digit code the app shows</h2>
+            <div class="d-flex gap-2 mt-2">
+              <input class="form-control dn-code-input" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" required autofocus>
+              <button class="btn-add dn-keep" type="submit">Turn on</button>
+            </div>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if is_org_admin %}
+  <div class="col-12">
+    <div class="portal-card">
+      <div class="section-header mb-3">
+        <div class="section-eyebrow">Administrator</div>
+        <h2 class="section-title mb-0">{{ org.name }} – sign-in policy</h2>
+      </div>
+
+      <form method="post" class="mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="org_policy">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" role="switch" id="require_2fa" name="require_2fa" {% if org.require_2fa %}checked{% endif %} onchange="this.form.submit()">
+          <label class="form-check-label" for="require_2fa">Require two-factor authentication for everyone in {{ org.name }}</label>
+        </div>
+        <noscript><button class="btn btn-ghost btn-sm mt-2" type="submit">Save</button></noscript>
+      </form>
+      <p class="small text-muted">
+        Microsoft sign-in:
+        {% if org.microsoft_tenant_id %}<strong>connected</strong>{% if org.sso_only %} · password sign-in is switched off{% endif %}.
+        {% else %}not connected. Ask DataNaut to connect your Microsoft (Entra ID) tenant.{% endif %}
+      </p>
+
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>User</th><th>Two-factor</th><th></th></tr></thead>
+          <tbody>
+          {% for m in members %}
+            <tr>
+              <td>{{ m.user.username }}{% if m.user.get_full_name %} <span class="text-muted small">· {{ m.user.get_full_name }}</span>{% endif %}</td>
+              <td>{% if m.has_2fa %}<span class="dn-status on">On</span>{% else %}<span class="dn-status off">Off</span>{% endif %}</td>
+              <td class="text-end">
+                {% if m.has_2fa and m.user.pk != request.user.pk %}
+                <form method="post" class="d-inline" onsubmit="return confirm('Reset two-factor for {{ m.user.username|escapejs }}? They will set it up again at their next sign-in.')">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="reset_user">
+                  <input type="hidden" name="user_id" value="{{ m.user.pk }}">
+                  <button class="btn btn-ghost btn-sm" type="submit">Reset (lost phone)</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

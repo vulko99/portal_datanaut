@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }} · DataNaut</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <style>
+    body{font-family:Inter,system-ui,sans-serif;color:#33383d;background:#f4f6f7;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px}
+    .box{background:#fff;border-top:6px solid #e3120b;max-width:520px;padding:32px 36px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+    h1{font-family:'Source Serif 4',Georgia,serif;color:#121212;font-size:1.6rem;margin:0 0 12px}
+    a.btn{display:inline-block;margin-top:14px;padding:8px 14px;border:1px solid #121212;color:#121212;text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <a class="btn" href="{% url 'portal_login' %}">Back to sign in</a>
+  </div>
+</body>
+</html>

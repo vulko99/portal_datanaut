@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import re
 
+from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import redirect, render
 
@@ -37,10 +38,20 @@ SELF_SERVICE_VIEWS = {
     "provisioning_acting_clear",
     "portal_logout",
 }
+# Reachable without an organization and before two-factor is set up.
+ALWAYS_ALLOWED_VIEWS = {"security", "portal_logout"}
 # Approvals: decided by Editors and Administrators.
 APPROVAL_VIEWS = {"provisioning_approvals", "provisioning_approval_decide", "provisioning_approvals_decide_bulk"}
 # Changes only Administrators may make.
 ADMIN_ONLY_POST_VIEWS = {"users"}
+
+
+def has_second_factor(request) -> bool:
+    """Signed in with Microsoft, or has an authenticator app."""
+    if request.session.get("dn_sso"):
+        return True
+    from .models import TwoFactorDevice
+    return TwoFactorDevice.objects.filter(user=request.user).exists()
 
 
 def role_of(user, profile) -> str | None:
@@ -70,6 +81,15 @@ class OrganizationMiddleware:
         host_org = request.host_organization
 
         user = getattr(request, "user", None)
+        if (
+            user is not None and user.is_authenticated and user.is_superuser
+            and ADMIN_PATH.match(request.path_info)
+            and getattr(settings, "ADMIN_REQUIRE_2FA", True)
+            and not has_second_factor(request)
+        ):
+            messages.warning(request, "Django admin requires two-factor authentication. Set it up here first.")
+            return redirect("portal:security")
+
         if user is not None and user.is_authenticated and not ADMIN_PATH.match(request.path_info):
             profile = (
                 UserProfile.all_objects.select_related("organization").filter(user=user).first()
@@ -103,14 +123,21 @@ class OrganizationMiddleware:
         if not request.user.is_authenticated:
             return None  # @login_required sends them to the sign-in page
 
+        name = match.url_name
+        if name in ALWAYS_ALLOWED_VIEWS:
+            return None
+
         if request.organization is None:
             return render(
                 request, "portal/no_organization.html",
                 {"wrong_portal": getattr(request, "wrong_portal", False)}, status=403,
             )
 
+        if request.organization.require_2fa and not has_second_factor(request):
+            messages.info(request, f"{request.organization.name} requires two-factor authentication. Set it up to continue.")
+            return redirect("portal:security")
+
         role = request.portal_role
-        name = match.url_name
 
         if name in SELF_SERVICE_VIEWS:
             return None

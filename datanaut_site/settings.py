@@ -89,7 +89,7 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
-    "allauth.socialaccount.providers.openid_connect",
+    "portal.sso_microsoft",         # "Sign in with Microsoft" (Entra ID), tenant-checked
 ]
 
 MIDDLEWARE = [
@@ -318,13 +318,31 @@ ACCOUNT_SIGNUP_FIELDS = [
 ]
 
 ACCOUNT_EMAIL_VERIFICATION = "none"   # за dev; в production ще го направим "mandatory"
-ACCOUNT_LOGOUT_ON_GET = True
+ACCOUNT_LOGOUT_ON_GET = False
 
 # Nobody can create their own account: users are added by their organization's
 # Administrator (Users → Add) or by DataNaut in Django admin.
 ACCOUNT_ADAPTER = "portal.adapters.ClosedSignupAccountAdapter"
 
-# Засега не конфигурираме конкретен OpenID Connect provider – това ще е по-късно,
-# когато знаем клиента (Azure AD, Okta и т.н.)
+# ----- Sign in with Microsoft (Entra ID) -----
+# One multi-tenant app registration owned by DataNaut (see DEPLOY_BG.md, section 11).
+# Each client is switched on by entering its tenant ID on the Organization in admin.
+MICROSOFT_CLIENT_ID = os.environ.get("MICROSOFT_CLIENT_ID", "").strip()
+MICROSOFT_CLIENT_SECRET = os.environ.get("MICROSOFT_CLIENT_SECRET", "").strip()
+MICROSOFT_SSO_ENABLED = bool(MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET)
+SOCIALACCOUNT_PROVIDERS = {}
+if MICROSOFT_SSO_ENABLED:
+    SOCIALACCOUNT_PROVIDERS["microsoft"] = {
+        "APPS": [{
+            "client_id": MICROSOFT_CLIENT_ID,
+            "secret": MICROSOFT_CLIENT_SECRET,
+            "settings": {"tenant": "organizations"},
+        }],
+    }
+SOCIALACCOUNT_ADAPTER = "portal.adapters.PortalSocialAccountAdapter"
+SOCIALACCOUNT_AUTO_SIGNUP = False
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False   # linking is done by portal.adapters, tenant-checked
+SOCIALACCOUNT_LOGIN_ON_GET = False
 
-# SOCIALACCOUNT_PROVIDERS = {...}
+# Superusers see every client: Django admin needs two-factor (or Microsoft sign-in).
+ADMIN_REQUIRE_2FA = os.environ.get("ADMIN_REQUIRE_2FA", "1") == "1"
