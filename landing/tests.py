@@ -16,3 +16,35 @@ class LandingPagesTests(TestCase):
             for anchor in ("energy", "finance", "it", "industry", "services", "education"):
                 self.assertContains(page, f'id="{anchor}"')
                 self.assertContains(home, f'#{anchor}"')
+
+
+class SavingsCalculatorTests(TestCase):
+    INPUT = {"company": "Test AD", "employees": 250, "method": "spreadsheet",
+             "spend_software": 180000, "spend_data": 60000, "spend_mobile": 45000, "spend_subscriptions": 40000}
+
+    def test_model(self):
+        from . import roi
+        est = roi.estimate(self.INPUT)
+        # unused 27000+7200+3600+4000, duplicates 4% of 280000, overbilling 2% of 325000
+        self.assertAlmostEqual(est.exposure, 41800 + 11200 + 6500)
+        self.assertAlmostEqual(est.target, est.exposure * 0.7)
+        self.assertEqual(roi.estimate({**self.INPUT, "method": "bogus"}).method, "spreadsheet")
+        self.assertEqual(roi.estimate({"spend_software": "-5"}).total_spend, 0)
+
+    def test_page_and_exports_in_bulgarian(self):
+        import io
+        import json
+        import openpyxl
+        with translation.override("bg"):
+            page = self.client.get(reverse("roi_calculator"))
+            xlsx = self.client.post(reverse("export_report_xlsx"), json.dumps(self.INPUT), content_type="application/json")
+            pdf = self.client.post(reverse("export_report_pdf"), json.dumps(self.INPUT), content_type="application/json")
+            bad = self.client.post(reverse("export_report_pdf"), "not json", content_type="application/json")
+        self.assertContains(page, "Колко от разходите ви за лицензи могат да се върнат?")
+        self.assertEqual(xlsx.status_code, 200)
+        ws = openpyxl.load_workbook(io.BytesIO(xlsx.content)).active
+        values = [c for row in ws.iter_rows(values_only=True) for c in row if c is not None]
+        self.assertIn("Очаквана годишна загуба", values)
+        self.assertIn(59500, values)
+        self.assertTrue(pdf.content.startswith(b"%PDF"))
+        self.assertEqual(bad.status_code, 200)

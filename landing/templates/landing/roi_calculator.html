@@ -1,7 +1,7 @@
 {% extends "landing/base.html" %}
-{% load i18n %}
+{% load i18n l10n %}
 
-{% block title %}ROI Calculator · DataNaut{% endblock %}
+{% block title %}{% trans "Savings calculator · DataNaut" %}{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -94,682 +94,291 @@
 .comparison-table td:last-child{background:var(--slate-bg);color:var(--ink)}
 .comparison-table th:last-child{background:var(--ink);color:#fff}
 
+.calc-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
+@media(max-width:700px){.calc-cats{grid-template-columns:1fr}}
+.calc-cats .calc-number-wrap{width:100%}
+.calc-cats .calc-label{margin-bottom:8px}
+.calc-rate{font-size:.78rem;color:var(--mute);margin-top:5px}
+.leak-list{list-style:none;margin:0;padding:0}
+.leak-list li{display:flex;justify-content:space-between;gap:12px;padding:9px 24px;border-bottom:1px solid var(--rule);font-size:.9rem}
+.leak-list li span:last-child{font-family:var(--fm);white-space:nowrap}
 </style>
 {% endblock %}
 
 {% block content %}
 
 <section class="calculator-hero dn-phero">
-    <div class="dn-shell">
-        <div>
-            <span class="calculator-badge">INDICATIVE MODEL</span>
-            <h1 class="calculator-title">
-                Calculate Your Market Data Savings
-            </h1>
-            <p class="calculator-subtitle dn-lede">
-                See how much you're losing to dormant licences, overlapping feeds, and manual audits.<br>
-                Build a CFO-ready savings case in under a minute.
-            </p>
-        </div>
-    </div>
+  <div class="dn-shell">
+    <span class="calculator-badge">{% trans "INDICATIVE MODEL" %}</span>
+    <h1 class="calculator-title">{% trans "How much of your licence spend is recoverable?" %}</h1>
+    <p class="calculator-subtitle dn-lede">
+      {% blocktrans trimmed %}
+      Enter what your company pays per year for software, data, mobile plans and subscriptions.
+      You get an estimate of unused licences, double purchases and overbilling, in EUR.
+      {% endblocktrans %}
+    </p>
+  </div>
 </section>
 
 <section class="calculator-section">
-    <div class="dn-shell">
-        <div class="roi-grid">
+  <div class="dn-shell">
+    <div class="roi-grid">
 
-            <div class="col-lg-7">
-                <div class="calculator-card">
-                    <h2 class="calculator-card-title">Your Current Setup</h2>
-                    <p class="calculator-card-subtitle">Move the sliders or type values directly</p>
+      <div>
+        <div class="calculator-card">
+          <h2 class="calculator-card-title">{% trans "Your company" %}</h2>
+          <p class="calculator-card-subtitle">{% trans "Example values are filled in. Replace them with your own." %}</p>
 
-                    <form id="roiForm" novalidate>
-                        {% csrf_token %}
-
-                        <div class="calc-input-group">
-                            <label class="calc-label">
-                                <span class="calc-label-text">Company Name</span>
-                            </label>
-                            <input
-                                type="text"
-                                class="calc-text-input"
-                                id="companyInput"
-                                placeholder="Your Company"
-                                value="Your Company"
-                            >
-                        </div>
-
-                        <div class="calc-input-group">
-                            <label class="calc-label">
-                                <span class="calc-label-text">Annual Market Data Spend</span>
-                                <span class="calc-label-value" id="spendValue">$0</span>
-                            </label>
-
-                            <div class="calc-input-inline">
-                                <input
-                                    type="range"
-                                    class="calc-slider"
-                                    id="spendSlider"
-                                    min="0"
-                                    max="50000000"
-                                    step="10000"
-                                    value="0"
-                                >
-                                <div class="calc-number-wrap calc-number-wrap-wide">
-                                    <span class="calc-prefix">$</span>
-                                    <input
-                                        type="text"
-                                        inputmode="numeric"
-                                        class="calc-number-input"
-                                        id="spendInput"
-                                        value="0"
-                                        autocomplete="off"
-                                    >
-                                    <span class="calc-suffix">USD</span>
-                                </div>
-                            </div>
-
-                            <div class="calc-range-labels">
-                                <span>$0</span>
-                                <span>$50,000,000</span>
-                            </div>
-                        </div>
-
-                        <div class="calc-input-group">
-                            <label class="calc-label">
-                                <span class="calc-label-text">Number of Terminals / Users</span>
-                                <span class="calc-label-value" id="terminalsValue">0</span>
-                            </label>
-
-                            <div class="calc-input-inline">
-                                <input
-                                    type="range"
-                                    class="calc-slider"
-                                    id="terminalsSlider"
-                                    min="0"
-                                    max="5000"
-                                    step="1"
-                                    value="0"
-                                >
-                                <div class="calc-number-wrap">
-                                    <input
-                                        type="text"
-                                        inputmode="numeric"
-                                        class="calc-number-input"
-                                        id="terminalsInput"
-                                        value="0"
-                                        autocomplete="off"
-                                    >
-                                </div>
-                            </div>
-
-                            <div class="calc-range-labels">
-                                <span>0</span>
-                                <span>5,000</span>
-                            </div>
-                        </div>
-
-                        <div class="calc-input-group">
-                            <label class="calc-label">
-                                <span class="calc-label-text">Estimated "Zombie" License Rate</span>
-                                <span class="calc-label-value" id="zombieValue">0%</span>
-                            </label>
-
-                            <div class="calc-input-inline">
-                                <input
-                                    type="range"
-                                    class="calc-slider"
-                                    id="zombieSlider"
-                                    min="0"
-                                    max="40"
-                                    step="1"
-                                    value="0"
-                                >
-                                <div class="calc-number-wrap">
-                                    <input
-                                        type="text"
-                                        inputmode="numeric"
-                                        class="calc-number-input"
-                                        id="zombieInput"
-                                        value="0"
-                                        autocomplete="off"
-                                    >
-                                    <span class="calc-suffix">%</span>
-                                </div>
-                            </div>
-
-                            <div class="calc-range-labels">
-                                <span>0%</span>
-                                <span>40%</span>
-                            </div>
-                            <p class="calc-help-text">Industry average: 10–20% of licenses are unused or redundant</p>
-                        </div>
-
-                        <div class="calc-input-group">
-                            <label class="calc-label">
-                                <span class="calc-label-text">Current Management Method</span>
-                            </label>
-                            <select class="calc-select" id="managementMethod">
-                                <option value="excel">Excel Spreadsheets</option>
-                                <option value="manual">Manual Tracking</option>
-                                <option value="none">No Formal Process</option>
-                                <option value="basic">Basic Software</option>
-                            </select>
-                        </div>
-
-                        <div class="calc-note-box">
-                            <h3 class="calc-note-title">How the estimate works</h3>
-                            <ul class="calc-note-list">
-                                <li>Zombie license cost is based on your input waste rate.</li>
-                                <li>Overlapping feed cost assumes 8% average redundancy.</li>
-                                <li>Manual audit cost reflects process overhead from non-automated governance.</li>
-                                <li>Target savings assumes 70% recoverability with continuous optimization.</li>
-                            </ul>
-                        </div>
-                    </form>
-                </div>
+          <form id="roiForm" novalidate>
+            {% csrf_token %}
+            <div class="calc-input-group">
+              <label class="calc-label" for="companyInput"><span class="calc-label-text">{% trans "Company name" %}</span></label>
+              <input type="text" class="calc-text-input" id="companyInput" placeholder="{% trans 'Your company' %}" maxlength="120">
             </div>
 
-            <div class="col-lg-5">
-                <div class="results-card sticky-results">
-                    <div class="results-alert">
-                                                <div class="alert-content">
-                            <h3 class="alert-title">Estimated annual exposure</h3>
-                            <div class="alert-amount" id="leakageAmount">$0</div>
-                            <p class="alert-text">Based on dormant licences, overlapping feeds, and manual audit inefficiency</p>
-                        </div>
-                    </div>
-
-                    <div class="results-breakdown">
-                        <div class="breakdown-item">
-                            <div class="breakdown-label">Projected 12-Month Savings</div>
-                            <div class="breakdown-value" id="savingsAmount">$0</div>
-                            <div class="breakdown-subtext">Target scenario using 70% recovery rate</div>
-                        </div>
-
-                        <div class="breakdown-item">
-                            <div class="breakdown-label">Payback Period</div>
-                            <div class="breakdown-value" id="paybackPeriod">0.0 months</div>
-                            <div class="breakdown-subtext">Time to ROI breakeven</div>
-                        </div>
-
-                        <div class="breakdown-item">
-                            <div class="breakdown-label">Labor Hours Recovered</div>
-                            <div class="breakdown-value" id="laborHours">0 hours/year</div>
-                            <div class="breakdown-subtext">Eliminated manual audits</div>
-                        </div>
-                    </div>
-
-                    <div class="scenario-box">
-                        <h4 class="scenario-title">Scenario Analysis</h4>
-                        <div class="scenario-grid">
-                            <div class="scenario-card">
-                                <div class="scenario-label">Conservative</div>
-                                <div class="scenario-rate">50%</div>
-                                <div class="scenario-value" id="conservativeSavings">$0</div>
-                            </div>
-                            <div class="scenario-card scenario-card-featured">
-                                <div class="scenario-label">Target</div>
-                                <div class="scenario-rate">70%</div>
-                                <div class="scenario-value" id="targetSavings">$0</div>
-                            </div>
-                            <div class="scenario-card">
-                                <div class="scenario-label">Optimistic</div>
-                                <div class="scenario-rate">90%</div>
-                                <div class="scenario-value" id="optimisticSavings">$0</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="results-cta">
-                        <h4 class="cta-title">Get Your Detailed Report</h4>
-                        <p class="cta-text">Export the current estimate for internal review and business case validation.</p>
-
-                        <form id="leadForm" class="lead-form">
-                            <input
-                                type="email"
-                                class="lead-input"
-                                id="emailInput"
-                                placeholder="your.email@company.com"
-                                required
-                            >
-                            <button type="submit" class="lead-button">
-                                Request Full Report
-                            </button>
-                        </form>
-                        <p id="leadMsg" class="lead-msg" role="status"></p>
-
-                        <div class="export-actions">
-                            <button type="button" class="lead-button export-button" id="exportExcelBtn">
-                                Export to Excel
-                            </button>
-                            <button type="button" class="lead-button pdf-button" id="exportPdfBtn">
-                                Download PDF
-                            </button>
-                        </div>
-
-                        <p class="share-help-text">
-                            Best used for validation, budgeting, and internal deck preparation.
-                        </p>
-                    </div>
-
-                    <div class="disclaimer-box">
-                        <strong>Directional estimate:</strong> Results are based on benchmark assumptions for market data governance, license utilization, overlapping entitlements, and manual control overhead. Final savings depend on vendor mix, usage patterns, and remediation scope.
-                    </div>
-                </div>
+            <div class="calc-input-group">
+              <label class="calc-label" for="employeesInput"><span class="calc-label-text">{% trans "Employees" %}</span></label>
+              <div class="calc-number-wrap"><input type="text" inputmode="numeric" class="calc-number-input" id="employeesInput" data-num value="250" autocomplete="off"></div>
             </div>
 
+            <div class="calc-input-group">
+              <label class="calc-label"><span class="calc-label-text">{% trans "Annual spend, EUR" %}</span></label>
+              <div class="calc-cats">
+                {% for key, label, rate in categories %}
+                <div>
+                  <label class="calc-label" for="spend_{{ key }}"><span class="calc-label-text" style="font-weight:500">{{ label }}</span></label>
+                  <div class="calc-number-wrap">
+                    <input type="text" inputmode="numeric" class="calc-number-input" id="spend_{{ key }}" data-num data-cat="{{ key }}" autocomplete="off">
+                    <span class="calc-suffix">EUR</span>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              <p class="calc-help-text">{% trans "Software: Microsoft 365, Adobe, ERP, CRM. Data: terminals, feeds, research and legal databases. Mobile: company phones and data plans. Subscriptions: hosting, cloud, company-wide services." %}</p>
+            </div>
+
+            <div class="calc-input-group">
+              <label class="calc-label" for="methodInput"><span class="calc-label-text">{% trans "How are licences tracked today?" %}</span></label>
+              <select class="calc-select" id="methodInput">
+                {% for key, label in methods.items %}<option value="{{ key }}"{% if key == "spreadsheet" %} selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+            </div>
+
+            <div class="calc-note-box">
+              <h3 class="calc-note-title">{% trans "How the estimate works" %}</h3>
+              <ul class="calc-note-list">
+                <li>{% trans "Unused licences:" %} {% for key, label, rate in categories %}{{ label }} {{ rate }}%{% if not forloop.last %}, {% endif %}{% endfor %}.</li>
+                <li>{% blocktrans trimmed %}The same product bought twice: 4% of software, data and subscription spend.{% endblocktrans %}</li>
+                <li>{% blocktrans trimmed %}Invoices above the contracted price: 2% of all spend.{% endblocktrans %}</li>
+                <li>{% blocktrans trimmed %}With no central list the rates are 30% higher; with a dedicated tool, 40% lower.{% endblocktrans %}</li>
+                <li>{% blocktrans trimmed %}Recoverable in 12 months: 50%, 70% or 90% of the exposure.{% endblocktrans %}</li>
+              </ul>
+            </div>
+          </form>
         </div>
+      </div>
 
-        <div class="roadmap-section">
-            <div class="roadmap-card">
-                <h3 class="roadmap-title">Step-by-Step Recovery Roadmap</h3>
-                <div class="roadmap-grid">
-                    <div class="roadmap-item">
-                        <div class="roadmap-phase">Phase 1</div>
-                        <div class="roadmap-heading">Inventory Discovery</div>
-                        <div class="roadmap-text">Auto-sync HR records and terminal inventories to identify inactive users and stale entitlements.</div>
-                    </div>
-                    <div class="roadmap-item">
-                        <div class="roadmap-phase">Phase 2</div>
-                        <div class="roadmap-heading">Duplicate Analysis</div>
-                        <div class="roadmap-text">Flag users and desks with overlapping feed coverage across multiple vendors.</div>
-                    </div>
-                    <div class="roadmap-item">
-                        <div class="roadmap-phase">Phase 3</div>
-                        <div class="roadmap-heading">Governance Automation</div>
-                        <div class="roadmap-text">Move from spreadsheet-led review to continuous monitoring and approval workflow.</div>
-                    </div>
-                </div>
-            </div>
-        </div>
+      <div>
+        <div class="results-card sticky-results">
+          <div class="results-alert">
+            <h3 class="alert-title">{% trans "Recoverable in 12 months (target)" %}</h3>
+            <div class="alert-amount" id="targetAmount">€ 0</div>
+            <p class="alert-text" id="exposureText"></p>
+          </div>
 
-        <div class="comparison-section">
-            <div class="comparison-card">
-                <h3 class="comparison-title">Current State vs DataNaut Automation</h3>
-                <div class="roi-tblwrap">
-                    <table class="comparison-table">
-                        <thead>
-                            <tr>
-                                <th>Feature</th>
-                                <th>Your Current</th>
-                                <th>DataNaut SaaS</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Audit Frequency</td>
-                                <td id="currentAuditFrequency">Annual / Quarterly</td>
-                                <td>Real-time / 24x7</td>
-                            </tr>
-                            <tr>
-                                <td>Accuracy</td>
-                                <td>Depends on who last rebuilt the spreadsheet</td>
-                                <td>Reconciled against contract, invoice and entitlement data</td>
-                            </tr>
-                            <tr>
-                                <td>Cost to Manage</td>
-                                <td id="currentManageCost">$0</td>
-                                <td>$50,000 baseline subscription</td>
-                            </tr>
-                            <tr>
-                                <td>Redundancy Detection</td>
-                                <td>Ad hoc / spreadsheet-led</td>
-                                <td>Continuous duplicate feed detection</td>
-                            </tr>
-                            <tr>
-                                <td>Control Trail</td>
-                                <td>Email + spreadsheet notes</td>
-                                <td>Centralized governance record</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+          <ul class="leak-list" id="leakList"></ul>
+
+          <div class="results-breakdown">
+            <div class="breakdown-item">
+              <div class="breakdown-label">{% trans "Per employee per year" %}</div>
+              <div class="breakdown-value" id="perEmployee">€ 0</div>
+              <div class="breakdown-subtext">{% trans "Target scenario divided by the number of employees" %}</div>
             </div>
+          </div>
+
+          <div class="scenario-box">
+            <h4 class="scenario-title">{% trans "Scenarios" %}</h4>
+            <div class="scenario-grid">
+              <div class="scenario-card"><div class="scenario-label">{% trans "Conservative" %}</div><div class="scenario-rate">50%</div><div class="scenario-value" id="sc_conservative">€ 0</div></div>
+              <div class="scenario-card scenario-card-featured"><div class="scenario-label">{% trans "Target" %}</div><div class="scenario-rate">70%</div><div class="scenario-value" id="sc_target">€ 0</div></div>
+              <div class="scenario-card"><div class="scenario-label">{% trans "Optimistic" %}</div><div class="scenario-rate">90%</div><div class="scenario-value" id="sc_optimistic">€ 0</div></div>
+            </div>
+          </div>
+
+          <div class="results-cta">
+            <h4 class="cta-title">{% trans "Want the real figure?" %}</h4>
+            <p class="cta-text">{% trans "Leave your work e-mail and we will contact you about an assessment of your three largest vendors." %}</p>
+            <form id="leadForm" class="lead-form">
+              <input type="email" class="lead-input" id="emailInput" placeholder="{% trans 'name@company.com' %}" required>
+              <button type="submit" class="lead-button">{% trans "Send" %}</button>
+            </form>
+            <p id="leadMsg" class="lead-msg" role="status"></p>
+            <div class="export-actions">
+              <button type="button" class="lead-button export-button" id="exportExcelBtn">{% trans "Export to Excel" %}</button>
+              <button type="button" class="lead-button pdf-button" id="exportPdfBtn">{% trans "Download PDF" %}</button>
+            </div>
+          </div>
+
+          <div class="disclaimer-box">
+            <strong>{% trans "Directional estimate." %}</strong>
+            {% trans "The rates are typical for companies without continuous licence control. Your own contracts, invoices and user lists decide the real figure." %}
+          </div>
         </div>
+      </div>
     </div>
+
+    <div class="roadmap-section">
+      <h3 class="roadmap-title">{% trans "How the money is recovered" %}</h3>
+      <div class="roadmap-grid">
+        <div class="roadmap-item">
+          <div class="roadmap-phase">{% trans "Step 1" %}</div>
+          <div class="roadmap-heading">{% trans "One list" %}</div>
+          <div class="roadmap-text">{% trans "Contracts, invoices and the people holding each licence, from every vendor, in one ledger." %}</div>
+        </div>
+        <div class="roadmap-item">
+          <div class="roadmap-phase">{% trans "Step 2" %}</div>
+          <div class="roadmap-heading">{% trans "Check against usage" %}</div>
+          <div class="roadmap-text">{% trans "Usage exports and the staff list show unused seats, leavers and products bought twice, each with its annual cost." %}</div>
+        </div>
+        <div class="roadmap-item">
+          <div class="roadmap-phase">{% trans "Step 3" %}</div>
+          <div class="roadmap-heading">{% trans "Keep it under control" %}</div>
+          <div class="roadmap-text">{% trans "Access requests approved by the line manager, reminders before every notice date, invoices checked against the contract." %}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comparison-section">
+      <h3 class="comparison-title">{% trans "Today vs with DataNaut" %}</h3>
+      <div class="roi-tblwrap">
+        <table class="comparison-table">
+          <thead><tr><th></th><th>{% trans "Today" %}</th><th>{% trans "With DataNaut" %}</th></tr></thead>
+          <tbody>
+            <tr><td>{% trans "Licence review" %}</td><td id="todayReview"></td><td>{% trans "Any time, from the last usage export" %}</td></tr>
+            <tr><td>{% trans "Unused licences" %}</td><td>{% trans "Found at renewal, if at all" %}</td><td>{% trans "Listed with their annual cost in EUR" %}</td></tr>
+            <tr><td>{% trans "Invoices" %}</td><td>{% trans "Paid as they arrive" %}</td><td>{% trans "Checked against the contracted price" %}</td></tr>
+            <tr><td>{% trans "Renewals" %}</td><td>{% trans "Roll over when the notice date is missed" %}</td><td>{% trans "Reminder before every notice date" %}</td></tr>
+            <tr><td>{% trans "Cost by department" %}</td><td>{% trans "Rebuilt by hand for the budget" %}</td><td>{% trans "Allocated automatically, exported to Excel" %}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </section>
 
-
-
+{{ factors|json_script:"roiFactors" }}
+{{ js_text|json_script:"roiText" }}
 <script>
-    const companyInput = document.getElementById('companyInput');
+(function () {
+  const RATES = { {% for key, label, rate in categories %}"{{ key }}": {{ rate }}{% if not forloop.last %}, {% endif %}{% endfor %} };
+  const LABELS = { {% for key, label, rate in categories %}"{{ key }}": "{{ label|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %} };
+  const DUP_CATS = ["software", "data", "subscriptions"];
+  const DUP_RATE = {{ dup_rate|unlocalize }}, OVER_RATE = {{ over_rate|unlocalize }};
+  const TX = JSON.parse(document.getElementById('roiText').textContent);
+  const FACTORS = JSON.parse(document.getElementById('roiFactors').textContent);
+  const EXAMPLE = { software: 180000, data: 60000, mobile: 45000, subscriptions: 40000 };
+  const T = {
+    unused: TX.unused,
+    dup: "{% trans 'The same product bought twice'|escapejs %}",
+    over: "{% trans 'Invoices above the contracted price'|escapejs %}",
+    exposure: TX.exposure,
+    review: { none: "{% trans 'Rarely or never'|escapejs %}", spreadsheet: "{% trans 'Once a year, by hand in a spreadsheet'|escapejs %}", tool: "{% trans 'In a tool, per vendor'|escapejs %}" },
+    badEmail: "{% trans 'Please enter a valid work email.'|escapejs %}",
+    thanks: "{% trans 'Thank you. We will contact you within one business day.'|escapejs %}",
+    failed: "{% trans 'Could not send the request. Please use the contact page instead.'|escapejs %}",
+    exportFailed: "{% trans 'The file could not be created. Please try again.'|escapejs %}"
+  };
+  const $ = (id) => document.getElementById(id);
+  const comma = document.documentElement.lang && !document.documentElement.lang.startsWith('en');
+  const digits = (v) => Number(String(v).replace(/[^\d]/g, '')) || 0;
+  const group = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const eur = (n) => '€ ' + group(n);
+  const pct = (x) => { const s = (x * 100).toFixed(1) + '%'; return comma ? s.replace('.', ',') : s; };
 
-    const spendSlider = document.getElementById('spendSlider');
-    const terminalsSlider = document.getElementById('terminalsSlider');
-    const zombieSlider = document.getElementById('zombieSlider');
+  document.querySelectorAll('[data-cat]').forEach((el) => { el.value = group(EXAMPLE[el.dataset.cat]); });
 
-    const spendInput = document.getElementById('spendInput');
-    const terminalsInput = document.getElementById('terminalsInput');
-    const zombieInput = document.getElementById('zombieInput');
+  function inputs() {
+    const d = { company: $('companyInput').value.trim(), employees: digits($('employeesInput').value), method: $('methodInput').value };
+    document.querySelectorAll('[data-cat]').forEach((el) => { d['spend_' + el.dataset.cat] = digits(el.value); });
+    return d;
+  }
 
-    const managementMethod = document.getElementById('managementMethod');
-
-    const spendValue = document.getElementById('spendValue');
-    const terminalsValue = document.getElementById('terminalsValue');
-    const zombieValue = document.getElementById('zombieValue');
-
-    const leakageAmount = document.getElementById('leakageAmount');
-    const savingsAmount = document.getElementById('savingsAmount');
-    const paybackPeriod = document.getElementById('paybackPeriod');
-    const laborHours = document.getElementById('laborHours');
-    const benchmarkSpend = document.getElementById('benchmarkSpend');
-    const benchmarkPosition = document.getElementById('benchmarkPosition');
-    const conservativeSavings = document.getElementById('conservativeSavings');
-    const targetSavings = document.getElementById('targetSavings');
-    const optimisticSavings = document.getElementById('optimisticSavings');
-    const currentAuditFrequency = document.getElementById('currentAuditFrequency');
-    const currentManageCost = document.getElementById('currentManageCost');
-
-    const exportExcelBtn = document.getElementById('exportExcelBtn');
-    const exportPdfBtn = document.getElementById('exportPdfBtn');
-    const leadForm = document.getElementById('leadForm');
-    const emailInput = document.getElementById('emailInput');
-
-    function formatCurrency(amount) {
-        if (amount >= 1000000) {
-            return '$' + (amount / 1000000).toFixed(1) + 'M';
-        }
-        return '$' + Math.round(amount).toLocaleString();
-    }
-
-    function formatCurrencyFull(amount) {
-        return '$' + Math.round(amount).toLocaleString();
-    }
-
-    function formatIntegerString(raw) {
-        const digits = String(raw).replace(/[^\d]/g, '');
-        if (!digits) {
-            return '0';
-        }
-        return Number(digits).toLocaleString();
-    }
-
-    function parseFormattedInteger(raw) {
-        const digits = String(raw).replace(/[^\d]/g, '');
-        if (!digits) {
-            return 0;
-        }
-        return Number(digits);
-    }
-
-    function formatNumber(num) {
-        return Number(num).toLocaleString();
-    }
-
-    function clamp(value, min, max) {
-        return Math.min(Math.max(value, min), max);
-    }
-
-    function setValue(element, value, type = 'currency') {
-        if (type === 'currency') {
-            element.textContent = formatCurrency(Math.round(value));
-        } else if (type === 'months') {
-            element.textContent = Number(value).toFixed(1) + ' months';
-        } else if (type === 'hours') {
-            element.textContent = Math.round(value) + ' hours/year';
-        }
-    }
-
-    function getSpendValueUsd() {
-        const parsed = parseFormattedInteger(spendInput.value);
-        return clamp(parsed, parseFloat(spendSlider.min), parseFloat(spendSlider.max));
-    }
-
-    function getTerminalsValue() {
-        const parsed = parseFormattedInteger(terminalsInput.value);
-        return clamp(parsed, parseFloat(terminalsSlider.min), parseFloat(terminalsSlider.max));
-    }
-
-    function getZombieValue() {
-        const parsed = parseFormattedInteger(zombieInput.value);
-        return clamp(parsed, parseFloat(zombieSlider.min), parseFloat(zombieSlider.max));
-    }
-
-    function getCalculatorData() {
-        const spend = getSpendValueUsd();
-        const spendM = spend / 1000000;
-
-        const terminals = Math.round(getTerminalsValue());
-        const zombieRatePercent = Math.round(getZombieValue());
-        const zombieRate = zombieRatePercent / 100;
-
-        const method = managementMethod.value;
-
-        const zombieCost = spend * zombieRate;
-        const overlappingCost = spend * 0.08;
-        const manualCost = method === 'none' ? spend * 0.05 : spend * 0.03;
-        const totalLeakage = zombieCost + overlappingCost + manualCost;
-
-        const savings = totalLeakage * 0.70;
-        const conservative = totalLeakage * 0.50;
-        const optimistic = totalLeakage * 0.90;
-
-        const datanautCost = 50000;
-        const monthlySavings = savings / 12;
-        const payback = monthlySavings > 0 ? datanautCost / monthlySavings : 0;
-        const laborSaved = terminals * 2;
-
-        const expectedMin = spend * 0.96;
-        const expectedMax = spend * 1.24;
-
-        let benchmarkText = 'within the expected range';
-        if (spend === 0) {
-            benchmarkText = 'set your inputs to compare against the benchmark';
-        } else if (spend < expectedMin) {
-            benchmarkText = 'below typical spend (good cost control)';
-        } else if (spend > expectedMax) {
-            benchmarkText = 'above typical spend (high savings potential)';
-        }
-
-        let auditFrequencyText = 'Annual / Quarterly';
-        if (method === 'manual') {
-            auditFrequencyText = 'Quarterly / Ad hoc';
-        } else if (method === 'none') {
-            auditFrequencyText = 'Ad hoc / unmanaged';
-        } else if (method === 'basic') {
-            auditFrequencyText = 'Monthly / basic tooling';
-        }
-
-        return {
-            company_name: companyInput.value.trim() || 'Your Company',
-            annual_spend_m: Number(spendM.toFixed(4)),
-            annual_spend_usd: Math.round(spend),
-            terminals,
-            zombie_rate_percent: zombieRatePercent,
-            management_method: method,
-            zombie_cost_usd: Math.round(zombieCost),
-            overlapping_cost_usd: Math.round(overlappingCost),
-            manual_cost_usd: Math.round(manualCost),
-            annual_leakage_usd: Math.round(totalLeakage),
-            projected_savings_usd: Math.round(savings),
-            payback_months: Number(payback.toFixed(2)),
-            labor_hours_recovered: Math.round(laborSaved),
-            benchmark_position: benchmarkText,
-            conservative_savings_usd: Math.round(conservative),
-            target_savings_usd: Math.round(savings),
-            optimistic_savings_usd: Math.round(optimistic),
-            auditFrequencyText
-        };
-    }
-
-    function calculate() {
-        const data = getCalculatorData();
-
-        spendValue.textContent = formatCurrencyFull(data.annual_spend_usd);
-        terminalsValue.textContent = formatNumber(data.terminals);
-        zombieValue.textContent = data.zombie_rate_percent + '%';
-
-        if (benchmarkSpend) benchmarkSpend.textContent = formatCurrencyFull(data.annual_spend_usd * 0.96) + ' - ' + formatCurrencyFull(data.annual_spend_usd * 1.24);
-        if (benchmarkPosition) benchmarkPosition.textContent = data.benchmark_position;
-
-        currentAuditFrequency.textContent = data.auditFrequencyText;
-        currentManageCost.textContent = formatCurrency(data.manual_cost_usd);
-
-        setValue(leakageAmount, data.annual_leakage_usd, 'currency');
-        setValue(savingsAmount, data.projected_savings_usd, 'currency');
-        setValue(paybackPeriod, data.payback_months, 'months');
-        setValue(laborHours, data.labor_hours_recovered, 'hours');
-        setValue(conservativeSavings, data.conservative_savings_usd, 'currency');
-        setValue(targetSavings, data.target_savings_usd, 'currency');
-        setValue(optimisticSavings, data.optimistic_savings_usd, 'currency');
-    }
-
-    function syncSpendSliderToInput() {
-        spendSlider.addEventListener('input', () => {
-            spendInput.value = formatIntegerString(spendSlider.value);
-            calculate();
-        });
-    }
-
-    function syncTerminalsSliderToInput() {
-        terminalsSlider.addEventListener('input', () => {
-            terminalsInput.value = formatIntegerString(terminalsSlider.value);
-            calculate();
-        });
-    }
-
-    function syncZombieSliderToInput() {
-        zombieSlider.addEventListener('input', () => {
-            zombieInput.value = formatIntegerString(zombieSlider.value);
-            calculate();
-        });
-    }
-
-    function bindFormattedIntegerInput(input, slider) {
-        input.addEventListener('input', () => {
-            const parsed = parseFormattedInteger(input.value);
-            input.value = formatIntegerString(parsed);
-            slider.value = clamp(parsed, parseFloat(slider.min), parseFloat(slider.max));
-            calculate();
-        });
-
-        input.addEventListener('blur', () => {
-            const min = parseFloat(slider.min);
-            const max = parseFloat(slider.max);
-            const step = parseFloat(slider.step) || 1;
-
-            let value = parseFormattedInteger(input.value);
-            value = clamp(value, min, max);
-            value = Math.round(value / step) * step;
-
-            input.value = formatIntegerString(value);
-            slider.value = value;
-            calculate();
-        });
-    }
-
-    function downloadBlob(blob, filename) {
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
-    }
-
-    async function exportToXlsx() {
-        const data = getCalculatorData();
-
-        const response = await fetch("{% url 'export_report_xlsx' %}", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
-            },
-            body: JSON.stringify(data)
-        });
-
-        if (!response.ok) {
-            alert("Could not generate Excel report.");
-            return;
-        }
-
-        const blob = await response.blob();
-        downloadBlob(blob, `datanaut-roi-report-${new Date().toISOString().slice(0, 10)}.xlsx`);
-    }
-
-    async function exportToPdf() {
-        const data = getCalculatorData();
-
-        const response = await fetch("{% url 'export_report_pdf' %}", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
-            },
-            body: JSON.stringify(data)
-        });
-
-        if (!response.ok) {
-            alert("Could not generate PDF report.");
-            return;
-        }
-
-        const blob = await response.blob();
-        downloadBlob(blob, `datanaut-roi-report-${new Date().toISOString().slice(0, 10)}.pdf`);
-    }
-
-    syncSpendSliderToInput();
-    syncTerminalsSliderToInput();
-    syncZombieSliderToInput();
-
-    bindFormattedIntegerInput(spendInput, spendSlider);
-    bindFormattedIntegerInput(terminalsInput, terminalsSlider);
-    bindFormattedIntegerInput(zombieInput, zombieSlider);
-
-    companyInput.addEventListener('input', calculate);
-    managementMethod.addEventListener('change', calculate);
-    exportExcelBtn.addEventListener('click', exportToXlsx);
-    exportPdfBtn.addEventListener('click', exportToPdf);
-
-    leadForm.addEventListener('submit', async function(e) {
-        e.preventDefault();
-        const email = emailInput.value.trim();
-        const btn = leadForm.querySelector('button');
-        const msg = document.getElementById('leadMsg');
-        if (!emailInput.checkValidity() || !email) {
-            msg.textContent = 'Please enter a valid work email.';
-            msg.className = 'lead-msg bad';
-            return;
-        }
-        const data = getCalculatorData();
-        const fd = new FormData();
-        fd.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
-        fd.append('name', email.split('@')[0]);
-        fd.append('company', data.company_name || 'Not provided');
-        fd.append('email', email);
-        fd.append('persona', 'cfo');
-        fd.append('message',
-            'ROI calculator report request\n' +
-            'Annual spend: ' + formatCurrencyFull(data.annual_spend_usd || 0) + '\n' +
-            'Estimated annual exposure: ' + formatCurrencyFull(data.annual_leakage_usd) + '\n' +
-            'Projected savings: ' + formatCurrencyFull(data.projected_savings_usd));
-        btn.disabled = true;
-        try {
-            const r = await fetch("{% url 'contact' %}", { method: 'POST', body: fd, credentials: 'same-origin' });
-            if (r.ok && r.url.indexOf('sent=1') !== -1) {
-                msg.textContent = 'Thank you. We will send the full report to ' + email + ' within one business day.';
-                msg.className = 'lead-msg ok';
-                leadForm.reset();
-            } else {
-                throw new Error('bad response');
-            }
-        } catch (err) {
-            msg.textContent = 'Could not send the request. Please use the contact page instead.';
-            msg.className = 'lead-msg bad';
-        } finally {
-            btn.disabled = false;
-        }
+  function calc() {
+    const d = inputs(), f = FACTORS[d.method] || 1;
+    let total = 0, dupBase = 0, exposure = 0;
+    const rows = [];
+    Object.keys(RATES).forEach((k) => {
+      const s = d['spend_' + k]; total += s;
+      if (DUP_CATS.includes(k)) dupBase += s;
+      const v = s * RATES[k] / 100 * f; exposure += v;
+      rows.push([T.unused.replace('%(category)s', LABELS[k]), v]);
     });
+    const dup = dupBase * DUP_RATE * f, over = total * OVER_RATE * f;
+    exposure += dup + over;
+    rows.push([T.dup, dup], [T.over, over]);
+    const target = exposure * 0.7;
+    $('targetAmount').textContent = eur(target);
+    $('exposureText').textContent = T.exposure.replace('%(amount)s', eur(exposure)).replace('%(share)s', pct(total ? exposure / total : 0));
+    $('leakList').innerHTML = '';
+    rows.forEach(([label, v]) => {
+      const li = document.createElement('li');
+      const a = document.createElement('span'); a.textContent = label;
+      const b = document.createElement('span'); b.textContent = eur(v);
+      li.append(a, b); $('leakList').appendChild(li);
+    });
+    $('perEmployee').textContent = eur(d.employees ? target / d.employees : 0);
+    $('sc_conservative').textContent = eur(exposure * 0.5);
+    $('sc_target').textContent = eur(target);
+    $('sc_optimistic').textContent = eur(exposure * 0.9);
+    $('todayReview').textContent = T.review[d.method];
+    return { d, exposure, target };
+  }
 
-    spendInput.value = formatIntegerString(0);
-    terminalsInput.value = formatIntegerString(0);
-    zombieInput.value = formatIntegerString(0);
+  document.querySelectorAll('[data-num]').forEach((el) => {
+    el.addEventListener('input', () => { el.value = el.value ? group(digits(el.value)) : ''; calc(); });
+  });
+  $('companyInput').addEventListener('input', calc);
+  $('methodInput').addEventListener('change', calc);
 
-    calculate();
+  const csrf = () => document.querySelector('[name=csrfmiddlewaretoken]').value;
+  async function download(url, name) {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf() }, body: JSON.stringify(inputs()) });
+    if (!r.ok) { alert(T.exportFailed); return; }
+    const blob = await r.blob(), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const stamp = () => new Date().toISOString().slice(0, 10);
+  $('exportExcelBtn').addEventListener('click', () => download("{% url 'export_report_xlsx' %}", 'datanaut-savings-' + stamp() + '.xlsx'));
+  $('exportPdfBtn').addEventListener('click', () => download("{% url 'export_report_pdf' %}", 'datanaut-savings-' + stamp() + '.pdf'));
+
+  $('leadForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('emailInput').value.trim(), msg = $('leadMsg'), btn = e.target.querySelector('button');
+    if (!email || !$('emailInput').checkValidity()) { msg.textContent = T.badEmail; msg.className = 'lead-msg bad'; return; }
+    const { d, exposure, target } = calc();
+    const fd = new FormData();
+    fd.append('csrfmiddlewaretoken', csrf());
+    fd.append('name', email.split('@')[0]);
+    fd.append('company', d.company || '-');
+    fd.append('email', email);
+    fd.append('persona', 'cfo');
+    let m = 'Savings calculator\nEmployees: ' + d.employees + '\nTracking: ' + d.method + '\n';
+    Object.keys(RATES).forEach((k) => { m += LABELS[k] + ': ' + eur(d['spend_' + k]) + '\n'; });
+    m += 'Exposure: ' + eur(exposure) + '\nTarget savings: ' + eur(target);
+    fd.append('message', m);
+    btn.disabled = true;
+    try {
+      const r = await fetch("{% url 'contact' %}", { method: 'POST', body: fd, credentials: 'same-origin' });
+      if (!(r.ok && r.url.indexOf('sent=1') !== -1)) throw new Error('bad');
+      msg.textContent = T.thanks; msg.className = 'lead-msg ok'; e.target.reset();
+    } catch (err) {
+      msg.textContent = T.failed; msg.className = 'lead-msg bad';
+    } finally { btn.disabled = false; }
+  });
+
+  calc();
+})();
 </script>
 
 {% endblock %}
