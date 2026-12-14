@@ -1173,3 +1173,23 @@ class ProvisioningApprovalTests(OrgTestCase):
         self.ask(self.emp)
         r = self.client.get(reverse("portal:provisioning_my_requests"))
         self.assertContains(r, "With line manager")
+
+    def test_catalog_follows_services_automatically(self):
+        """New services, price changes and closures show up in the catalog with no extra step."""
+        new = Service.objects.create(vendor=self.vendor, name="B-PIPE", list_price=Decimal("1234"), default_currency="EUR")
+        self.client.force_login(self.loner)
+        r = self.client.get(reverse("portal:provisioning_catalog"))
+        self.assertContains(r, "B-PIPE")
+        self.assertContains(r, "1,234")
+        new.list_price = Decimal("2500")
+        new.save()
+        self.assertContains(self.client.get(reverse("portal:provisioning_catalog")), "2,500")
+        new.is_active = False
+        new.save()
+        self.assertNotContains(self.client.get(reverse("portal:provisioning_catalog")), "B-PIPE")
+        self.vendor.is_active = False
+        self.vendor.save()
+        self.assertNotContains(self.client.get(reverse("portal:provisioning_catalog")), "Terminal")
+        with use_organization(self.other_org):
+            Service.objects.create(vendor=Vendor.objects.create(name="Rival Vendor"), name="Rival Feed")
+        self.assertNotContains(self.client.get(reverse("portal:provisioning_catalog")), "Rival Feed")
