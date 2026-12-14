@@ -1,4 +1,5 @@
 {% extends "portal/base_portal.html" %}
+{% load portal_extras %}
 
 {% block title_suffix %} · Users{% endblock %}
 
@@ -100,7 +101,7 @@
             </thead>
             <tbody>
               {% for u in users %}
-                <tr {% if selected_user and u.id == selected_user.id %}style="background: rgba(20,244,212,.06);"{% endif %}>
+                <tr {% if selected_user and u.id == selected_user.id %}style="background: rgba(46,111,142,0.06);"{% endif %}>
                   <td>
                     <a
                       href="?page={{ cp }}&rows={{ rows_per_page|default:50 }}&show_closed={{ sc }}&selected={{ u.id }}#user-details"
@@ -384,7 +385,7 @@
                           </div>
                           <div class="text-end">
                             <div style="font-weight:700;">
-                              {{ s.price|default:"—" }}
+                              {{ s.price|amount }}
                               <span class="small text-muted">{{ s.ccy|default:"" }}</span>
                             </div>
                             <div class="small text-muted">

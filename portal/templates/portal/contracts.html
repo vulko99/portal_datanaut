@@ -1,4 +1,5 @@
 {% extends "portal/base_portal.html" %}
+{% load portal_extras %}
 
 {% block title_suffix %} · Contracts{% endblock %}
 
@@ -19,7 +20,7 @@
         <div class="small text-muted">
           <span class="me-3">
             Total contracts:
-            <strong>{{ total_contracts|default:contracts|length }}</strong>
+            <strong>{{ total_contracts|default:0 }}</strong>
           </span>
           <span>
             Showing {{ contracts|length }} on this page
@@ -104,7 +105,7 @@
               <tbody>
               {% with sc=show_closed|yesno:"1,0" %}
                 {% for c in contracts %}
-                  <tr {% if selected_contract and c.id == selected_contract.id %}style="background: rgba(20,244,212,.06);"{% endif %}>
+                  <tr {% if selected_contract and c.id == selected_contract.id %}style="background: rgba(46,111,142,0.06);"{% endif %}>
                     <td>
                       <a href="?page={{ current_page }}&rows={{ rows_per_page }}&show_closed={{ sc }}&selected={{ c.id }}#contract-details"
                          class="link-table">
@@ -118,7 +119,7 @@
                     <td class="cell-muted">{{ c.get_contract_type_display|default:"—" }}</td>
                     <td class="cell-muted">{{ c.currency|default:"—" }}</td>
                     <td class="cell-muted" style="text-align:right;">
-                      {% if c.annual_value %}{{ c.annual_value }}{% else %}—{% endif %}
+                      {% if c.annual_value %}{{ c.annual_value|amount }}{% else %}—{% endif %}
                     </td>
                     <td class="cell-muted">
                       {% if c.start_date %}{{ c.start_date }}{% else %}—{% endif %}
@@ -429,7 +430,7 @@
 {# --------- ADD CONTRACT MODAL --------- #}
 <div class="modal fade" id="addContractModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-centered">
-    <div class="modal-content" style="background: rgba(10,15,25,.96); color:#E5E7EB; border-radius:18px; border:1px solid rgba(148,163,184,.4);">
+    <div class="modal-content" style="background: rgba(46,70,90,0.067); color:#121212; border-radius:18px; border:1px solid rgba(18,18,18,0.18);">
       <div class="modal-header border-0 pt-3 pb-1 px-4">
         <div>
           <h5 class="modal-title">Add contract</h5>
@@ -437,7 +438,7 @@
             Upload a signed contract and capture key metadata (term, value, renewal).
           </div>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
 
       <div class="modal-body px-4 pb-4">

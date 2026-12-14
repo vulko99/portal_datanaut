@@ -1,4 +1,5 @@
 {% extends "portal/base_portal.html" %}
+{% load portal_extras %}
 
 {% block title_suffix %} · Invoice · {{ invoice.invoice_number }}{% endblock %}
 
@@ -29,7 +30,7 @@
                 <div class="text-end">
                     <div class="metric-label mb-1">Total amount</div>
                     <div class="metric-value" style="font-size:1.4rem;">
-                        {{ invoice.total_amount }} {{ invoice.currency }}
+                        {{ invoice.total_amount|amount }} {{ invoice.currency }}
                     </div>
 
                     {% if invoice.file %}
@@ -113,14 +114,14 @@
                 </div>
                 <div class="col-sm-6">
                     <div class="metric-label mb-1">Total amount</div>
-                    <div>{{ invoice.total_amount }}</div>
+                    <div>{{ invoice.total_amount|amount }}</div>
                 </div>
 
                 <div class="col-sm-6">
                     <div class="metric-label mb-1">Tax / VAT</div>
                     <div>
                         {% if invoice.tax_amount is not None %}
-                            {{ invoice.tax_amount }}
+                            {{ invoice.tax_amount|amount }}
                         {% else %}
                             —
                         {% endif %}
@@ -306,7 +307,7 @@
                                             Unallocated
                                         {% endif %}
                                     </td>
-                                    <td class="cell-muted text-end">{{ row.total }}</td>
+                                    <td class="cell-muted text-end">{{ row.total|amount }}</td>
                                 </tr>
                             {% endfor %}
                             </tbody>
@@ -343,7 +344,7 @@
                                     {% endif %}
                                     {{ row.service__name }}
                                 </td>
-                                <td class="cell-muted text-end">{{ row.total }}</td>
+                                <td class="cell-muted text-end">{{ row.total|amount }}</td>
                             </tr>
                         {% endfor %}
                         </tbody>
@@ -393,7 +394,7 @@
 .portal-modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(3, 6, 23, 0.85);
+    background: rgba(46,70,90,0.06);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -401,12 +402,12 @@
 }
 
 .portal-modal-card {
-    background: #050816;
+    background: #ffffff;
     border-radius: 12px;
     padding: 1.5rem 1.75rem;
     max-width: 520px;
     width: 100%;
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 24px 80px rgba(18,18,18,0.143);
 }
 </style>
 

@@ -1,12 +1,13 @@
 {% extends "portal/base_portal.html" %}
+{% load portal_extras %}
 
 {% block title_suffix %} · Usage – Contract inventory{% endblock %}
 
 {% block content %}
 <div class="mb-3">
-  <ul class="nav nav-pills nav-sm bg-dark rounded-pill px-1 py-1 d-inline-flex shadow-sm">
+  <ul class="nav nav-pills nav-sm dn-segment rounded-pill px-1 py-1 d-inline-flex shadow-sm">
     <li class="nav-item">
-      <a class="nav-link text-white-50 px-3"
+      <a class="nav-link px-3"
          href="{% url 'portal:usage_invoices' %}">
         Invoice inventory
       </a>
@@ -18,13 +19,13 @@
       </a>
     </li>
     <li class="nav-item">
-      <a class="nav-link text-white-50 px-3"
+      <a class="nav-link px-3"
          href="{% url 'portal:usage_vendors' %}">
         Vendor inventory
       </a>
     </li>
     <li class="nav-item">
-      <a class="nav-link text-white-50 px-3"
+      <a class="nav-link px-3"
          href="{% url 'portal:usage_users' %}">
         User inventory
       </a>
@@ -50,7 +51,7 @@
         <div class="kpi-label text-muted small">Total annual value (all contracts)</div>
         <div class="kpi-value h4 mb-0">
           {% if total_annual %}
-            {{ total_annual|floatformat:2 }}
+            {{ total_annual|amount }}
           {% else %}
             —
           {% endif %}
@@ -59,7 +60,7 @@
     </div>
 
     <a href="?export=csv"
-       class="btn btn-sm btn-outline-light">
+       class="btn btn-sm btn-outline-secondary">
       Export CSV
     </a>
   </div>
@@ -101,7 +102,7 @@
               </td>
               <td>
                 {% if contract.annual_value %}
-                  {{ contract.annual_value|floatformat:2 }}
+                  {{ contract.annual_value|amount }}
                 {% else %}
                   <span class="cell-muted">—</span>
                 {% endif %}
@@ -119,7 +120,7 @@
 
   <div class="row mt-4 g-3">
     <div class="col-lg-6">
-      <h2 class="h6 text-white mb-2">What this view is for</h2>
+      <h2 class="h6 mb-2">What this view is for</h2>
       <ul class="section-subtitle mb-0">
         <li>Bring all market data and index contracts into a single economic view.</li>
         <li>Understand contract value by vendor, entity and currency at a glance.</li>
@@ -127,7 +128,7 @@
       </ul>
     </div>
     <div class="col-lg-6">
-      <h2 class="h6 text-white mb-2">How clients typically use this</h2>
+      <h2 class="h6 mb-2">How clients typically use this</h2>
       <ul class="section-subtitle mb-0">
         <li>Prepare renewal packs for sourcing and negotiation cycles.</li>
         <li>Cross-check contract values against invoices and actual usage.</li>

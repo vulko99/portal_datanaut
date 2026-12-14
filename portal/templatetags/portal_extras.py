@@ -167,3 +167,15 @@ def money_compact(value, currency=REPORTING_CURRENCY):
 def thousands(value):
     amount = _to_decimal(value)
     return "—" if amount is None else f"{amount:,.0f}"
+
+@register.filter
+def amount(value, decimals=2):
+    """Grouped amount without a currency symbol: 51750 -> 51,750.00"""
+    a = _to_decimal(value)
+    if a is None:
+        return "—"
+    try:
+        d = int(decimals)
+    except (TypeError, ValueError):
+        d = 2
+    return f"{a:,.{d}f}"

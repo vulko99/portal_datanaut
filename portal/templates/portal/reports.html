@@ -10,19 +10,19 @@
     }
     .reports-metric-card{
       background: radial-gradient(circle at top left,
-                  rgba(15,23,42,.96),
-                  rgba(15,23,42,.92));
+                  rgba(46,70,90,0.067),
+                  rgba(46,70,90,0.064));
       border-radius: var(--dn-radius-md);
-      border: 1px solid rgba(148,163,184,.45);
+      border: 1px solid rgba(18,18,18,0.203);
       padding: 14px 16px 12px;
-      box-shadow: 0 16px 40px rgba(0,0,0,.55);
+      box-shadow: 0 16px 40px rgba(18,18,18,0.121);
       height: 100%;
     }
     .reports-metric-label{
       font-size:.72rem;
       text-transform:uppercase;
       letter-spacing:.14em;
-      color:rgba(156,163,175,.95);
+      color:rgba(91,97,104,0.95);
       margin-bottom:4px;
     }
     .reports-metric-value{
@@ -190,7 +190,7 @@
                     {% if row.currency == "Mixed" %}
                       Mixed currencies
                     {% elif row.currency %}
-                      {{ row.total_cost }} {{ row.currency }}
+                      {{ row.total_cost|amount }} {{ row.currency }}
                     {% else %}
                       — 
                     {% endif %}
@@ -296,7 +296,7 @@
                   <td>{{ row.vendor_name|default:"—" }}</td>
                   <td class="cell-muted">{{ row.category|default:"—" }}</td>
                   <td>{{ row.status }}</td>
-                  <td>{{ row.list_price|default:"—" }}</td>
+                  <td>{{ row.list_price|amount }}</td>
                   <td>{{ row.currency|default:"—" }}</td>
                   <td class="cell-muted">{{ row.billing_period|default:"—" }}</td>
                 </tr>
@@ -374,7 +374,7 @@
                   <td>{{ row.start_date|date:"Y-m-d"|default:"—" }}</td>
                   <td>{{ row.end_date|date:"Y-m-d"|default:"—" }}</td>
                   <td>{{ row.status|default:"—" }}</td>
-                  <td>{{ row.annual_value|default:"—" }}</td>
+                  <td>{{ row.annual_value|amount }}</td>
                   <td>{{ row.currency|default:"—" }}</td>
                   <td>
                     {% if row.risk_flag %}
@@ -464,7 +464,7 @@
                   <td>{{ row.year }}</td>
                   <td>{{ row.vendor_name }}</td>
                   <td>{{ row.currency|default:"—" }}</td>
-                  <td class="text-end">{{ row.total_spend|default:"—" }}</td>
+                  <td class="text-end">{{ row.total_spend|amount }}</td>
                 </tr>
               {% endfor %}
             </tbody>

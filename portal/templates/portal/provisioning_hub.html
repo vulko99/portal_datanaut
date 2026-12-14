@@ -1,4 +1,5 @@
 {% extends "portal/base_provisioning.html" %}
+{% load portal_extras %}
 {% block content %}
 
 <div class="row g-3 mb-3">
@@ -39,7 +40,7 @@
     <div class="dn-card p-3 h-100">
       <div class="metric-label mb-1">Indicative annual cost</div>
       <div class="metric-value" style="font-size:1.25rem;">
-        {{ total_cost|floatformat:2 }}
+        {{ total_cost|amount }}
         {% if primary_currency %}
           {{ primary_currency }}
         {% endif %}
@@ -116,7 +117,7 @@
                   </td>
                   <td class="text-end">
                     {% if r.list_price is not None %}
-                      {{ r.list_price|floatformat:2 }}
+                      {{ r.list_price|amount }}
                     {% else %}
                       —
                     {% endif %}
@@ -194,7 +195,7 @@
         <div class="col-12">
           <div class="metric-label mb-1">Total cost (current access)</div>
           <div class="metric-value" style="font-size:1.2rem;">
-            {{ total_cost|floatformat:2 }}
+            {{ total_cost|amount }}
             {% if primary_currency %}{{ primary_currency }}{% endif %}
           </div>
           <div class="portal-card-muted" style="font-size:.82rem;margin-top:.15rem;">
@@ -227,7 +228,7 @@
     <div class="modal-content portal-modal p-0" style="overflow:hidden;">
 
       <!-- Header -->
-      <div class="px-4 pt-4 pb-3" style="border-bottom:1px solid rgba(148,163,184,.18);">
+      <div class="px-4 pt-4 pb-3" style="border-bottom:1px solid rgba(18,18,18,0.081);">
         <div class="d-flex justify-content-between align-items-start gap-3">
           <div>
             <div class="section-eyebrow">Provisioning Hub</div>
@@ -249,7 +250,7 @@
 
       <!-- Body -->
       <div class="px-4 py-3">
-        <div class="dn-card p-3" style="background:rgba(2,6,23,.45); border:1px solid rgba(148,163,184,.18);">
+        <div class="dn-card p-3" style="background:rgba(46,70,90,0.032); border:1px solid rgba(18,18,18,0.081);">
           <div class="metric-label mb-1">Service</div>
           <div style="font-size:1.02rem; font-weight:700; color:var(--dn-strong);">
             <span data-role="vendor">—</span> — <span data-role="svc">—</span>
@@ -262,7 +263,7 @@
 
       <!-- Footer -->
       <div class="px-4 py-3 d-flex justify-content-end gap-2"
-           style="border-top:1px solid rgba(148,163,184,.18); background:rgba(2,6,23,.25);">
+           style="border-top:1px solid rgba(18,18,18,0.081); background:rgba(46,70,90,0.018);">
         <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">
           Cancel
         </button>

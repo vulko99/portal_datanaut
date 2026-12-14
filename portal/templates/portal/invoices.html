@@ -1,4 +1,5 @@
 {% extends "portal/base_portal.html" %}
+{% load portal_extras %}
 
 {% block title_suffix %} · Invoices{% endblock %}
 
@@ -25,7 +26,7 @@
           </span>
           <span>
             Total amount:
-            <strong>{% if total_amount %}{{ total_amount }}{% else %}—{% endif %}</strong>
+            <strong>{% if total_amount %}{{ total_amount|amount }}{% else %}—{% endif %}</strong>
           </span>
         </div>
         <div class="text-end small text-muted">
@@ -101,7 +102,7 @@
             <tbody>
               {% with sc=show_closed|yesno:"1,0" %}
                 {% for i in invoices %}
-                  <tr {% if selected_invoice and i.id == selected_invoice.id %}style="background: rgba(20,244,212,.06);"{% endif %}>
+                  <tr {% if selected_invoice and i.id == selected_invoice.id %}style="background: rgba(46,111,142,0.06);"{% endif %}>
                     <td>
                       <a
                         href="?page={{ page_obj.number|default:1 }}&rows={{ rows_per_page }}&show_closed={{ sc }}&selected={{ i.id }}#invoice-details"
@@ -127,9 +128,9 @@
                       {% if i.invoice_date %}{{ i.invoice_date }}{% else %}—{% endif %}
                     </td>
                     <td class="cell-muted">{{ i.currency|default:"—" }}</td>
-                    <td class="cell-muted text-end">{{ i.total_amount|default:"—" }}</td>
+                    <td class="cell-muted text-end">{{ i.total_amount|amount }}</td>
                     <td class="cell-muted">
-                      {% if i.tax_amount %}{{ i.tax_amount }}{% else %}—{% endif %}
+                      {% if i.tax_amount %}{{ i.tax_amount|amount }}{% else %}—{% endif %}
                     </td>
                     <td class="cell-muted">
                       {% if i.period_start and i.period_end %}
@@ -552,7 +553,7 @@
                               {% endif %}
                             </td>
                             <td class="cell-muted text-end">
-                              {{ line.line_amount|default:"—" }}
+                              {{ line.line_amount|amount }}
                             </td>
                             <td class="cell-muted small">
                               {{ line.description|default:"" }}
@@ -685,13 +686,13 @@
                   <div class="d-flex justify-content-between small mb-1">
                     <span class="text-muted">Tax</span>
                     <span id="invoice-tax-display">
-                      {{ selected_invoice.tax_amount|default:"—" }}
+                      {{ selected_invoice.tax_amount|amount }}
                     </span>
                   </div>
                   <div class="d-flex justify-content-between small">
                     <span class="text-muted">Total (header)</span>
                     <span id="invoice-total-display">
-                      {{ selected_invoice.total_amount|default:"—" }}
+                      {{ selected_invoice.total_amount|amount }}
                     </span>
                   </div>
 
@@ -699,7 +700,7 @@
                     <div class="d-flex justify-content-between small mt-1">
                       <span class="text-muted">Total (lines)</span>
                       <span>
-                        {{ lines_total|default:"—" }}
+                        {{ lines_total|amount }}
                         {% if selected_invoice.total_amount and lines_total and selected_invoice.total_amount != lines_total %}
                           <span class="badge rounded-pill bg-warning text-dark ms-1">≠ header</span>
                         {% endif %}
@@ -715,7 +716,7 @@
                       {% for r in allocation_by_cost_center %}
                         <div class="d-flex justify-content-between">
                           <div class="small">{{ r.cost_center__code }} – {{ r.cost_center__name }}</div>
-                          <div class="small" style="font-weight:700;">{{ r.total }}</div>
+                          <div class="small" style="font-weight:700;">{{ r.total|amount }}</div>
                         </div>
                       {% endfor %}
                     </div>
@@ -731,7 +732,7 @@
                       {% for r in service_breakdown %}
                         <div class="d-flex justify-content-between">
                           <div class="small">{{ r.service__vendor__name }} · {{ r.service__name }}</div>
-                          <div class="small" style="font-weight:700;">{{ r.total }}</div>
+                          <div class="small" style="font-weight:700;">{{ r.total|amount }}</div>
                         </div>
                       {% endfor %}
                     </div>
@@ -783,7 +784,7 @@
 {# ADD INVOICE MODAL #}
 <div class="modal fade" id="addInvoiceModal" tabindex="-1" aria-labelledby="addInvoiceModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-centered">
-    <div class="modal-content" style="background: rgba(10,15,25,.96); color:#E5E7EB; border-radius:18px; border:1px solid rgba(148,163,184,.4);">
+    <div class="modal-content" style="background: rgba(46,70,90,0.067); color:#121212; border-radius:18px; border:1px solid rgba(18,18,18,0.18);">
       <div class="modal-header border-0 pt-3 pb-1 px-4">
         <div>
           <h5 class="modal-title" id="addInvoiceModalLabel">Add invoice</h5>
@@ -791,7 +792,7 @@
             Upload invoice header details and the PDF. Line-level splits can be added later.
           </div>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
 
       <div class="modal-body px-4 pb-4">
@@ -875,12 +876,12 @@
 {# UNIVERSAL CONFIRM DELETE MODAL (invoice + lines) #}
 <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content" style="background: rgba(15,23,42,.98); color:#E5E7EB; border-radius:18px; border:1px solid rgba(148,163,184,.4);">
+    <div class="modal-content" style="background: rgba(46,70,90,0.069); color:#121212; border-radius:18px; border:1px solid rgba(18,18,18,0.18);">
       <div class="modal-header border-0 pb-1 px-4">
         <h5 class="modal-title small text-danger" id="confirmDeleteModalLabel">
           Confirm delete
         </h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body pt-1 pb-3 px-4">
         <div class="small portal-card-muted" id="confirmDeleteModalMessage">

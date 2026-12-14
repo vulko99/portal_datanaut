@@ -62,7 +62,10 @@ def compute_dashboard_kpis(*, owner, total_spend_12m: Decimal) -> Dict[str, Any]
     dormant = _compute_dormant_exposure(owner=owner, total_spend_12m=total_spend_12m)
     duplicate = _compute_duplicate_coverage_exposure(owner=owner, total_spend_12m=total_spend_12m)
 
-    num = _safe_decimal(dormant) + _safe_decimal(duplicate)
+    # Exposure can never exceed what was actually spent.
+    dormant = min(_safe_decimal(dormant), total_spend_12m)
+    duplicate = min(_safe_decimal(duplicate), total_spend_12m)
+    num = min(dormant + duplicate, total_spend_12m)
 
     est_pct = None
     est_amount = None
