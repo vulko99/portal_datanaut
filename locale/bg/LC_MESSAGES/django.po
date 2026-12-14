@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 13:08+0000\n"
+"POT-Creation-Date: 2026-12-14 18:16+0000\n"
 "PO-Revision-Date: 2025-11-30 17:30+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Bulgarian <LL@li.org>\n"
@@ -722,8 +722,8 @@ msgstr ""
 "или унищожава. Нищо не се споделя с доставчици — никога."
 
 #: landing/templates/landing/demo.html:4
-msgid "DataNaut demo dashboard · DataNaut"
-msgstr "Демо табло на DataNaut · DataNaut"
+msgid "The platform · DataNaut"
+msgstr "Платформата · DataNaut"
 
 #: landing/templates/landing/demo.html:12
 #: landing/templates/landing/home.html:253
@@ -731,49 +731,56 @@ msgid "The platform"
 msgstr "Платформата"
 
 #: landing/templates/landing/demo.html:13
-msgid "DataNaut demo dashboard"
-msgstr "Демо табло на DataNaut"
+msgid "Every licence, contract and invoice in one place"
+msgstr "Всеки лиценз, договор и фактура на едно място"
 
 #: landing/templates/landing/demo.html:15
 msgid ""
-"Preview of how DataNaut can look as an internal platform: contracts, "
-"invoices and entitlements combined into a single cost & usage cockpit."
+"DataNaut shows who uses each licence you pay for – software, data, mobile "
+"plans and cloud – checks every invoice against its contract and warns you "
+"before every notice date."
 msgstr ""
-"Преглед как DataNaut може да изглежда като вътрешна платформа: договори, "
-"фактури и entitlement-и, събрани в един общ „cockpit“ за разходи и "
-"използване."
+"DataNaut показва кой ползва всеки лиценз, за който плащате – софтуер, данни,"
+" мобилни планове и облак, – сверява всяка фактура с договора и ви "
+"предупреждава преди всеки срок за предизвестие."
 
 #: landing/templates/landing/demo.html:21
 msgid ""
-"Numbers and entities below are illustrative, but the structure reflects what"
-" a real deployment looks like – by vendor, entity, desk and user."
+"The screenshot below uses demonstration data. The structure is the same as "
+"in a real deployment: by vendor, legal entity, department and user."
 msgstr ""
-"Числата и юридическите лица по-долу са примерни, но структурата отразява "
-"реално внедряване – по доставчик, юридическо лице, деск и потребител."
+"Снимката по-долу е с демонстрационни данни. Структурата е същата като при "
+"реален клиент: по доставчик, юридическо лице, отдел и потребител."
 
 #: landing/templates/landing/demo.html:28
-msgid "Typical deployment:"
-msgstr "Типично внедряване:"
+msgid "Typical client:"
+msgstr "Типичен клиент:"
 
 #: landing/templates/landing/demo.html:30
-msgid "12+ vendors, 5–10 entities, 30+ desks."
-msgstr "12+ доставчици, 5–10 юридически лица, 30+ деска."
+msgid "150 to 2,000 employees, one or more legal entities."
+msgstr "От 150 до 2 000 служители, едно или няколко юридически лица."
 
 #: landing/templates/landing/demo.html:31
-msgid "Direct feeds from contracts, invoices and entitlement files."
-msgstr "Директни потоци данни от договори, фактури и entitlement файлове."
+msgid "10 to 50 vendors: software, data, mobile, cloud."
+msgstr "От 10 до 50 доставчика: софтуер, данни, мобилни услуги, облак."
 
 #: landing/templates/landing/demo.html:32
-msgid "Optional export into PowerBI / internal data warehouse."
-msgstr "Опционален експорт към PowerBI / вътрешно хранилище за данни."
+msgid "Live in 4–6 weeks from contracts, invoices and user lists."
+msgstr ""
+"Работи до 4–6 седмици от договорите, фактурите и списъците с потребители."
 
 #: landing/templates/landing/demo.html:35
 msgid "Book a live demo"
 msgstr "Запазете live демо"
 
 #: landing/templates/landing/demo.html:36
-msgid "Back to homepage"
-msgstr "Обратно към началната страница"
+#: landing/templates/landing/for_cfo.html:20
+#: landing/templates/landing/home.html:152
+#: landing/templates/landing/home.html:345
+#: landing/templates/landing/industries.html:236
+#: landing/templates/landing/pricing.html:141
+msgid "Estimate your savings"
+msgstr "Изчислете спестяванията си"
 
 #: landing/templates/landing/demo.html:46
 #: landing/templates/landing/home.html:273
@@ -797,21 +804,130 @@ msgstr ""
 "Снимката не можа да се зареди. Заявете демонстрация на живо и ще ви покажем "
 "портала с реални данни."
 
-#: landing/templates/landing/demo.html:64
-msgid "Ready to plug in your own contracts & invoices?"
-msgstr "Готови ли сте да включите вашите договори и фактури?"
+#: landing/templates/landing/demo.html:65
+msgid "What is inside"
+msgstr "Какво има вътре"
 
 #: landing/templates/landing/demo.html:66
-msgid ""
-"Start with a focused Data Cost Assessment on a subset of vendors – typically"
-" 4–6 weeks from data ingestion to first savings."
-msgstr ""
-"Започнете с фокусиран Data Cost Assessment върху част от доставчиците – "
-"обикновено 4–6 седмици от въвеждането на данните до първите спестявания."
+msgid "One platform for finance, IT and procurement"
+msgstr "Една платформа за финанси, ИТ и снабдяване"
 
-#: landing/templates/landing/demo.html:72
-msgid "Book a free assessment"
-msgstr "Запазете безплатна оценка"
+#: landing/templates/landing/demo.html:70
+msgid "Vendors, contracts and invoices"
+msgstr "Доставчици, договори и фактури"
+
+#: landing/templates/landing/demo.html:71
+msgid ""
+"One register per legal entity and department, with contract files, renewal "
+"dates and notice periods."
+msgstr ""
+"Един регистър по юридическо лице и отдел – с файловете на договорите, датите"
+" за подновяване и сроковете за предизвестие."
+
+#: landing/templates/landing/demo.html:74
+#: landing/templates/landing/roi_calculator.html:258
+msgid "Unused licences"
+msgstr "Неизползвани лицензи"
+
+#: landing/templates/landing/demo.html:75
+msgid ""
+"Upload the vendor's usage export (for example Microsoft 365) and see every "
+"unused seat with its annual cost in EUR."
+msgstr ""
+"Качвате експорта за ползване от доставчика (например Microsoft 365) и "
+"виждате всеки неизползван лиценз с годишната му цена в EUR."
+
+#: landing/templates/landing/demo.html:78
+msgid "Invoice checks"
+msgstr "Проверка на фактури"
+
+#: landing/templates/landing/demo.html:79
+msgid ""
+"Every invoice is checked against its contract: price increases, duplicates, "
+"licences billed for people who left."
+msgstr ""
+"Всяка фактура се сверява с договора: поскъпвания, двойни фактури, лицензи, "
+"фактурирани за напуснали служители."
+
+#: landing/templates/landing/demo.html:82
+msgid "Renewal reminders"
+msgstr "Напомняния за подновяване"
+
+#: landing/templates/landing/demo.html:83
+msgid ""
+"E-mails to the contract owner 90, 60, 30, 14 and 7 days before the notice "
+"date."
+msgstr ""
+"Имейли до отговорника за договора 90, 60, 30, 14 и 7 дни преди срока за "
+"предизвестие."
+
+#: landing/templates/landing/demo.html:86
+msgid "Access requests"
+msgstr "Заявки за достъп"
+
+#: landing/templates/landing/demo.html:87
+msgid ""
+"Employees request a licence, the line manager approves, then IT or "
+"procurement grants it."
+msgstr ""
+"Служителят заявява лиценз, прекият ръководител одобрява, после ИТ или "
+"снабдяването го предоставя."
+
+#: landing/templates/landing/demo.html:90
+msgid "Reports and cost allocation"
+msgstr "Отчети и разпределение на разходите"
+
+#: landing/templates/landing/demo.html:91
+msgid ""
+"Cost by department in EUR, exported to Excel. Each department head sees only"
+" their own department."
+msgstr ""
+"Разходи по отдели в EUR с експорт в Excel. Всеки ръководител на отдел вижда "
+"само своя отдел."
+
+#: landing/templates/landing/demo.html:94
+msgid "Security"
+msgstr "Сигурност"
+
+#: landing/templates/landing/demo.html:95
+msgid ""
+"Each client's data is kept separate. Two-factor sign-in or sign-in with your"
+" Microsoft account."
+msgstr ""
+"Данните на всеки клиент са отделени. Вход с двуфакторна защита или с вашия "
+"Microsoft акаунт."
+
+#: landing/templates/landing/demo.html:98
+msgid "For trading firms"
+msgstr "За търговски компании"
+
+#: landing/templates/landing/demo.html:99
+msgid ""
+"Monthly exchange declarations prepared from your user list. Switched off for"
+" other clients."
+msgstr ""
+"Месечни декларации към борсите, подготвени от списъка ви с потребители. За "
+"останалите клиенти модулът е изключен."
+
+#: landing/templates/landing/demo.html:107
+#: landing/templates/landing/industries.html:230
+msgid "Start with your three largest vendors"
+msgstr "Започнете с трите си най-големи доставчика"
+
+#: landing/templates/landing/demo.html:109
+#: landing/templates/landing/industries.html:232
+msgid ""
+"Send us the contracts, last invoices and user lists for three vendors. We "
+"come back with what you could stop paying for."
+msgstr ""
+"Изпратете ни договорите, последните фактури и списъците с потребители за три"
+" доставчика. Връщаме ви за какво можете да спрете да плащате."
+
+#: landing/templates/landing/demo.html:112
+#: landing/templates/landing/home.html:27
+#: landing/templates/landing/industries.html:21
+msgid "Book a cost assessment"
+msgstr "Заявете оценка на разходите"
 
 #: landing/templates/landing/for_cfo.html:4
 msgid "For CFO & finance · DataNaut"
@@ -832,14 +948,6 @@ msgstr ""
 " обясните на борда. Не защото някой е небрежен, а защото информацията за "
 "купеното, фактурираното и използваното е в три системи, които никога не са "
 "били създадени да си съвпадат."
-
-#: landing/templates/landing/for_cfo.html:20
-#: landing/templates/landing/home.html:152
-#: landing/templates/landing/home.html:345
-#: landing/templates/landing/industries.html:236
-#: landing/templates/landing/pricing.html:141
-msgid "Estimate your savings"
-msgstr "Изчислете спестяванията си"
 
 #: landing/templates/landing/for_cfo.html:21
 msgid "Talk to us about ROI"
@@ -1450,11 +1558,6 @@ msgstr ""
 "само всеки доставчик. DataNaut свързва трите в един регистър – софтуерни "
 "лицензи, пазарни данни, информационни услуги и мобилни планове – за да "
 "виждате кой реално какво ползва и да спрете да плащате за неизползваното."
-
-#: landing/templates/landing/home.html:27
-#: landing/templates/landing/industries.html:21
-msgid "Book a cost assessment"
-msgstr "Заявете оценка на разходите"
 
 #: landing/templates/landing/home.html:28
 msgid "See the platform"
@@ -2630,18 +2733,6 @@ msgstr ""
 "Заявки за достъп, одобрявани от прекия ръководител, напомняния преди срока "
 "за предизвестие, разпределение на разходите по отдели за финансите."
 
-#: landing/templates/landing/industries.html:230
-msgid "Start with your three largest vendors"
-msgstr "Започнете с трите си най-големи доставчика"
-
-#: landing/templates/landing/industries.html:232
-msgid ""
-"Send us the contracts, last invoices and user lists for three vendors. We "
-"come back with what you could stop paying for."
-msgstr ""
-"Изпратете ни договорите, последните фактури и списъците с потребители за три"
-" доставчика. Връщаме ви за какво можете да спрете да плащате."
-
 #: landing/templates/landing/pricing.html:4
 msgid "Pricing · DataNaut"
 msgstr "Цени · DataNaut"
@@ -3120,10 +3211,6 @@ msgstr "Преглед на лицензите"
 #: landing/templates/landing/roi_calculator.html:257
 msgid "Any time, from the last usage export"
 msgstr "По всяко време, от последния експорт за ползване"
-
-#: landing/templates/landing/roi_calculator.html:258
-msgid "Unused licences"
-msgstr "Неизползвани лицензи"
 
 #: landing/templates/landing/roi_calculator.html:258
 msgid "Found at renewal, if at all"

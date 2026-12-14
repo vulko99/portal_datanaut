@@ -1,7 +1,7 @@
 {% extends "landing/base.html" %}
 {% load static i18n %}
 
-{% block title %}{% trans "DataNaut demo dashboard · DataNaut" %}{% endblock %}
+{% block title %}{% trans "The platform · DataNaut" %}{% endblock %}
 
 {% block content %}
 
@@ -10,30 +10,30 @@
     <div class="dm-head">
       <div>
         <div class="dn-eyebrow">{% trans "The platform" %}</div>
-        <h1>{% trans "DataNaut demo dashboard" %}</h1>
+        <h1>{% trans "Every licence, contract and invoice in one place" %}</h1>
         <p class="dn-lede" style="margin-top:16px">
           {% blocktrans trimmed %}
-          Preview of how DataNaut can look as an internal platform: contracts, invoices and
-          entitlements combined into a single cost & usage cockpit.
+          DataNaut shows who uses each licence you pay for – software, data, mobile plans and
+          cloud – checks every invoice against its contract and warns you before every notice date.
           {% endblocktrans %}
         </p>
         <p class="dn-small" style="margin-top:12px">
           {% blocktrans trimmed %}
-          Numbers and entities below are illustrative, but the structure reflects what a real
-          deployment looks like – by vendor, entity, desk and user.
+          The screenshot below uses demonstration data. The structure is the same as in a real
+          deployment: by vendor, legal entity, department and user.
           {% endblocktrans %}
         </p>
       </div>
       <aside class="dm-spec">
-        <span class="dm-spec-h">{% trans "Typical deployment:" %}</span>
+        <span class="dm-spec-h">{% trans "Typical client:" %}</span>
         <ul>
-          <li>{% trans "12+ vendors, 5–10 entities, 30+ desks." %}</li>
-          <li>{% trans "Direct feeds from contracts, invoices and entitlement files." %}</li>
-          <li>{% trans "Optional export into PowerBI / internal data warehouse." %}</li>
+          <li>{% trans "150 to 2,000 employees, one or more legal entities." %}</li>
+          <li>{% trans "10 to 50 vendors: software, data, mobile, cloud." %}</li>
+          <li>{% trans "Live in 4–6 weeks from contracts, invoices and user lists." %}</li>
         </ul>
         <div class="dn-cta-row" style="margin-top:20px">
           <a href="{% url 'contact' %}" class="dn-btn dn-btn-solid">{% trans "Book a live demo" %}</a>
-          <a href="{% url 'home' %}" class="dn-btn dn-btn-ghost">{% trans "Back to homepage" %}</a>
+          <a href="{% url 'roi_calculator' %}" class="dn-btn dn-btn-ghost">{% trans "Estimate your savings" %}</a>
         </div>
       </aside>
     </div>
@@ -59,17 +59,57 @@
   </div>
 </section>
 
+<section class="dn-section">
+  <div class="dn-shell">
+    <div class="dn-sec-head rv">
+      <div class="dn-eyebrow">{% trans "What is inside" %}</div>
+      <h2>{% trans "One platform for finance, IT and procurement" %}</h2>
+    </div>
+    <div class="dm-mods rv">
+      <div class="dm-mod">
+        <h3>{% trans "Vendors, contracts and invoices" %}</h3>
+        <p>{% trans "One register per legal entity and department, with contract files, renewal dates and notice periods." %}</p>
+      </div>
+      <div class="dm-mod">
+        <h3>{% trans "Unused licences" %}</h3>
+        <p>{% trans "Upload the vendor's usage export (for example Microsoft 365) and see every unused seat with its annual cost in EUR." %}</p>
+      </div>
+      <div class="dm-mod">
+        <h3>{% trans "Invoice checks" %}</h3>
+        <p>{% trans "Every invoice is checked against its contract: price increases, duplicates, licences billed for people who left." %}</p>
+      </div>
+      <div class="dm-mod">
+        <h3>{% trans "Renewal reminders" %}</h3>
+        <p>{% trans "E-mails to the contract owner 90, 60, 30, 14 and 7 days before the notice date." %}</p>
+      </div>
+      <div class="dm-mod">
+        <h3>{% trans "Access requests" %}</h3>
+        <p>{% trans "Employees request a licence, the line manager approves, then IT or procurement grants it." %}</p>
+      </div>
+      <div class="dm-mod">
+        <h3>{% trans "Reports and cost allocation" %}</h3>
+        <p>{% trans "Cost by department in EUR, exported to Excel. Each department head sees only their own department." %}</p>
+      </div>
+      <div class="dm-mod">
+        <h3>{% trans "Security" %}</h3>
+        <p>{% trans "Each client's data is kept separate. Two-factor sign-in or sign-in with your Microsoft account." %}</p>
+      </div>
+      <div class="dm-mod">
+        <h3>{% trans "For trading firms" %}</h3>
+        <p>{% trans "Monthly exchange declarations prepared from your user list. Switched off for other clients." %}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <div class="dn-band">
   <div class="dn-shell">
-    <h2>{% trans "Ready to plug in your own contracts & invoices?" %}</h2>
+    <h2>{% trans "Start with your three largest vendors" %}</h2>
     <p class="dn-lede">
-      {% blocktrans trimmed %}
-      Start with a focused Data Cost Assessment on a subset of vendors – typically 4–6 weeks from
-      data ingestion to first savings.
-      {% endblocktrans %}
+      {% trans "Send us the contracts, last invoices and user lists for three vendors. We come back with what you could stop paying for." %}
     </p>
     <div class="dn-cta-row">
-      <a href="{% url 'contact' %}" class="dn-btn dn-btn-solid dn-btn-lg">{% trans "Book a free assessment" %}</a>
+      <a href="{% url 'contact' %}" class="dn-btn dn-btn-solid dn-btn-lg">{% trans "Book a cost assessment" %}</a>
     </div>
   </div>
 </div>
@@ -83,6 +123,11 @@
 .dm-spec{border-top:3px solid var(--ink);padding-top:16px}
 .dm-spec-h{font-weight:600;font-size:.92rem}
 .dm-spec ul{margin:10px 0 0;padding-left:18px;color:var(--ink-2);display:flex;flex-direction:column;gap:6px}
+.dm-mods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 24px}
+@media(max-width:1000px){.dm-mods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dm-mod{border-top:2px solid var(--ink);padding-top:14px}
+.dm-mod h3{font-size:1.1rem;margin:0 0 8px}
+.dm-mod p{margin:0;color:var(--ink-2);font-size:.93rem}
 .dm-fallback{padding:48px 24px;text-align:center;background:var(--wash)}
 </style>
 {% endblock %}
