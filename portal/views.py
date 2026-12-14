@@ -39,7 +39,7 @@ from .models import (
     UserProfile,
 
 )
-from .forms import ContractUploadForm, InvoiceUploadForm, VendorCreateForm
+from .forms import ContractUploadForm, InvoiceUploadForm, VendorCreateForm, validate_upload
 from .reconcile import CHECKS as INVOICE_CHECKS, reconcile_invoices, summarise as summarise_findings
 
 User = get_user_model()
@@ -1326,6 +1326,8 @@ def contract_list(request):
     # --- Кой contract е избран за долния панел ---
     selected_contract = None
     selected_id = request.GET.get("selected")
+    if selected_id and not str(selected_id).isdigit():
+        selected_id = None
     if selected_id:
         try:
             selected_contract = (
@@ -1434,6 +1436,10 @@ def contract_list(request):
                 errors.append("If a notice date is set, end date is required.")
             if notice_date and end_date and notice_date > end_date:
                 errors.append("Notice date must be on or before contract end date.")
+            if start_date and end_date and end_date < start_date:
+                errors.append("End date must be on or after start date.")
+            if annual_value is not None and annual_value < 0:
+                errors.append("Annual value cannot be negative.")
 
             if errors:
                 for e in errors:
@@ -1622,6 +1628,10 @@ def contract_detail(request, pk):
             errors.append("If a notice date is set, end date is required.")
         if notice_date and end_date and notice_date > end_date:
             errors.append("Notice date must be on or before contract end date.")
+        if start_date and end_date and end_date < start_date:
+            errors.append("End date must be on or after start date.")
+        if annual_value is not None and annual_value < 0:
+            errors.append("Annual value cannot be negative.")
 
         if errors:
             for e in errors:
@@ -1792,6 +1802,12 @@ def invoice_detail(request, pk):
             invoice.period_end = period_end
             invoice.notes = notes
             if request.FILES.get("file"):
+                try:
+                    validate_upload(request.FILES["file"])
+                except Exception as e:
+                    for msg in getattr(e, "messages", [str(e)]):
+                        messages.error(request, msg)
+                    return redirect("portal:invoice_detail", pk=invoice.pk)
                 invoice.file = request.FILES["file"]
             invoice.save()
 
@@ -2263,6 +2279,13 @@ def invoice_list(request):
             except Exception as e:
                 errors.append(str(e))
 
+            upload_file = request.FILES.get("file")
+            if upload_file:
+                try:
+                    validate_upload(upload_file)
+                except Exception as e:
+                    errors.extend(getattr(e, "messages", [str(e)]))
+
             if errors:
                 for e in errors:
                     messages.error(request, e)
@@ -2305,7 +2328,7 @@ def invoice_list(request):
 
         # 2) ADD (modal) – няма selected
         else:
-            form = InvoiceUploadForm(request.POST, request.FILES)
+            form = InvoiceUploadForm(request.POST, request.FILES, owner=request.user)
             if form.is_valid():
                 invoice = form.save(owner=request.user)
 
@@ -2333,7 +2356,7 @@ def invoice_list(request):
             else:
                 add_form_has_errors = True
     else:
-        form = InvoiceUploadForm()
+        form = InvoiceUploadForm(owner=request.user)
 
     # -------------------------
     # GET (и POST с грешен Add form)
@@ -3234,6 +3257,15 @@ def users_list(request):
     # Inline SAVE (POST)
     # -------------------------
     if request.method == "POST":
+        # Only portal administrators may create or change user accounts:
+        # changing someone's e-mail would let you reset their password.
+        if not is_portal_admin(request.user):
+            messages.error(request, "Only portal administrators can create or edit users.")
+            return redirect("portal:users")
+
+        if request.POST.get("action") == "create":
+            return _create_portal_user(request)
+
         # we expect selected user id in POST
         raw_post_selected = (request.POST.get("selected") or "").strip()
         try:
@@ -3420,6 +3452,9 @@ def users_list(request):
             "selected_user": selected_user,
             "selected_services": selected_services,
             "audit_events": audit_events,  # NEW: подаваме към шаблона
+            "can_manage_users": is_portal_admin(request.user),
+            "cost_center_options": CostCenter.objects.order_by("code"),
+            "manager_options": User.objects.filter(is_active=True).order_by("username"),
         },
     )
 
@@ -3865,6 +3900,14 @@ def is_portal_admin(user) -> bool:
         return True
     return user.groups.filter(name="PortalAdmins").exists()
 
+def _safe_next(request, url, fallback):
+    """Only redirect back to this site; anything else goes to the fallback."""
+    from django.utils.http import url_has_allowed_host_and_scheme
+    if url and url_has_allowed_host_and_scheme(url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return url
+    return fallback
+
+
 def _get_acting_user(request):
     """
     Returns the effective user for provisioning actions.
@@ -3910,7 +3953,7 @@ def provisioning_acting_set(request):
     Sets the acting user (manage access for...) in session.
     POST: user_id, optional next
     """
-    next_url = request.POST.get("next") or request.META.get("HTTP_REFERER") or "portal:provisioning_hub"
+    next_url = _safe_next(request, request.POST.get("next") or request.META.get("HTTP_REFERER"), "portal:provisioning_hub")
     user_id = request.POST.get("user_id")
 
     if not user_id or not str(user_id).isdigit():
@@ -3934,7 +3977,7 @@ def provisioning_acting_clear(request):
     """
     Clears acting user (back to self).
     """
-    next_url = request.POST.get("next") or request.META.get("HTTP_REFERER") or "portal:provisioning_hub"
+    next_url = _safe_next(request, request.POST.get("next") or request.META.get("HTTP_REFERER"), "portal:provisioning_hub")
     request.session.pop(PROV_ACTING_SESSION_KEY, None)
     messages.info(request, "Managing access for: you.")
     return redirect(next_url)
@@ -4740,7 +4783,7 @@ def report_center(request):
     if active_view == "contracts_renewals":
         today = date.today()
 
-        qs = Contract.objects.select_related("vendor").all()
+        qs = Contract.objects.select_related("vendor").filter(owner=request.user)
 
         for c in qs:
             vendor = getattr(c, "vendor", None)
@@ -5983,3 +6026,131 @@ def invoice_checks(request):
         "checks": INVOICE_CHECKS,
     }
     return render(request, "portal/invoice_checks.html", context)
+
+
+# ----------
+# PROTECTED FILE DOWNLOADS
+# ----------
+
+_INLINE_TYPES = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
+
+
+def _serve_private_file(field_file):
+    """
+    Stream an uploaded contract/invoice file to its owner. PDFs and images
+    open in the browser; every other type is downloaded, never rendered.
+    """
+    import mimetypes
+    import os
+    from django.http import FileResponse
+
+    if not field_file:
+        raise Http404("No file.")
+    try:
+        fh = field_file.open("rb")
+    except (FileNotFoundError, OSError):
+        raise Http404("File not found.")
+    name = os.path.basename(field_file.name)
+    ext = os.path.splitext(name)[1].lower()
+    if ext in _INLINE_TYPES:
+        resp = FileResponse(fh, content_type=_INLINE_TYPES[ext], filename=name)
+    else:
+        ctype = mimetypes.guess_type(name)[0] or "application/octet-stream"
+        if ctype.startswith("text/html") or "svg" in ctype or "javascript" in ctype:
+            ctype = "application/octet-stream"
+        resp = FileResponse(fh, content_type=ctype, as_attachment=True, filename=name)
+    resp["X-Content-Type-Options"] = "nosniff"
+    resp["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    resp["Cache-Control"] = "private, no-store"
+    return resp
+
+
+@login_required
+def contract_file(request, pk):
+    contract = get_object_or_404(Contract, pk=pk, owner=request.user)
+    return _serve_private_file(contract.file)
+
+
+@login_required
+def invoice_file(request, pk):
+    invoice = get_object_or_404(Invoice, pk=pk, owner=request.user)
+    return _serve_private_file(invoice.file)
+
+
+# ----------
+# CREATE USER (portal admins)
+# ----------
+
+def _create_portal_user(request):
+    """
+    Create a user from the Users page and e-mail them a link to set their own
+    password. The administrator never sees or chooses the password.
+    """
+    from django.conf import settings as dj_settings
+    from django.core.mail import send_mail
+    from django.core.validators import validate_email
+    from django.core.exceptions import ValidationError
+
+    username = _as_str(request.POST.get("new_username")).strip()
+    email = _as_str(request.POST.get("new_email")).strip().lower()
+    full_name = _as_str(request.POST.get("new_full_name")).strip()
+    cost_center = CostCenter.objects.filter(pk=_as_str(request.POST.get("new_cost_center_id")) or 0).first()
+    manager = User.objects.filter(pk=_as_str(request.POST.get("new_manager_id")) or 0).first()
+
+    errors = []
+    if not username or not re.fullmatch(r"[\w.@+-]{2,150}", username):
+        errors.append("Username: 2–150 characters, letters, digits and . @ + - _ only.")
+    elif User.objects.filter(username__iexact=username).exists():
+        errors.append(f"Username '{username}' is already taken.")
+    try:
+        validate_email(email)
+    except ValidationError:
+        errors.append("Enter a valid e-mail address.")
+    else:
+        if User.objects.filter(email__iexact=email).exists():
+            errors.append(f"A user with e-mail {email} already exists.")
+    if errors:
+        for e in errors:
+            messages.error(request, e)
+        return redirect("portal:users")
+
+    with transaction.atomic():
+        user = User.objects.create_user(username=username, email=email)
+        user.set_unusable_password()
+        if full_name:
+            parts = full_name.split(" ", 1)
+            user.first_name = parts[0][:150]
+            user.last_name = (parts[1] if len(parts) > 1 else "")[:150]
+        user.save()
+        profile, _ = UserProfile.objects.get_or_create(user=user)
+        profile.full_name = full_name
+        profile.cost_center = cost_center
+        profile.manager = manager
+        profile.save()
+
+    _audit_log_event(
+        request=request, object_type="User", object_id=user.pk, action="create",
+        description=f"Created user '{username}' ({email}).",
+    )
+
+    site = getattr(dj_settings, "SITE_URL", "").rstrip("/")
+    reset_url = f"{site}{reverse('account_reset_password')}"
+    body = (
+        f"Hello{(' ' + full_name) if full_name else ''},\n\n"
+        f"{request.user.get_full_name() or request.user.username} has created a DataNaut portal account for you.\n\n"
+        f"Username: {username}\n\n"
+        f"To choose your password, open the link below and enter this e-mail address ({email}):\n"
+        f"{reset_url}\n\n"
+        f"Then sign in at {site}{reverse('portal_login')}\n\n"
+        f"— DataNaut"
+    )
+    try:
+        send_mail("Your DataNaut portal account", body, dj_settings.DEFAULT_FROM_EMAIL, [email], fail_silently=False)
+        messages.success(request, f"User '{username}' created. An invitation was e-mailed to {email}.")
+    except Exception:
+        messages.warning(
+            request,
+            f"User '{username}' created, but the invitation e-mail could not be sent. "
+            f"Ask them to use 'Forgot password?' on the sign-in page with {email}.",
+        )
+    return redirect(f"{reverse('portal:users')}?selected={user.pk}#user-details")

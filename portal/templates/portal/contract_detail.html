@@ -38,7 +38,7 @@
                         </a>
 
                         {% if contract.file %}
-                            <a href="{{ contract.file.url }}" target="_blank" rel="noopener"
+                            <a href="{% url 'portal:contract_file' contract.pk %}" target="_blank" rel="noopener"
                                class="btn btn-ghost btn-sm">
                                 Open contract document
                             </a>

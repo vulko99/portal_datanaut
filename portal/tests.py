@@ -191,3 +191,84 @@ class LoginThrottleTests(TestCase):
             self.client.post(url, {"username": "alice", "password": "wrong"})
         r = self.client.post(url, {"username": "alice", "password": "correct-horse-battery"})
         self.assertEqual(r.status_code, 302)
+
+
+class QaRegressionTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user("boss", "boss@example.com", "pw-123456789", is_staff=True)
+        self.alice = User.objects.create_user("alice", "alice@example.com", "pw-123456789")
+        self.bob = User.objects.create_user("bob", "bob@example.com", "pw-123456789")
+        self.vendor = Vendor.objects.create(name="Bloomberg")
+        self.bob_contract = Contract.objects.create(vendor=self.vendor, contract_name="Bob only", owner=self.bob, annual_value=Decimal("5"))
+
+    def test_cannot_link_invoice_to_someone_elses_contract(self):
+        self.client.force_login(self.alice)
+        self.client.post(reverse("portal:invoices"), {
+            "action": "create", "vendor": self.vendor.pk, "contract": self.bob_contract.pk,
+            "invoice_number": "X1", "invoice_date": "2026-03-01", "currency": "EUR", "total_amount": "1",
+        })
+        self.assertFalse(Invoice.objects.filter(invoice_number="X1").exists())
+
+    def test_html_upload_is_refused(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        self.client.force_login(self.alice)
+        self.client.post(reverse("portal:contracts"), {
+            "action": "create", "vendor": self.vendor.pk, "contract_name": "C", "currency": "EUR",
+            "file": SimpleUploadedFile("x.html", b"<script>alert(1)</script>", content_type="text/html"),
+        })
+        self.assertFalse(Contract.objects.filter(contract_name="C").exists())
+
+    def test_contract_files_only_for_owner(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        import shutil, tempfile
+        tmp = tempfile.mkdtemp()
+        try:
+            with self.settings(MEDIA_ROOT=tmp):
+                self.bob_contract.file = SimpleUploadedFile("b.pdf", b"%PDF-1.4")
+                self.bob_contract.save()
+                url = reverse("portal:contract_file", args=[self.bob_contract.pk])
+                self.client.force_login(self.alice)
+                self.assertEqual(self.client.get(url).status_code, 404)
+                self.client.force_login(self.bob)
+                r = self.client.get(url)
+                self.assertEqual(r.status_code, 200)
+                self.assertEqual(r["Content-Type"], "application/pdf")
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_contract_dates_and_value_validated(self):
+        self.client.force_login(self.alice)
+        self.client.post(reverse("portal:contracts"), {
+            "action": "create", "vendor": self.vendor.pk, "contract_name": "Bad", "currency": "EUR",
+            "annual_value": "-1", "start_date": "2026-12-31", "end_date": "2026-01-01",
+        })
+        self.assertFalse(Contract.objects.filter(contract_name="Bad").exists())
+
+    def test_only_admins_edit_users(self):
+        self.client.force_login(self.alice)
+        self.client.post(reverse("portal:users"), {"selected": self.bob.pk, "username": "bob", "email": "attacker@evil.test"})
+        self.bob.refresh_from_db()
+        self.assertEqual(self.bob.email, "bob@example.com")
+
+    def test_admin_creates_user_and_invite_is_sent(self):
+        self.client.force_login(self.admin)
+        with self.settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
+            self.client.post(reverse("portal:users"), {"action": "create", "new_username": "carol", "new_email": "carol@example.com", "new_full_name": "Carol Doe"})
+        carol = User.objects.get(username="carol")
+        self.assertFalse(carol.has_usable_password())
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("password", mail.outbox[0].body.lower())
+
+    def test_duplicate_vendor_name_refused(self):
+        self.client.force_login(self.alice)
+        self.client.post(reverse("portal:vendors"), {"name": "bloomberg", "vendor_type": "market_data"})
+        self.assertEqual(Vendor.objects.filter(name__iexact="bloomberg").count(), 1)
+
+    def test_bad_selected_param_is_not_a_server_error(self):
+        self.client.force_login(self.alice)
+        self.assertEqual(self.client.get(reverse("portal:contracts") + "?selected=abc").status_code, 200)
+
+    def test_renewals_report_only_shows_own_contracts(self):
+        self.client.force_login(self.alice)
+        r = self.client.get(reverse("portal:reports") + "?view=contracts_renewals")
+        self.assertNotContains(r, "Bob only")

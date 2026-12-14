@@ -112,7 +112,7 @@
                       </a>
                       {% if i.file %}
                         <div class="cell-muted small">
-                          <a href="{{ i.file.url }}" target="_blank" rel="noopener" class="link-inline">PDF</a>
+                          <a href="{% url 'portal:invoice_file' i.pk %}" target="_blank" rel="noopener" class="link-inline">PDF</a>
                         </div>
                       {% endif %}
                     </td>
@@ -377,7 +377,7 @@
                     {% if selected_invoice.file %}
                       <div class="form-text text-muted small">
                         Current:
-                        <a href="{{ selected_invoice.file.url }}" target="_blank" rel="noopener" class="link-inline">PDF</a>
+                        <a href="{% url 'portal:invoice_file' selected_invoice.pk %}" target="_blank" rel="noopener" class="link-inline">PDF</a>
                       </div>
                     {% endif %}
                   </div>

@@ -1097,14 +1097,14 @@
         </a>
 
         {% with request.resolver_match.url_name as current_view %}
-          {% if current_view == 'users' or current_view == 'usage_users' %}
+          {% if current_view == 'users' %}
             <button type="button"
                     class="btn-add btn-sm"
                     data-bs-toggle="modal"
                     data-bs-target="#addUserModal">
               + Add
             </button>
-          {% elif current_view == 'vendors' or current_view == 'usage_vendors' %}
+          {% elif current_view == 'vendors' %}
             <button type="button"
                     class="btn-add btn-sm"
                     data-bs-toggle="modal"
@@ -1118,14 +1118,22 @@
                     data-bs-target="#addServiceModal">
               + Add
             </button>
-          {% elif current_view == 'contracts' or current_view == 'usage_contract' %}
+          {% elif current_view == 'contracts' %}
             <button type="button"
                     class="btn-add btn-sm"
                     data-bs-toggle="modal"
                     data-bs-target="#addContractModal">
               + Add
             </button>
-          {% elif current_view == 'invoices' or current_view == 'usage_invoices' %}
+          {% elif current_view == 'usage_users' %}
+            <a class="btn-add btn-sm text-decoration-none" href="{% url 'portal:users' %}#add">+ Add</a>
+          {% elif current_view == 'usage_vendors' %}
+            <a class="btn-add btn-sm text-decoration-none" href="{% url 'portal:vendors' %}#add">+ Add</a>
+          {% elif current_view == 'usage_contract' %}
+            <a class="btn-add btn-sm text-decoration-none" href="{% url 'portal:contracts' %}#add">+ Add</a>
+          {% elif current_view == 'usage_invoices' %}
+            <a class="btn-add btn-sm text-decoration-none" href="{% url 'portal:invoices' %}#add">+ Add</a>
+          {% elif current_view == 'invoices' %}
             <button type="button"
                     id="globalAddButton"
                     class="btn-add btn-sm"
@@ -1168,5 +1176,13 @@
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"></script>
 {% block extra_js %}{% endblock %}
+<script>
+  // "+ Add" links from overview pages land here with #add: open the page's add dialog.
+  document.addEventListener("DOMContentLoaded", function () {
+    if (location.hash !== "#add" || !window.bootstrap) return;
+    var m = document.querySelector('.modal[id^="add"]');
+    if (m) { bootstrap.Modal.getOrCreateInstance(m).show(); history.replaceState(null, "", location.pathname + location.search); }
+  });
+</script>
 </body>
 </html>

@@ -95,6 +95,7 @@
           {% endif %}
         </div>
         <button type="submit" class="btn btn-go">{% trans "Sign in" %}</button>
+        <div class="mt-3 small"><a href="{% url 'account_reset_password' %}">{% trans "Forgot password?" %}</a></div>
       </form>
 
       {% get_providers as social_providers %}

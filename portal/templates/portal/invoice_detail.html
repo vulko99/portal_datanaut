@@ -35,7 +35,7 @@
 
                     {% if invoice.file %}
                         <div class="mt-3">
-                            <a href="{{ invoice.file.url }}" target="_blank" rel="noopener"
+                            <a href="{% url 'portal:invoice_file' invoice.pk %}" target="_blank" rel="noopener"
                                class="btn btn-ghost btn-sm">
                                 Open invoice PDF
                             </a>
