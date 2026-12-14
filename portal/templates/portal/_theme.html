@@ -188,4 +188,17 @@ input[type=number],input[type=date],select,textarea{background:#fff!important;bo
 *::-webkit-scrollbar-track{background:var(--dn-bg)}
 *::-webkit-scrollbar-thumb{background:#cfd4d9;border:2px solid var(--dn-bg)}
 *::-webkit-scrollbar-thumb:hover{background:#8a9097}
+
+  /* Mobile: logo + main navigation (sidebar is hidden below 992px) */
+  .dn-mobile-head{display:none}
+  @media (max-width:991px){
+    .dn-mobile-head{display:block;background:#fff;border-bottom:1px solid #e3e6e8}
+    .dn-mobile-brand{display:flex;align-items:center;gap:10px;padding:14px 16px 8px;text-decoration:none;color:#121212}
+    .dn-mobile-brand svg{width:28px;height:28px}
+    .dn-mobile-brand span{font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:1.2rem}
+    .dn-mobile-nav{display:flex;gap:4px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+    .dn-mobile-nav::-webkit-scrollbar{display:none}
+    .dn-mobile-nav a{flex:0 0 auto;padding:6px 10px;font-size:.85rem;color:#121212;text-decoration:none;border-bottom:2px solid transparent}
+    .dn-mobile-nav a.active{border-bottom-color:#e3120b;font-weight:600}
+  }
 </style>
