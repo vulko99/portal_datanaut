@@ -30,41 +30,57 @@
         <div class="dn-pb">
 
           {% if success %}
-            <div style="border:1px solid var(--sig-dim);background:rgba(76,201,232,.06);padding:22px 24px">
-              <h3 style="margin-bottom:10px" class="dn-sig">{% trans "Request received" %}</h3>
-              <p class="dn-small" style="margin:0">
-                {% trans "Thank you — we will come back to you within one business day. If it is urgent, email us directly and we will pick it up sooner." %}
-              </p>
+            <div class="ct-ok" role="status">
+              <h3>{% trans "Request received" %}</h3>
+              <p>{% trans "Thank you — we will come back to you within one business day. If it is urgent, email us directly and we will pick it up sooner." %}</p>
             </div>
           {% else %}
+            {% if errors %}<p class="ct-errsum" role="alert">{% trans "Please check the highlighted fields." %}</p>{% endif %}
             <form method="post" novalidate>
               {% csrf_token %}
 
-              <div class="dn-field">
-                <label for="id_name">{% trans "Name" %}</label>
-                <input type="text" id="id_name" name="name" required autocomplete="name">
+              <div class="ct-hp" aria-hidden="true">
+                <label for="id_website">Website</label>
+                <input type="text" id="id_website" name="website" tabindex="-1" autocomplete="off">
               </div>
 
-              <div class="dn-field">
+              <div class="dn-field{% if errors.name %} bad{% endif %}">
+                <label for="id_name">{% trans "Name" %}</label>
+                <input type="text" id="id_name" name="name" required autocomplete="name" maxlength="200" value="{{ data.name|default:'' }}">
+                {% if errors.name %}<span class="err">{{ errors.name }}</span>{% endif %}
+              </div>
+
+              <div class="dn-field{% if errors.company %} bad{% endif %}">
                 <label for="id_company">{% trans "Company" %}</label>
-                <input type="text" id="id_company" name="company" required autocomplete="organization">
+                <input type="text" id="id_company" name="company" required autocomplete="organization" maxlength="200" value="{{ data.company|default:'' }}">
+                {% if errors.company %}<span class="err">{{ errors.company }}</span>{% endif %}
               </div>
 
               <div class="dn-field">
                 <label for="id_role">{% trans "Role" %}</label>
-                <input type="text" id="id_role" name="role" autocomplete="organization-title"
+                <input type="text" id="id_role" name="role" autocomplete="organization-title" maxlength="200" value="{{ data.role|default:'' }}"
                        placeholder="{% trans 'CFO, procurement, market data manager…' %}">
               </div>
 
-              <div class="dn-field">
+              <div class="dn-field{% if errors.email %} bad{% endif %}">
                 <label for="id_email">{% trans "Work email" %}</label>
-                <input type="email" id="id_email" name="email" required autocomplete="email">
+                <input type="email" id="id_email" name="email" required autocomplete="email" value="{{ data.email|default:'' }}">
+                {% if errors.email %}<span class="err">{{ errors.email }}</span>{% endif %}
+              </div>
+
+              <div class="dn-field">
+                <label for="id_persona">{% trans "Which best describes you?" %}</label>
+                <select id="id_persona" name="persona">
+                  {% for value, label in persona_choices %}
+                    <option value="{{ value }}"{% if data.persona == value %} selected{% endif %}>{% trans label %}</option>
+                  {% endfor %}
+                </select>
               </div>
 
               <div class="dn-field">
                 <label for="id_message">{% trans "What is the situation?" %}</label>
-                <textarea id="id_message" name="message"
-                          placeholder="{% trans 'Renewal coming up, audit question, board asking about cost growth…' %}"></textarea>
+                <textarea id="id_message" name="message" maxlength="5000"
+                          placeholder="{% trans 'Renewal coming up, audit question, board asking about cost growth…' %}">{{ data.message|default:'' }}</textarea>
                 <span class="hint">{% trans "Naming one vendor and one problem makes the first reply far more useful." %}</span>
               </div>
 
@@ -81,11 +97,11 @@
         <div class="dn-panel">
           <div class="dn-ph"><h4>{% trans "Direct" %}</h4></div>
           <div class="dn-pb">
-            <p class="dn-small" style="margin:0 0 6px;color:var(--ash-2)">{% trans "Email" %}</p>
+            <p class="dn-small" style="margin:0 0 6px;color:var(--mute)">{% trans "Email" %}</p>
             <p style="margin:0 0 20px">
-              <a href="mailto:clients.datanaut@outlook.com" class="dn-mono dn-sig" style="font-size:.86rem">clients.datanaut@outlook.com</a>
+              <a href="mailto:clients.datanaut@outlook.com" class="ct-mail">clients.datanaut@outlook.com</a>
             </p>
-            <p class="dn-small" style="margin:0 0 6px;color:var(--ash-2)">{% trans "Based in" %}</p>
+            <p class="dn-small" style="margin:0 0 6px;color:var(--mute)">{% trans "Based in" %}</p>
             <p class="dn-small" style="margin:0">{% trans "Sofia, Bulgaria — working across EU time zones." %}</p>
           </div>
         </div>
@@ -123,4 +139,16 @@
   </div>
 </section>
 
+{% endblock %}
+
+
+{% block extra_head %}
+<style>
+.ct-ok{border-left:4px solid var(--ok);background:var(--ok-bg);padding:22px 24px}
+.ct-ok h3{color:var(--ok);margin:0 0 8px}
+.ct-ok p{margin:0;color:var(--ink-2)}
+.ct-errsum{border-left:4px solid var(--red);background:var(--red-bg);padding:12px 16px;margin:0 0 20px;font-weight:600;color:var(--red)}
+.ct-hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.ct-mail{font-weight:600;color:var(--ink);border-bottom:2px solid var(--red);text-decoration:none}
+</style>
 {% endblock %}

@@ -6,8 +6,16 @@ from datetime import datetime
 from django.conf import settings
 from django.core.mail import send_mail
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.utils.translation import gettext as _
+import logging
+
+from .models import ContactRequest
+
+logger = logging.getLogger(__name__)
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -43,37 +51,71 @@ def roi_calculator(request):
 
 def contact(request):
     """
-    Прост контакт / request demo – праща имейл и показва success съобщение.
+    Request demo / assessment form.
+    Every valid request is stored as a ContactRequest (visible in Django admin)
+    and an email notification is sent to CONTACT_NOTIFY_EMAIL.
     """
-    success = False
+    if request.GET.get("sent") == "1":
+        return render(request, "landing/contact.html", {"success": True})
+
+    data = {}
+    errors = {}
 
     if request.method == "POST":
-        name = request.POST.get("name", "").strip()
-        company = request.POST.get("company", "").strip()
-        role = request.POST.get("role", "").strip()
-        email = request.POST.get("email", "").strip()
-        message = request.POST.get("message", "").strip()
+        data = {k: request.POST.get(k, "").strip() for k in ("name", "company", "role", "email", "persona", "message")}
 
-        if name and company and email:
-            subject = f"[DataNaut demo] {name} – {company}"
+        # simple honeypot: real visitors never see or fill this field
+        if request.POST.get("website", "").strip():
+            return redirect(f"{request.path}?sent=1")
+
+        if not data["name"]:
+            errors["name"] = _("Please enter your name.")
+        if not data["company"]:
+            errors["company"] = _("Please enter your company.")
+        try:
+            validate_email(data["email"])
+        except ValidationError:
+            errors["email"] = _("Please enter a valid work email.")
+        valid_personas = {c[0] for c in ContactRequest.PERSONA_CHOICES}
+        if data["persona"] not in valid_personas:
+            data["persona"] = ContactRequest.PERSONA_OTHER
+
+        if not errors:
+            lead = ContactRequest.objects.create(
+                name=data["name"][:200],
+                company=data["company"][:200],
+                role=data["role"][:200],
+                email=data["email"],
+                message=data["message"][:5000],
+                persona=data["persona"],
+                source="website",
+            )
             body = (
-                f"Name: {name}\n"
-                f"Company: {company}\n"
-                f"Role: {role}\n"
-                f"Email: {email}\n\n"
-                f"Message:\n{message}"
+                f"Name: {lead.name}\n"
+                f"Company: {lead.company}\n"
+                f"Role: {lead.role}\n"
+                f"Email: {lead.email}\n"
+                f"Persona: {lead.get_persona_display()}\n\n"
+                f"Message:\n{lead.message}\n"
             )
+            try:
+                send_mail(
+                    f"[DataNaut] {lead.name} – {lead.company}",
+                    body,
+                    settings.DEFAULT_FROM_EMAIL,
+                    [settings.CONTACT_NOTIFY_EMAIL],
+                    fail_silently=False,
+                )
+            except Exception:  # the lead is already saved; never lose it because of SMTP
+                logger.exception("Contact notification email failed for lead %s", lead.pk)
+            return redirect(f"{request.path}?sent=1")
 
-            send_mail(
-                subject,
-                body,
-                getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@datanaut.local"),
-                [getattr(settings, "CONTACT_NOTIFY_EMAIL", "your.email@example.com")],
-                fail_silently=True,
-            )
-            success = True
-
-    return render(request, "landing/contact.html", {"success": success})
+    return render(request, "landing/contact.html", {
+        "success": False,
+        "data": data,
+        "errors": errors,
+        "persona_choices": ContactRequest.PERSONA_CHOICES,
+    })
 
 
 def for_trading_desks(request):

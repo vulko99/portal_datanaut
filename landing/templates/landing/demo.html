@@ -5,116 +5,84 @@
 
 {% block content %}
 
-<section class="hero-section hero-demo">
-  <div class="container">
-    <div class="row mb-4">
-      <div class="col-lg-7">
-        <h1 class="h2 fw-bold mb-3" style="animation: fadeInUp 0.8s ease-out;">
-          {% trans "DataNaut demo dashboard" %}
-        </h1>
-        <p class="lead mb-2" style="animation: fadeInUp 0.8s ease-out 0.2s backwards;">
+<div class="dn-phero">
+  <div class="dn-shell">
+    <div class="dm-head">
+      <div>
+        <div class="dn-eyebrow">{% trans "The platform" %}</div>
+        <h1>{% trans "DataNaut demo dashboard" %}</h1>
+        <p class="dn-lede" style="margin-top:16px">
           {% blocktrans trimmed %}
           Preview of how DataNaut can look as an internal platform: contracts, invoices and
           entitlements combined into a single cost & usage cockpit.
           {% endblocktrans %}
         </p>
-        <p class="mb-0" style="animation: fadeInUp 0.8s ease-out 0.4s backwards;">
+        <p class="dn-small" style="margin-top:12px">
           {% blocktrans trimmed %}
           Numbers and entities below are illustrative, but the structure reflects what a real
           deployment looks like – by vendor, entity, desk and user.
           {% endblocktrans %}
         </p>
       </div>
-      <div class="col-lg-5 mt-3 mt-lg-0 text-lg-end" style="animation: fadeInUp 0.8s ease-out 0.6s backwards;">
-        <div class="small text-muted mb-2">{% trans "Typical deployment:" %}</div>
-        <ul class="small text-muted mb-3" style="list-style-position: inside;">
+      <aside class="dm-spec">
+        <span class="dm-spec-h">{% trans "Typical deployment:" %}</span>
+        <ul>
           <li>{% trans "12+ vendors, 5–10 entities, 30+ desks." %}</li>
           <li>{% trans "Direct feeds from contracts, invoices and entitlement files." %}</li>
           <li>{% trans "Optional export into PowerBI / internal data warehouse." %}</li>
         </ul>
-        <a href="{% url 'contact' %}" class="btn btn-primary btn-sm me-2">{% trans "Book a live demo" %}</a>
-        <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">{% trans "Back to homepage" %}</a>
-      </div>
-    </div>
-
-    <!-- Screenshot of portal dashboard -->
-    <div class="demo-screenshot-wrap" style="animation: fadeInUp 0.8s ease-out 0.8s backwards;">
-      <img src="{% static 'landing/dashboard-screenshot.png' %}"
-           alt="{% trans 'DataNaut portal dashboard' %}"
-           class="img-fluid rounded shadow-sm w-100"
-           style="max-width: 100%; border: 1px solid rgba(148, 163, 184, 0.25);"
-           onerror="this.style.display='none'; document.getElementById('demo-screenshot-fallback').style.display='block';">
-      <div id="demo-screenshot-fallback" class="demo-screenshot-fallback" style="display: none;">
-        <div class="demo-screenshot-placeholder">
-          <p class="mb-2 text-muted">{% trans "Dashboard preview unavailable" %}</p>
-          <p class="small text-muted mb-0">
-            {% blocktrans trimmed %}
-            The screenshot could not be loaded. Book a live walkthrough and we will show you the
-            portal running against real data instead.
-            {% endblocktrans %}
-          </p>
+        <div class="dn-cta-row" style="margin-top:20px">
+          <a href="{% url 'contact' %}" class="dn-btn dn-btn-solid">{% trans "Book a live demo" %}</a>
+          <a href="{% url 'home' %}" class="dn-btn dn-btn-ghost">{% trans "Back to homepage" %}</a>
         </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<section class="dn-section" style="padding-top:0">
+  <div class="dn-shell">
+    <div class="dn-shot">
+      <div class="dn-shot-bar"><i></i><i></i><i></i><span>{% trans "DataNaut portal — cost &amp; usage overview" %}</span></div>
+      <img src="{% static 'landing/dashboard-screenshot.png' %}" alt="{% trans 'DataNaut portal dashboard' %}" width="3408" height="1302"
+           onerror="this.style.display='none';document.getElementById('dm-fallback').hidden=false;">
+      <div id="dm-fallback" class="dm-fallback" hidden>
+        <p><b>{% trans "Dashboard preview unavailable" %}</b></p>
+        <p class="dn-small">
+          {% blocktrans trimmed %}
+          The screenshot could not be loaded. Book a live walkthrough and we will show you the
+          portal running against real data instead.
+          {% endblocktrans %}
+        </p>
       </div>
     </div>
-
   </div>
 </section>
 
-<section class="demo-cta-strip bg-light">
-  <div class="container text-center">
-    <h2 class="h4 fw-bold mb-2">{% trans "Ready to plug in your own contracts & invoices?" %}</h2>
-    <p class="text-muted mb-3">
+<div class="dn-band">
+  <div class="dn-shell">
+    <h2>{% trans "Ready to plug in your own contracts & invoices?" %}</h2>
+    <p class="dn-lede">
       {% blocktrans trimmed %}
       Start with a focused Data Cost Assessment on a subset of vendors – typically 4–6 weeks from
       data ingestion to first savings.
       {% endblocktrans %}
     </p>
-    <a href="{% url 'contact' %}" class="btn btn-primary btn-lg px-4">{% trans "Book a free assessment" %}</a>
+    <div class="dn-cta-row">
+      <a href="{% url 'contact' %}" class="dn-btn dn-btn-solid dn-btn-lg">{% trans "Book a free assessment" %}</a>
+    </div>
   </div>
-</section>
+</div>
 
+{% endblock %}
+
+{% block extra_head %}
 <style>
-  :root {
-    --dn-text: #e5e7eb;
-    --dn-text-strong: #f9fafb;
-    --dn-muted: #9ca3af;
-  }
-  .hero-demo {
-    padding-top: 96px;
-    padding-bottom: 72px;
-    color: var(--dn-text);
-  }
-  .hero-demo h1 { color: var(--dn-text-strong); }
-  .hero-demo .lead { color: var(--dn-text); }
-  .hero-demo p, .hero-demo li { color: #d1d5db; }
-  .hero-demo .text-muted { color: var(--dn-muted) !important; }
-  .demo-cta-strip {
-    padding: 56px 0 80px;
-    border-top: 1px solid #e5e7eb;
-  }
-  .demo-screenshot-placeholder {
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 3rem 2rem;
-    background: #f1f5f9;
-    border: 1px dashed rgba(148, 163, 184, 0.5);
-    border-radius: 12px;
-    color: #475569;
-  }
-  .demo-screenshot-placeholder code {
-    font-size: 0.85em;
-    background: #e2e8f0;
-    padding: 0.15em 0.4em;
-    border-radius: 4px;
-  }
-  @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @media (max-width: 991.98px) {
-    .hero-demo { padding-top: 80px; padding-bottom: 56px; }
-    .demo-cta-strip { padding: 40px 0 56px; }
-  }
+.dm-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(28px,5vw,72px);align-items:end}
+@media(max-width:960px){.dm-head{grid-template-columns:1fr}}
+.dm-spec{border-top:3px solid var(--ink);padding-top:16px}
+.dm-spec-h{font-weight:600;font-size:.92rem}
+.dm-spec ul{margin:10px 0 0;padding-left:18px;color:var(--ink-2);display:flex;flex-direction:column;gap:6px}
+.dm-fallback{padding:48px 24px;text-align:center;background:var(--wash)}
 </style>
-
 {% endblock %}
