@@ -1,0 +1,54 @@
+{% load portal_extras %}
+{# Expects: findings, next_url; optional show_invoice (bool) #}
+<div class="table-responsive">
+  <table class="table table-sm align-middle mb-0 dn-findings">
+    <thead>
+      <tr>
+        <th style="width:92px">Severity</th>
+        {% if show_invoice %}<th>Invoice</th>{% endif %}
+        <th>Check</th>
+        <th class="text-end" style="width:150px">At risk</th>
+        <th class="text-end" style="width:210px"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in findings %}
+        <tr class="{% if f.dismissed %}is-dismissed{% endif %}">
+          <td><span class="dn-sev dn-sev-{{ f.severity }}">{{ f.severity|capfirst }}</span></td>
+          {% if show_invoice %}
+            <td>
+              <a class="link-inline" href="{% url 'portal:invoice_detail' f.invoice.pk %}">{{ f.invoice.invoice_number }}</a>
+              <div class="small text-muted">{{ f.invoice.vendor.name }} · {{ f.invoice.invoice_date|date:"d M Y" }}</div>
+            </td>
+          {% endif %}
+          <td>
+            <div class="fw-semibold">{{ f.title }}</div>
+            <div class="small text-muted">{{ f.detail }}</div>
+            {% if f.dismissed %}
+              <div class="small mt-1"><strong>Reviewed</strong>{% if f.dismissal_note %}: {{ f.dismissal_note }}{% endif %}</div>
+            {% endif %}
+          </td>
+          <td class="text-end text-nowrap">
+            {% if f.amount %}{{ f.currency }} {{ f.amount|amount }}{% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <form method="post" action="{% url 'portal:invoice_checks' %}" class="d-flex gap-1 justify-content-end">
+              {% csrf_token %}
+              <input type="hidden" name="invoice_id" value="{{ f.invoice.pk }}">
+              <input type="hidden" name="code" value="{{ f.code }}">
+              <input type="hidden" name="next" value="{{ next_url }}">
+              {% if f.dismissed %}
+                <input type="hidden" name="action" value="restore">
+                <button class="btn btn-ghost btn-sm" type="submit">Reopen</button>
+              {% else %}
+                <input type="hidden" name="action" value="dismiss">
+                <input type="text" name="note" class="form-control form-control-sm" placeholder="Note (optional)" maxlength="500" style="max-width:130px">
+                <button class="btn btn-ghost btn-sm text-nowrap" type="submit" title="Mark as reviewed – it will no longer count as an open issue">Reviewed</button>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

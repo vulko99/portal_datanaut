@@ -60,7 +60,7 @@
                 —
               {% endif %}
             </div>
-            <div class="metric-tagline">Amounts shown in EUR equivalent.</div>
+            <div class="metric-tagline">In EUR{% if fx_label %}, converted at {{ fx_label }}{% endif %}.{% if unconverted_currencies %} Excluded (no FX rate): {{ unconverted_currencies|join:", " }}.{% endif %}</div>
             <div class="metric-sub">
               {% if hero_spend_change_pct is not None %}
                 {% if hero_spend_change_pct > 0 %}+{% endif %}
@@ -103,57 +103,54 @@
           </div>
 
           <div class="dash-metric">
-            <div class="metric-label">Dormant licence exposure</div>
+            <div class="metric-label">Licence clean-up</div>
             <div class="metric-value">
-              {% if kpi_dormant_exposure %}
-                {{ kpi_dormant_exposure|money }}
-              {% else %}
-                —
-              {% endif %}
+              {% if kpi_leavers.cost %}{{ kpi_leavers.cost|money }}<span class="small text-muted"> / year</span>{% else %}{{ kpi_leavers.count }}{% endif %}
             </div>
             <div class="metric-sub">
-              Estimated exposure from dormant / underused access in scope.
+              {% if kpi_leavers.count %}
+                {{ kpi_leavers.count }} assignment{{ kpi_leavers.count|pluralize }} held by deactivated users{% if kpi_leavers.named %}, {{ kpi_leavers.named }} named-user licence{{ kpi_leavers.named|pluralize }}{% endif %}.
+              {% else %}
+                No access held by deactivated users.
+              {% endif %}
+              {% if kpi_overlap.users %}
+                <br>{{ kpi_overlap.users }} user{{ kpi_overlap.users|pluralize }} with overlapping terminals / analytics{% if kpi_overlap.cost %} ({{ kpi_overlap.cost|money }} a year){% endif %}.
+              {% endif %}
             </div>
             <div class="metric-tagline">
-              Derived from usage signals (last 60–90 days).
+              {% if kpi_leavers.unpriced %}{{ kpi_leavers.unpriced }} licence{{ kpi_leavers.unpriced|pluralize }} without a price.{% else %}Priced from your latest invoiced unit prices.{% endif %}
+              {% if kpi_overlap.users %}Overlaps need a desk review.{% endif %}
             </div>
           </div>
 
           <div class="dash-metric">
-            <div class="metric-label">Duplicate coverage exposure</div>
+            <div class="metric-label">Invoice issues</div>
             <div class="metric-value">
-              {% if kpi_duplicate_exposure %}
-                {{ kpi_duplicate_exposure|money }}
-              {% else %}
-                —
-              {% endif %}
+              <a href="{% url 'portal:invoice_checks' %}" class="text-reset text-decoration-none">{{ kpi_invoice_issues.count }}</a>
             </div>
             <div class="metric-sub">
-              Estimated redundancy from overlapping vendor coverage.
+              {% if kpi_invoice_issues.count %}
+                {{ kpi_invoice_issues.high }} high priority ·
+                {{ kpi_invoice_issues.at_risk_eur|money }} at risk.
+              {% else %}
+                All invoices match their contracts.
+              {% endif %}
             </div>
             <div class="metric-tagline">
-              Derived from desk-level overlap signals.
+              <a href="{% url 'portal:invoice_checks' %}">Review invoice checks →</a>
             </div>
           </div>
 
           <div class="dash-metric">
-            <div class="metric-label">Estimated optimisation potential</div>
+            <div class="metric-label">Identified savings</div>
             <div class="metric-value">
-              {% if kpi_est_optimisation_pct %}
-                {{ kpi_est_optimisation_pct|floatformat:1 }}%
-              {% else %}
-                —
-              {% endif %}
+              {% if kpi_identified_savings %}{{ kpi_identified_savings|money }}{% else %}—{% endif %}
             </div>
             <div class="metric-sub">
-              {% if kpi_est_optimisation_amount %}
-                Indicative saving: {{ kpi_est_optimisation_amount|money }}
-              {% else %}
-                Indicative saving: —
-              {% endif %}
+              {% if kpi_identified_pct %}{{ kpi_identified_pct|floatformat:1 }}% of 12-month spend.{% else %}Nothing identified yet.{% endif %}
             </div>
             <div class="metric-tagline">
-              (Dormant + duplicate exposure) ÷ total spend.
+              Leaver licences (per year) + invoice amounts at risk. Overlaps not included until reviewed.
             </div>
           </div>
 

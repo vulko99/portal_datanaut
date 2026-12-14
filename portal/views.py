@@ -40,6 +40,7 @@ from .models import (
 
 )
 from .forms import ContractUploadForm, InvoiceUploadForm, VendorCreateForm
+from .reconcile import CHECKS as INVOICE_CHECKS, reconcile_invoices, summarise as summarise_findings
 
 User = get_user_model()
 
@@ -1012,6 +1013,7 @@ from django.db.models import Sum
 from django.shortcuts import render
 
 from .kpi import compute_dashboard_kpis
+from .fx import rates_label, to_eur
 from .models import Contract, Invoice, Vendor
 
 # ако helper-ът не е в този файл, импортни го от utils
@@ -1046,6 +1048,8 @@ def dashboard(request):
     chart_spend_vendor_labels: list[str] = []
     chart_spend_vendor_values: list[float] = []
     vendor_spend_rows: list[dict] = []
+    unconverted_currencies: set[str] = set()
+    used_currencies: set[str] = set()
 
     if amount_field and date_field:
         base_qs = Invoice.objects.filter(owner=user)
@@ -1064,11 +1068,21 @@ def dashboard(request):
         }
         prev12_qs = base_qs.filter(**prev12_filter)
 
-        hero_total_spend = (
-            last12_qs.aggregate(total=Sum(amount_field))["total"]
-            or Decimal("0")
-        )
-        prev_total = prev12_qs.aggregate(total=Sum(amount_field))["total"]
+        # Totals in EUR: each invoice is converted at the configured FX rate.
+        # Invoices in a currency without a rate are left out and counted.
+        def _eur_total(qs):
+            total = Decimal("0")
+            for amt, ccy in qs.values_list(amount_field, "currency"):
+                used_currencies.add((ccy or "EUR").upper())
+                eur = to_eur(amt or Decimal("0"), ccy)
+                if eur is None:
+                    unconverted_currencies.add((ccy or "").upper())
+                    continue
+                total += eur
+            return total
+
+        hero_total_spend = _eur_total(last12_qs)
+        prev_total = _eur_total(prev12_qs) if prev12_qs.exists() else None
 
         if prev_total not in (None, 0, Decimal("0")):
             hero_spend_change_pct = (
@@ -1091,9 +1105,9 @@ def dashboard(request):
             q = ((dt.month - 1) // 3) + 1
             q_label = f"{dt.year}-Q{q}"
 
-            amount = getattr(inv, amount_field, None) or Decimal("0")
-            if not isinstance(amount, Decimal):
-                amount = Decimal(str(amount))
+            amount = to_eur(getattr(inv, amount_field, None) or Decimal("0"), inv.currency)
+            if amount is None:
+                continue
 
             quarter_buckets[q_label] += amount
 
@@ -1218,6 +1232,8 @@ def dashboard(request):
         # доп. инфо
         "last_12m_start": last_12m_start,
         "today": today,
+        "fx_label": rates_label(used_currencies),
+        "unconverted_currencies": sorted(c for c in unconverted_currencies if c),
     }
 
     # ==========================================================
@@ -1809,6 +1825,7 @@ def invoice_detail(request, pk):
         "service_breakdown": service_breakdown,
         "vendors": Vendor.objects.all().order_by("name"),
         "contracts": Contract.objects.filter(owner=request.user).select_related("vendor").order_by("contract_name"),
+        "findings": reconcile_invoices(owner=request.user, invoice_ids=[invoice.pk]),
     }
     return render(request, "portal/invoice_detail.html", context)
 
@@ -5904,3 +5921,65 @@ def user_detail(request, pk: int):
     rows = request.GET.get("rows", "50")
     page = request.GET.get("page", "1")
     return redirect(f"/en/portal/users/?page={page}&rows={rows}&show_closed={show_closed}&selected={pk}#user-details")
+
+
+# ----------
+# INVOICE CHECKS (reconciliation)
+# ----------
+
+@login_required
+def invoice_checks(request):
+    """
+    All reconciliation findings for the user's invoices, with the option to
+    dismiss a finding after review (and to restore it).
+    """
+    from .models import InvoiceCheckDismissal
+
+    if request.method == "POST":
+        invoice = get_object_or_404(Invoice, pk=request.POST.get("invoice_id"), owner=request.user)
+        code = (request.POST.get("code") or "").strip()
+        action = request.POST.get("action")
+        if code in INVOICE_CHECKS:
+            if action == "dismiss":
+                note = (request.POST.get("note") or "").strip()[:500]
+                InvoiceCheckDismissal.objects.update_or_create(
+                    invoice=invoice, code=code,
+                    defaults={"note": note, "dismissed_by": request.user},
+                )
+                _audit_log_event(
+                    request=request, object_type="Invoice", object_id=invoice.pk, action="update",
+                    description=f"Invoice check marked as reviewed: {INVOICE_CHECKS[code]}" + (f" – {note}" if note else ""),
+                )
+                messages.success(request, f"Marked as reviewed: {INVOICE_CHECKS[code]} on invoice {invoice.invoice_number}.")
+            elif action == "restore":
+                InvoiceCheckDismissal.objects.filter(invoice=invoice, code=code).delete()
+                _audit_log_event(
+                    request=request, object_type="Invoice", object_id=invoice.pk, action="update",
+                    description=f"Invoice check reopened: {INVOICE_CHECKS[code]}",
+                )
+                messages.success(request, f"Reopened: {INVOICE_CHECKS[code]} on invoice {invoice.invoice_number}.")
+        nxt = request.POST.get("next") or ""
+        if nxt.startswith("/portal/"):
+            return redirect(nxt)
+        return redirect("portal:invoice_checks")
+
+    findings = reconcile_invoices(owner=request.user)
+    summary = summarise_findings(findings)
+
+    severity = request.GET.get("severity", "")
+    show = request.GET.get("show", "open")
+    visible = findings
+    if show != "all":
+        visible = [f for f in visible if not f.dismissed]
+    if severity in ("high", "medium", "low"):
+        visible = [f for f in visible if f.severity == severity]
+
+    context = {
+        "findings": visible,
+        "summary": summary,
+        "severity": severity,
+        "show": show,
+        "invoices_checked": Invoice.objects.filter(owner=request.user).count(),
+        "checks": INVOICE_CHECKS,
+    }
+    return render(request, "portal/invoice_checks.html", context)

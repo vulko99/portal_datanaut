@@ -31,3 +31,6 @@ media/
 .secret_key
 *.sqlite3.bak
 *.bak
+
+# Local backups (python manage.py backup_data)
+backups/

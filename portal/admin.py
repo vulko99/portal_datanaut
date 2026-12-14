@@ -8,6 +8,8 @@ from .models import (
     Contract,
     Invoice,
     InvoiceLine,
+    InvoiceCheckDismissal,
+    RenewalReminder,
 )
 
 
@@ -90,3 +92,17 @@ class InvoiceLineAdmin(admin.ModelAdmin):
     list_filter = ("currency", "cost_center", "service")
     search_fields = ("description", "invoice__invoice_number", "service__name", "user__username")
     autocomplete_fields = ("invoice", "service", "cost_center", "user")
+
+
+@admin.register(InvoiceCheckDismissal)
+class InvoiceCheckDismissalAdmin(admin.ModelAdmin):
+    list_display = ("invoice", "code", "note", "dismissed_by", "created_at")
+    list_filter = ("code",)
+    search_fields = ("invoice__invoice_number", "note")
+
+
+@admin.register(RenewalReminder)
+class RenewalReminderAdmin(admin.ModelAdmin):
+    list_display = ("contract", "kind", "deadline", "days_before", "sent_to", "sent_at")
+    list_filter = ("kind", "days_before")
+    search_fields = ("contract__contract_name", "sent_to")
