@@ -1,0 +1,90 @@
+{% extends "portal/base_portal.html" %}
+{% load portal_extras %}
+
+{% block title_suffix %} · Cost allocation{% endblock %}
+
+{% block content %}
+<style>
+  .dn-bar{height:6px;background:#e9ecef;min-width:80px}
+  .dn-bar span{display:block;height:6px;background:#2e6f8e}
+  .dn-unalloc td{color:#a10e08}
+  .dn-presets a{margin-right:10px}
+</style>
+<div class="row g-3">
+  <div class="col-12">
+    <div class="portal-card">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+        <div class="section-header mb-0">
+          <div class="section-eyebrow">Finance</div>
+          <h1 class="section-title mb-0">Cost allocation by cost center</h1>
+          <p class="section-subtitle mb-0">
+            Invoices dated {{ r.start|date:"d M Y" }} – {{ r.end|date:"d M Y" }}, in EUR, allocated to cost centers.
+            Each amount uses the most specific rule available; the rule is shown so finance can follow it.
+          </p>
+        </div>
+        <a class="btn-add dn-keep" href="{% url 'portal:chargeback_export' %}?from={{ r.start|date:'Y-m' }}&to={{ r.end|date:'Y-m' }}">Export Excel for finance</a>
+      </div>
+      <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+        <label class="small">From <input type="month" name="from" value="{{ r.start|date:'Y-m' }}" class="form-control form-control-sm d-inline-block" style="width:auto"></label>
+        <label class="small">to <input type="month" name="to" value="{{ r.end|date:'Y-m' }}" class="form-control form-control-sm d-inline-block" style="width:auto"></label>
+        <button class="btn btn-ghost btn-sm" type="submit">Show</button>
+        <span class="dn-presets small ms-2">{% for label, s, e in presets %}<a class="link-inline" href="?from={{ s|date:'Y-m' }}&to={{ e|date:'Y-m' }}">{{ label }}</a>{% endfor %}</span>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="portal-card">
+      <div class="d-flex flex-wrap gap-5 mb-3">
+        <div><div class="metric-label">Total</div><div class="metric-value">{{ r.total|money }}</div><div class="small text-muted">{{ r.invoice_count }} invoice{{ r.invoice_count|pluralize }}</div></div>
+        <div><div class="metric-label">Allocated</div><div class="metric-value">{% if r.allocated_pct is not None %}{{ r.allocated_pct|floatformat:1 }}%{% else %}—{% endif %}</div><div class="small text-muted">{{ r.allocated|money }}</div></div>
+      </div>
+
+      {% if r.rows %}
+      <div class="table-responsive">
+        <table class="portal-table align-middle">
+          <thead><tr><th>Cost center</th><th>Business unit</th><th class="text-end">Amount</th><th style="width:16%">Share</th><th>Main vendors</th><th>Rules used</th></tr></thead>
+          <tbody>
+          {% for row in r.rows %}
+            <tr class="{% if not row.cost_center %}dn-unalloc{% endif %}">
+              <td>{% if row.cost_center %}<strong>{{ row.cost_center.code }}</strong> {{ row.cost_center.name }}{% else %}<strong>Unallocated</strong>{% endif %}</td>
+              <td>{{ row.cost_center.business_unit|default:"" }}</td>
+              <td class="text-end">{{ row.total|money }}</td>
+              <td><div class="d-flex align-items-center gap-2"><div class="dn-bar flex-grow-1"><span style="width:{{ row.share|floatformat:0 }}%"></span></div><span class="small">{{ row.share|floatformat:1 }}%</span></div></td>
+              <td class="small">{% for v, a in row.vendors|slice:":3" %}{{ v }} {{ a|money }}{% if not forloop.last %} · {% endif %}{% endfor %}</td>
+              <td class="small text-muted">{% for m, a in row.methods %}{{ m }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="text-muted mb-0">No invoices in this period.</p>
+      {% endif %}
+
+      {% if r.skipped %}
+        <div class="alert alert-warning mt-3 mb-0 small">Not included (no exchange rate): {{ r.skipped|join:"; " }}. Add the rate to FX_RATES_TO_EUR.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if r.unallocated %}
+  <div class="col-12">
+    <div class="portal-card">
+      <h2 class="h5 mb-1">Why some costs are unallocated</h2>
+      <p class="portal-card-muted small mb-3">Give the users a cost center (Users), assign licences, set an allocation split on the service (e.g. “60% Trading / 40% Research”) or an owning cost center on the contract.</p>
+      <div class="table-responsive">
+        <table class="portal-table align-middle">
+          <thead><tr><th>Invoice</th><th>Vendor</th><th>Service</th><th class="text-end">Amount</th><th>Reason</th></tr></thead>
+          <tbody>
+          {% for a in r.unallocated %}
+            <tr><td><a class="link-inline" href="{% url 'portal:invoice_detail' a.invoice.pk %}">{{ a.invoice.invoice_number }}</a> <span class="text-muted small">{{ a.invoice.invoice_date|date:"d M Y" }}</span></td><td>{{ a.vendor }}</td><td>{{ a.service|default:"—" }}</td><td class="text-end">{{ a.amount|money }}</td><td class="small">{{ a.note }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
