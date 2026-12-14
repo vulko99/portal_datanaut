@@ -70,10 +70,17 @@ class ThrottledLoginMixin:
 class PortalAuthenticationForm(ThrottledLoginMixin, AuthenticationForm):
     def confirm_login_allowed(self, user):
         super().confirm_login_allowed(user)
+        from .models import UserProfile
+        profile = UserProfile.all_objects.select_related("organization").filter(user=user).first()
+        org = profile.organization if profile else None
+        if org is not None and org.sso_only and not user.is_superuser:
+            raise ValidationError(
+                "%(org)s signs in with Microsoft only. Use the “Sign in with Microsoft” button.",
+                code="sso_only", params={"org": org.name},
+            )
         host_org = getattr(self.request, "host_organization", None)
         if host_org is None:
             return
-        from .models import UserProfile
         if not UserProfile.all_objects.filter(user=user, organization=host_org).exists():
             # Same message as a wrong password: do not reveal that the account exists elsewhere.
             raise ValidationError(self.error_messages["invalid_login"], code="invalid_login",

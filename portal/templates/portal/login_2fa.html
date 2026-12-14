@@ -1,0 +1,24 @@
+{% extends "portal/login.html" %}
+{% load i18n %}
+{% block auth %}
+      <h1>{% trans "Enter your code" %}</h1>
+      <p class="sub">{% blocktrans %}Open the authenticator app on your phone and enter the 6-digit code for DataNaut ({{ username }}).{% endblocktrans %}</p>
+
+      {% if error %}
+        <ul class="errorlist" role="alert"><li>{{ error }}</li></ul>
+      {% endif %}
+
+      <form method="post" action="">
+        {% csrf_token %}
+        <div class="fld">
+          <label for="id_code">{% trans "Code" %}</label>
+          <input type="text" name="code" id="id_code" inputmode="numeric" autocomplete="one-time-code" autofocus required maxlength="16" placeholder="123456">
+        </div>
+        <button type="submit" class="btn btn-go">{% trans "Verify" %}</button>
+      </form>
+
+      <p class="foot">
+        {% trans "No phone at hand? Enter one of your recovery codes instead (for example abcde-fghjk)." %}
+        <br><a href="{% url 'portal_login' %}">← {% trans "Back to sign in" %}</a>
+      </p>
+{% endblock %}

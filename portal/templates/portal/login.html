@@ -69,9 +69,13 @@
 
   <main class="lg-main">
     <div class="lg-form">
+      {% block auth %}
       <h1>{% trans "Sign in to your account" %}</h1>
       <p class="sub">{% if host_organization %}{{ host_organization.name }} · {% endif %}{% trans "Client portal" %}</p>
 
+      {% if messages %}
+        <ul class="errorlist" role="alert">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>
+      {% endif %}
       {% if form.non_field_errors %}
         <ul class="errorlist" role="alert">
           {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
@@ -98,18 +102,21 @@
         <div class="mt-3 small"><a href="{% url 'account_reset_password' %}">{% trans "Forgot password?" %}</a></div>
       </form>
 
-      {% get_providers as social_providers %}
-      {% if social_providers %}
-        <div class="divider"><span>{% trans "Or sign in with" %}</span></div>
-        {% for provider in social_providers %}
-          <a href="{% provider_login_url provider.id process='login' %}" class="btn btn-sso">{{ provider.name }} SSO</a>
-        {% endfor %}
+      {% if microsoft_sso %}
+        <div class="divider"><span>{% trans "or" %}</span></div>
+        <form method="post" action="{% provider_login_url 'microsoft' process='login' next=request.GET.next %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sso">
+            <svg viewBox="0 0 21 21" width="16" height="16" aria-hidden="true" style="vertical-align:-2px;margin-right:8px"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>{% trans "Sign in with Microsoft" %}
+          </button>
+        </form>
       {% endif %}
 
       <p class="foot">
         {% trans "If you don't have an account, contact your DataNaut administrator." %}
         <br><a href="/">← datanaut.space</a>
       </p>
+      {% endblock %}
     </div>
   </main>
 </div>

@@ -396,6 +396,8 @@ class TenancyAndRoleTests(OrgTestCase):
         self.client.force_login(staff)
         self.assertNotEqual(self.client.get(reverse("admin:index")).status_code, 200)
         su = User.objects.create_superuser("root", "root@example.com", "pw-123456789")
+        from .models import TwoFactorDevice
+        TwoFactorDevice.objects.create(user=su, secret="JBSWY3DPEHPK3PXP")
         self.client.force_login(su)
         self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
 
@@ -443,3 +445,260 @@ class ClientDomainTests(OrgTestCase):
         self.client.post(reverse("portal:users"), {"action": "create", "new_username": "carol", "new_email": "carol@example.com"},
                          HTTP_HOST="acme.datanaut.space")
         self.assertIn("https://acme.datanaut.space/", mail.outbox[0].body)
+
+
+TOTP_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"  # base32 of "12345678901234567890" (RFC 6238 test key)
+
+
+class TwoFactorTests(OrgTestCase):
+    def setUp(self):
+        super().setUp()
+        from django.core.cache import cache
+        cache.clear()
+        self.ann = make_user("ann", "ann@example.com", "pw-123456789", role="admin")
+        self.ben = make_user("ben", "ben@example.com", "pw-123456789", role="editor")
+
+    def code(self, offset=0):
+        from . import twofactor
+        return twofactor.code_at(TOTP_SECRET, twofactor.current_step() + offset)
+
+    def add_device(self, user):
+        from .models import TwoFactorDevice
+        return TwoFactorDevice.objects.create(user=user, secret=TOTP_SECRET)
+
+    def password_login(self, username="ann"):
+        return self.client.post(reverse("portal_login"), {"username": username, "password": "pw-123456789"})
+
+    def test_rfc6238_vectors(self):
+        from . import twofactor
+        self.assertEqual(twofactor.code_at(TOTP_SECRET, 59 // 30, digits=8), "94287082")
+        self.assertEqual(twofactor.code_at(TOTP_SECRET, 1111111109 // 30, digits=8), "07081804")
+        self.assertEqual(twofactor.code_at(TOTP_SECRET, 1234567890 // 30, digits=8), "89005924")
+
+    def test_without_device_password_is_enough(self):
+        r = self.password_login()
+        self.assertEqual(r.status_code, 302)
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_device_requires_code_and_code_cannot_be_replayed(self):
+        self.add_device(self.ann)
+        r = self.password_login()
+        self.assertRedirects(r, reverse("portal_login_2fa"), fetch_redirect_response=False)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        r = self.client.post(reverse("portal_login_2fa"), {"code": "000000" if self.code() != "000000" else "111111"})
+        self.assertContains(r, "not valid")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        code = self.code()
+        r = self.client.post(reverse("portal_login_2fa"), {"code": code})
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(int(self.client.session["_auth_user_id"]), self.ann.pk)
+        # the same code a second time is refused
+        self.client.logout()
+        self.password_login()
+        r = self.client.post(reverse("portal_login_2fa"), {"code": code})
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_verify_page_without_password_step_goes_back_to_login(self):
+        r = self.client.post(reverse("portal_login_2fa"), {"code": "123456"})
+        self.assertRedirects(r, reverse("portal_login"), fetch_redirect_response=False)
+
+    def test_five_wrong_codes_end_the_attempt(self):
+        self.add_device(self.ann)
+        self.password_login()
+        for _ in range(5):
+            r = self.client.post(reverse("portal_login_2fa"), {"code": "abcdef"})
+        self.assertRedirects(r, reverse("portal_login"), fetch_redirect_response=False)
+        r = self.client.post(reverse("portal_login_2fa"), {"code": self.code()})
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_recovery_code_works_once(self):
+        from . import twofactor
+        from .models import RecoveryCode
+        self.add_device(self.ann)
+        RecoveryCode.objects.create(user=self.ann, code_hash=twofactor.hash_recovery_code("abcde-fghjk"))
+        self.password_login()
+        self.client.post(reverse("portal_login_2fa"), {"code": "ABCDE FGHJK"})
+        self.assertIn("_auth_user_id", self.client.session)
+        self.client.logout()
+        self.password_login()
+        self.client.post(reverse("portal_login_2fa"), {"code": "abcde-fghjk"})
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_set_up_from_security_page(self):
+        from . import twofactor
+        from .models import RecoveryCode, TwoFactorDevice
+        self.client.force_login(self.ben)
+        r = self.client.get(reverse("portal:security"))
+        self.assertContains(r, "<svg")
+        secret = self.client.session["dn_2fa_setup"]
+        code = twofactor.code_at(secret, twofactor.current_step())
+        r = self.client.post(reverse("portal:security"), {"action": "enable", "code": code})
+        self.assertContains(r, "Your recovery codes")
+        self.assertTrue(TwoFactorDevice.objects.filter(user=self.ben).exists())
+        self.assertEqual(RecoveryCode.objects.filter(user=self.ben).count(), 10)
+
+    def test_organization_can_require_2fa(self):
+        self.org.require_2fa = True
+        self.org.save()
+        self.client.force_login(self.ben)
+        r = self.client.get(reverse("portal:contracts"))
+        self.assertRedirects(r, reverse("portal:security"), fetch_redirect_response=False)
+        self.assertEqual(self.client.get(reverse("portal:security")).status_code, 200)
+        self.add_device(self.ben)
+        self.assertEqual(self.client.get(reverse("portal:contracts")).status_code, 200)
+
+    def test_cannot_turn_off_when_required(self):
+        from .models import TwoFactorDevice
+        self.org.require_2fa = True
+        self.org.save()
+        self.add_device(self.ben)
+        self.client.force_login(self.ben)
+        self.client.post(reverse("portal:security"), {"action": "disable", "code": self.code()})
+        self.assertTrue(TwoFactorDevice.objects.filter(user=self.ben).exists())
+
+    def test_admin_sets_policy_and_resets_colleague_editor_cannot(self):
+        from .models import Organization, TwoFactorDevice
+        self.add_device(self.ann)
+        self.add_device(self.ben)
+        self.client.force_login(self.ben)
+        self.client.post(reverse("portal:security"), {"action": "org_policy", "require_2fa": "on"})
+        self.client.post(reverse("portal:security"), {"action": "reset_user", "user_id": self.ann.pk})
+        self.assertFalse(Organization.objects.get(pk=self.org.pk).require_2fa)
+        self.assertTrue(TwoFactorDevice.objects.filter(user=self.ann).exists())
+        self.client.force_login(self.ann)
+        self.client.post(reverse("portal:security"), {"action": "org_policy", "require_2fa": "on"})
+        self.client.post(reverse("portal:security"), {"action": "reset_user", "user_id": self.ben.pk})
+        self.assertTrue(Organization.objects.get(pk=self.org.pk).require_2fa)
+        self.assertFalse(TwoFactorDevice.objects.filter(user=self.ben).exists())
+
+    def test_admin_cannot_reset_user_of_other_client(self):
+        from .models import TwoFactorDevice
+        rival = make_user("rival", org=self.other_org)
+        self.add_device(rival)
+        self.client.force_login(self.ann)
+        self.client.post(reverse("portal:security"), {"action": "reset_user", "user_id": rival.pk})
+        self.assertTrue(TwoFactorDevice.objects.filter(user=rival).exists())
+
+    def test_django_admin_needs_2fa_and_signs_in_through_portal(self):
+        su = User.objects.create_superuser("root", "root@example.com", "pw-123456789")
+        r = self.client.get(self.client.get(reverse("admin:index"))["Location"])
+        self.assertIn(reverse("portal_login"), r["Location"])
+        self.client.force_login(su)
+        r = self.client.get(reverse("admin:index"))
+        self.assertRedirects(r, reverse("portal:security"), fetch_redirect_response=False)
+        self.add_device(su)
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
+
+    def test_sso_only_refuses_password(self):
+        self.org.sso_only = True
+        self.org.save()
+        r = self.password_login()
+        self.assertContains(r, "signs in with Microsoft only")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_allauth_login_page_is_not_a_back_door(self):
+        r = self.client.get("/accounts/login/")
+        self.assertIn(reverse("portal_login"), r["Location"])
+
+
+@override_settings(MICROSOFT_SSO_ENABLED=True, SOCIALACCOUNT_PROVIDERS={"microsoft": {"APPS": [{"client_id": "client-1", "secret": "s", "settings": {"tenant": "organizations"}}]}})
+class MicrosoftSignInTests(OrgTestCase):
+    TID = "72f988bf-86f1-41af-91ab-2d7cd011db47"
+
+    def setUp(self):
+        super().setUp()
+        self.org.microsoft_tenant_id = self.TID.upper()
+        self.org.save()
+        self.ann = make_user("ann", "Ann@Acme.example", "pw-123456789")
+
+    def id_token(self, tid=None, aud="client-1", iss=None):
+        import jwt
+        tid = tid or self.TID
+        return jwt.encode({"tid": tid, "aud": aud, "iss": iss or f"https://login.microsoftonline.com/{tid}/v2.0"}, "k", algorithm="HS256")
+
+    def test_tenant_is_read_from_id_token_with_checks(self):
+        from .sso_microsoft.views import tenant_from_id_token
+        self.assertEqual(tenant_from_id_token(self.id_token(), "client-1"), self.TID)
+        self.assertIsNone(tenant_from_id_token(self.id_token(aud="other-app"), "client-1"))
+        self.assertIsNone(tenant_from_id_token(self.id_token(iss="https://evil.example/x/"), "client-1"))
+        self.assertIsNone(tenant_from_id_token(None, "client-1"))
+
+    def sociallogin(self, email, tid):
+        from allauth.socialaccount.models import SocialAccount, SocialLogin
+        account = SocialAccount(provider="microsoft", uid=f"oid-{email}", extra_data={"tid": tid})
+        return SocialLogin(user=User(email=email), account=account)
+
+    def run_adapter(self, sl):
+        from django.contrib.sessions.backends.db import SessionStore
+        from django.test import RequestFactory
+        from .adapters import PortalSocialAccountAdapter
+        request = RequestFactory().get("/")
+        request.session = SessionStore()
+        request.user = __import__("django.contrib.auth.models", fromlist=["AnonymousUser"]).AnonymousUser()
+        request.host_organization = None
+        PortalSocialAccountAdapter(request).pre_social_login(request, sl)
+
+    def test_first_login_links_to_portal_user_by_email_in_tenant(self):
+        sl = self.sociallogin("ann@acme.example", self.TID)
+        self.run_adapter(sl)
+        self.assertEqual(sl.user.pk, self.ann.pk)
+        self.assertTrue(sl.is_existing)
+
+    def test_other_tenant_is_refused_even_with_same_email(self):
+        from allauth.core.exceptions import ImmediateHttpResponse
+        sl = self.sociallogin("ann@acme.example", "00000000-0000-0000-0000-000000000000")
+        with self.assertRaises(ImmediateHttpResponse):
+            self.run_adapter(sl)
+        sl = self.sociallogin("ann@acme.example", None)
+        with self.assertRaises(ImmediateHttpResponse):
+            self.run_adapter(sl)
+
+    def test_unknown_email_is_refused(self):
+        from allauth.core.exceptions import ImmediateHttpResponse
+        with self.assertRaises(ImmediateHttpResponse):
+            self.run_adapter(self.sociallogin("stranger@acme.example", self.TID))
+
+    def test_user_of_other_client_cannot_be_reached_through_this_tenant(self):
+        from allauth.core.exceptions import ImmediateHttpResponse
+        make_user("bob", "bob@rival.example", org=self.other_org)
+        with self.assertRaises(ImmediateHttpResponse):
+            self.run_adapter(self.sociallogin("bob@rival.example", self.TID))
+
+    def test_login_page_shows_microsoft_button(self):
+        r = self.client.get(reverse("portal_login"))
+        self.assertContains(r, "Sign in with Microsoft")
+        self.assertContains(r, "/accounts/microsoft/login/")
+
+    def test_full_microsoft_sign_in_flow(self):
+        """Button → Microsoft → callback: signed in, and the session counts as two-factor."""
+        from unittest import mock
+        from urllib.parse import parse_qs, urlparse
+
+        id_token = self.id_token()
+
+        class Resp:
+            def __init__(self, data):
+                self._data, self.status_code, self.text = data, 200, ""
+                self.headers = {"content-type": "application/json"}
+            def json(self):
+                return self._data
+
+        class FakeSession:
+            def request(self, method, url, **kw):
+                return Resp({"access_token": "at", "token_type": "Bearer", "expires_in": 3600, "id_token": id_token})
+            def get(self, url, **kw):
+                return Resp({"id": "oid-1", "mail": "ann@acme.example", "userPrincipalName": "ann@acme.example", "givenName": "Ann"})
+
+        r = self.client.post("/accounts/microsoft/login/")
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r["Location"].startswith("https://login.microsoftonline.com/organizations/"))
+        q = parse_qs(urlparse(r["Location"]).query)
+        self.assertIn("openid", q["scope"][0])
+        with mock.patch("allauth.socialaccount.adapter.DefaultSocialAccountAdapter.get_requests_session", return_value=FakeSession()):
+            r = self.client.get("/accounts/microsoft/login/callback/", {"code": "c", "state": q["state"][0]})
+        self.assertEqual(r.status_code, 302, r.content[:500])
+        self.assertEqual(int(self.client.session["_auth_user_id"]), self.ann.pk)
+        self.assertTrue(self.client.session.get("dn_sso"))
+        self.org.require_2fa = True
+        self.org.save()
+        self.assertEqual(self.client.get(reverse("portal:contracts")).status_code, 200)

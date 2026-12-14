@@ -5,6 +5,8 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
 from .models import (
     Organization,
+    RecoveryCode,
+    TwoFactorDevice,
     UserProfile,
     Vendor,
     Service,
@@ -135,11 +137,15 @@ class MemberInline(admin.TabularInline):
 
 @admin.register(Organization)
 class OrganizationAdmin(admin.ModelAdmin):
-    list_display = ("name", "slug", "domain", "is_active", "member_count", "created_at")
+    list_display = ("name", "slug", "domain", "is_active", "require_2fa", "microsoft_sign_in", "member_count", "created_at")
     list_filter = ("is_active",)
     search_fields = ("name", "slug", "domain")
     prepopulated_fields = {"slug": ("name",)}
     inlines = [MemberInline]
+
+    @admin.display(description="Microsoft sign-in", boolean=True)
+    def microsoft_sign_in(self, obj):
+        return bool(obj.microsoft_tenant_id)
 
     @admin.display(description="Users")
     def member_count(self, obj):
@@ -175,3 +181,23 @@ class UserAdmin(BaseUserAdmin):
     def role_name(self, obj):
         p = UserProfile.all_objects.filter(user=obj).first()
         return p.get_role_display() if p else "—"
+
+
+@admin.register(TwoFactorDevice)
+class TwoFactorDeviceAdmin(admin.ModelAdmin):
+    """Delete a user's entry to reset two-factor (lost phone)."""
+    list_display = ("user", "created_at")
+    search_fields = ("user__username", "user__email")
+    fields = ("user", "created_at")
+    readonly_fields = ("user", "created_at")
+
+    def has_add_permission(self, request):
+        return False
+
+    def delete_model(self, request, obj):
+        RecoveryCode.objects.filter(user=obj.user).delete()
+        super().delete_model(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        RecoveryCode.objects.filter(user__in=queryset.values("user")).delete()
+        super().delete_queryset(request, queryset)

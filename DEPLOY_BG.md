@@ -124,3 +124,34 @@ FX_RATES_AS_OF=Dec 2026
 6. След като DNS заработи (до няколко часа): Web → секция HTTPS → **Enable** с безплатен Let's Encrypt сертификат → **Reload**.
 
 Домейн извън `datanaut.space` (напр. `portal.axpo.com`) се добавя и в `.env`: `EXTRA_CLIENT_DOMAINS=portal.axpo.com` (няколко домейна се разделят със запетая).
+
+## 11. Двуфакторна защита (2FA) и вход с Microsoft
+
+**2FA с приложение на телефона** (Microsoft Authenticator, Google Authenticator и др.):
+- Всеки потребител я включва сам: горе вдясно кликва името си → **Security** → сканира QR кода → въвежда кода.
+- Получава 10 резервни кода (recovery codes) за случаите, когато телефонът не е под ръка.
+- Администраторът на клиента може да я направи **задължителна** за всички в същата страница. Там може и да я нулира на колега, който е сменил телефона си.
+- **/admin/ изисква 2FA.** След ъпдейта влез в портала → Security → включи я. Чак тогава `/admin/` ще те пусне. Входът в `/admin/` вече минава през входната страница на портала.
+
+**Вход с Microsoft (еднократно, за DataNaut):**
+1. Отвори https://portal.azure.com → **Microsoft Entra ID** → **App registrations** → **New registration**.
+   - Name: `DataNaut`
+   - Supported account types: **Accounts in any organizational directory (Multitenant)**
+   - Redirect URI: **Web** → `https://portal.datanaut.space/accounts/microsoft/login/callback/`
+2. В приложението → **Authentication** → добави същия адрес за всеки клиентски домейн, напр. `https://axpo.datanaut.space/accounts/microsoft/login/callback/`.
+3. **Certificates & secrets** → **New client secret** (24 месеца) → копирай **Value**. Запиши си датата на изтичане, преди нея трябва нов secret.
+4. В `.env` на сървъра:
+   ```
+   MICROSOFT_CLIENT_ID=<Application (client) ID от Overview>
+   MICROSOFT_CLIENT_SECRET=<Value от стъпка 3>
+   ```
+   После **Reload**. На входната страница се появява бутон „Sign in with Microsoft“.
+
+**За всеки клиент:**
+1. IT отделът на клиента ти дава своя **Tenant ID** (Entra ID → Overview).
+2. Техен администратор одобрява приложението веднъж, като отвори:
+   `https://login.microsoftonline.com/<TENANT_ID>/adminconsent?client_id=<MICROSOFT_CLIENT_ID>`
+3. В `/admin/` → Organizations → клиентът → **Microsoft tenant ID** → Save.
+4. По желание: отметка **Microsoft sign-in only**. Тогава входът с парола спира за хората на този клиент.
+
+Потребителите трябва да са добавени в портала (Users → + Add) със **същия имейл като в Microsoft**. Порталът проверява и от коя фирма (tenant) идва входът. Служител на друга фирма не може да влезе, дори да има същия имейл. Входът с Microsoft се брои за двуфакторен, защото Microsoft прилага правилата на клиента.

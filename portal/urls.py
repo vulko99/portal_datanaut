@@ -1,6 +1,6 @@
 # portal/urls.py
 from django.urls import path
-from . import views
+from . import views, views_security
 
 app_name = "portal"
 
@@ -18,6 +18,7 @@ urlpatterns = [
     path("contracts/<int:pk>/", views.contract_detail, name="contract_detail"),
     path("invoices/", views.invoice_list, name="invoices"),
     path("invoices/checks/", views.invoice_checks, name="invoice_checks"),
+    path("security/", views_security.security, name="security"),
     path("invoices/<int:pk>/", views.invoice_detail, name="invoice_detail"),
     path("invoices/<int:pk>/file/", views.invoice_file, name="invoice_file"),
     path("contracts/<int:pk>/file/", views.contract_file, name="contract_file"),

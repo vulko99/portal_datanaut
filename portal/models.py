@@ -30,6 +30,20 @@ class Organization(models.Model):
         help_text="Own portal address for this client, e.g. axpo.datanaut.space (no https://). "
                   "On this address only this client's users can sign in. Leave empty to use the main portal address.",
     )
+    require_2fa = models.BooleanField(
+        "Require two-factor authentication", default=False,
+        help_text="Users who sign in with a password must use an authenticator app. "
+                  "Microsoft sign-in counts as two-factor (Microsoft applies the client's own policy).",
+    )
+    microsoft_tenant_id = models.CharField(
+        "Microsoft tenant ID", max_length=36, blank=True, db_index=True,
+        help_text="The client's Microsoft Entra ID (Azure AD) tenant ID, e.g. 72f988bf-86f1-41af-91ab-2d7cd011db47. "
+                  "Users of this tenant can sign in with Microsoft. Leave empty to switch Microsoft sign-in off.",
+    )
+    sso_only = models.BooleanField(
+        "Microsoft sign-in only", default=False,
+        help_text="Refuse password sign-in for this client's users (superusers excepted).",
+    )
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -38,6 +52,7 @@ class Organization(models.Model):
 
     def save(self, *args, **kwargs):
         self.domain = normalize_host(self.domain) or None
+        self.microsoft_tenant_id = (self.microsoft_tenant_id or "").strip().lower()
         super().save(*args, **kwargs)
 
     def portal_url(self) -> str:
@@ -987,3 +1002,24 @@ class RenewalReminder(TenantModel):
 
     def __str__(self) -> str:
         return f"{self.contract} · {self.kind} {self.deadline} · {self.days_before}d"
+
+
+class TwoFactorDevice(models.Model):
+    """A user's authenticator app (one per user)."""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="two_factor")
+    secret = models.CharField(max_length=64)
+    last_used_step = models.BigIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"2FA for {self.user}"
+
+
+class RecoveryCode(models.Model):
+    """One-time backup codes for when the phone is not at hand. Only hashes are stored."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="recovery_codes")
+    code_hash = models.CharField(max_length=64, db_index=True)
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"Recovery code for {self.user}"

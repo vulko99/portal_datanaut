@@ -6,12 +6,32 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
 from landing import views as landing_views
-from portal.auth_forms import AdminLoginForm, PortalAuthenticationForm
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.utils.http import urlencode
+from django.views.generic import RedirectView
+
+from portal.auth_forms import AdminLoginForm
+from portal.auth_views import PortalLoginView, two_factor_verify
 
 admin.site.login_form = AdminLoginForm
 
+
+def _admin_login(request, extra_context=None):
+    """Admin sign-in goes through the portal sign-in, so two-factor applies there too."""
+    next_url = request.GET.get("next") or reverse("admin:index")
+    return redirect(f"{reverse('portal_login')}?{urlencode({'next': next_url})}")
+
+
+admin.site.login = _admin_login
+
 urlpatterns = [
     path("i18n/", include("django.conf.urls.i18n")),
+    # Outside i18n_patterns: the Microsoft redirect URI must never change with the language.
+    # allauth's own sign-in/sign-up pages are not used: everyone signs in on the portal page.
+    path("accounts/login/", RedirectView.as_view(pattern_name="portal_login", query_string=True)),
+    path("accounts/signup/", RedirectView.as_view(pattern_name="portal_login")),
+    path("accounts/", include("allauth.urls")),
 ]
 
 urlpatterns += i18n_patterns(
@@ -20,12 +40,10 @@ urlpatterns += i18n_patterns(
     # ----- PORTAL LOGIN / LOGOUT -----
     path(
         "portal/login/",
-        auth_views.LoginView.as_view(
-            template_name="portal/login.html",
-            authentication_form=PortalAuthenticationForm,
-        ),
+        PortalLoginView.as_view(),
         name="portal_login",
     ),
+    path("portal/login/verify/", two_factor_verify, name="portal_login_2fa"),
     path(
         "portal/logout/",
         auth_views.LogoutView.as_view(),
@@ -35,8 +53,6 @@ urlpatterns += i18n_patterns(
     # ----- Portal app -----
     path("portal/", include(("portal.urls", "portal"), namespace="portal")),
 
-    # ----- Allauth -----
-    path("accounts/", include("allauth.urls")),
 
     # ----- Marketing site -----
     path("", landing_views.home, name="home"),

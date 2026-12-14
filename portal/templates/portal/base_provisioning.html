@@ -704,7 +704,7 @@
           Back to portal
         </a>
 
-        <span class="user-pill ms-2 me-2" title="{{ organization.name }}">{{ request.user.username }}{% if portal_role %} · {{ portal_role|capfirst }}{% endif %}</span>
+        <a class="user-pill ms-2 me-2 text-decoration-none" href="{% url 'portal:security' %}" title="{{ organization.name }} · Security settings">{{ request.user.username }}{% if portal_role %} · {{ portal_role|capfirst }}{% endif %}</a>
         <form method="post" action="{% url 'portal_logout' %}" class="m-0 p-0">
           {% csrf_token %}
           <button type="submit" class="btn btn-ghost btn-sm">Logout</button>
