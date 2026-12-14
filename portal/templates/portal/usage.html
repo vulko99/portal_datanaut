@@ -14,7 +14,7 @@
                     <h1 class="section-title mb-1">Licence usage overview</h1>
                     <p class="section-subtitle mb-0">
                         Real-time snapshot based on user–service assignments and login dates.
-                        Highlights dormant usage, low-activity desks and overlapping products.
+                        Highlights dormant usage, low-activity departments and overlapping products.
                     </p>
                 </div>
 
@@ -26,7 +26,7 @@
                         </div>
                         <div class="portal-card-muted small">
                             Across {{ kpis.vendors_count|default:"0" }} vendors
-                            and {{ kpis.desks_count|default:"0" }} desks.
+                            and {{ kpis.desks_count|default:"0" }} cost centres.
                         </div>
                     </div>
                     <div class="col-6">
@@ -35,7 +35,8 @@
                             {{ kpis.potential_savings|money }}
                         </div>
                         <div class="portal-card-muted small">
-                            From low-usage &amp; dormant licences (illustrative).
+                            Unused licences per year, from vendor usage reports
+                            (<a href="{% url 'portal:licence_usage' %}">details</a>).
                         </div>
                     </div>
                     <div class="col-6">
@@ -48,7 +49,7 @@
                         </div>
                     </div>
                     <div class="col-6">
-                        <div class="metric-label">Overlapping desks</div>
+                        <div class="metric-label">Overlapping cost centres</div>
                         <div class="metric-value">
                             {{ kpis.overlapping_desks|default:"0" }}
                         </div>
@@ -65,9 +66,9 @@
     <div class="col-12 col-xl-8">
     <div class="portal-card">
             <div class="section-eyebrow mb-1">Signals</div>
-            <h5 class="section-title mb-1">Desks with potential optimisation</h5>
+            <h5 class="section-title mb-1">Departments with potential optimisation</h5>
             <p class="portal-card-muted mb-3">
-                Grid-style view of desks and usage signals, derived from cost centres,
+                Departments and usage signals, derived from cost centres,
                 service assignments and login dates.
             </p>
 
@@ -82,7 +83,7 @@
                             type="search"
                             id="usageDeskSearch"
                             class="form-control"
-                            placeholder="Desk, vendor, signal…">
+                            placeholder="Department, vendor, signal…">
                     </div>
 
                     <select id="usageSeverityFilter" class="form-select form-select-sm" style="max-width: 180px;">
@@ -96,7 +97,7 @@
                         <div class="portal-card-muted">
                             Showing top
                             <span class="fw-semibold">20</span>
-                            of {{ desk_rows|length }} desks by impact.
+                            of {{ desk_rows|length }} departments by impact.
                         </div>
                         <a href="{% url 'portal:usage' %}?export=csv"
    class="btn btn-ghost btn-sm">
@@ -110,7 +111,7 @@
                     <table class="portal-table align-middle">
                         <thead>
                             <tr>
-                                <th style="width: 24%;">Desk / team</th>
+                                <th style="width: 24%;">Department</th>
                                 <th style="width: 18%;">Vendor</th>
                                 <th style="width: 10%;">Licences</th>
                                 <th style="width: 24%;">Usage signal</th>
@@ -144,15 +145,10 @@
                         </tbody>
                     </table>
                 </div>
-
-                <p class="portal-card-muted mb-0 mt-2">
-                    In a full deployment this table can be drilled down to individual users,
-                    specific services and underlying contract data.
-                </p>
             {% else %}
                 <div class="empty">
                     No usage data yet. Assign services to users and refresh this view to see
-                    desks and optimisation signals.
+                    departments and optimisation signals.
                 </div>
             {% endif %}
         </div>
@@ -184,7 +180,7 @@
                     <thead>
                     <tr>
                         <th style="width: 28%;">User</th>
-                        <th style="width: 32%;">Desk</th>
+                        <th style="width: 32%;">Department</th>
                         <th style="width: 20%;">Vendor</th>
                         <th style="width: 20%;">Last login</th>
                     </tr>
@@ -229,14 +225,14 @@
             <div class="d-flex justify-content-between align-items-start mb-2">
                 <div>
                     <div class="section-eyebrow mb-1">Overlapping products</div>
-                    <h5 class="section-title mb-1">Desks with duplicate coverage</h5>
+                    <h5 class="section-title mb-1">Departments with duplicate coverage</h5>
                     <p class="portal-card-muted mb-0">
                         Cases where the same data set or functionality is supplied by
-                        multiple vendors for the same desk.
+                        multiple vendors for the same department.
                     </p>
                 </div>
                 <div class="text-end ms-3">
-                    <div class="metric-label small text-uppercase">Overlapping desks</div>
+                    <div class="metric-label small text-uppercase">Overlapping departments</div>
                     <div class="metric-value" style="font-size: 1.1rem;">
                         {{ kpis.overlapping_desks }}
                     </div>
@@ -247,7 +243,7 @@
                 <table class="portal-table align-middle">
                     <thead>
                     <tr>
-                        <th style="width: 32%;">Desk</th>
+                        <th style="width: 32%;">Department</th>
                         <th style="width: 30%;">Vendors</th>
                         <th style="width: 38%;">Opportunity</th>
                     </tr>
@@ -264,7 +260,7 @@
                     {% else %}
                         <tr>
                             <td colspan="3" class="cell-muted text-center small py-3">
-                                No desks with overlapping vendor coverage detected.
+                                No departments with overlapping vendor coverage detected.
                             </td>
                         </tr>
                     {% endif %}
@@ -288,11 +284,11 @@
             <h5 class="section-title mb-2">What this view is for</h5>
             <ul class="portal-card-muted mb-0">
                 <li class="mb-2">
-                    Gives Trading, Market Data and Finance a single view of where licences are
+                    Gives the business, IT and Finance a single view of where licences are
                     under-used or dormant.
                 </li>
                 <li class="mb-2">
-                    Highlights desks with overlapping vendor coverage ahead of contract renewals.
+                    Highlights departments with overlapping vendor coverage ahead of contract renewals.
                 </li>
                 <li class="mb-2">
                     Connects usage signals directly into contract and invoice data in the rest of the portal.
@@ -310,7 +306,7 @@
                     Export a short usage pack per vendor to support commercial discussions.
                 </li>
                 <li class="mb-2">
-                    Agree decommission / recycle plans per desk and track progress month-on-month.
+                    Agree decommission / recycle plans per department and track progress month-on-month.
                 </li>
                 <li class="mb-2">
                     Tie confirmed optimisation items back into cost centre allocation and budget planning.

@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+import io
 from decimal import Decimal
 from io import StringIO
 
@@ -1319,3 +1320,48 @@ class BroaderMarketTests(TestCase):
             self.assertIn(c, cats)
         self.assertTrue({"software_license", "mobile"} <= PER_USER_CATEGORIES)
         self.assertNotIn("subscription", PER_USER_CATEGORIES)
+
+
+class SalesReadinessTests(OrgTestCase):
+    """Settings that let one platform serve trading firms and every other kind of client."""
+
+    def setUp(self):
+        super().setUp()
+        self.admin = make_user("ada", "ada@example.com", "pw-123456789", role="admin")
+        self.client.force_login(self.admin)
+
+    def test_exchange_declarations_can_be_switched_off(self):
+        url = reverse("portal:exchange_declarations")
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertContains(self.client.get(reverse("portal:dashboard")), url)
+        self.org.trading_features = False
+        self.org.save()
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.get(reverse("portal:exchange_entitlements")).status_code, 404)
+        self.assertNotContains(self.client.get(reverse("portal:dashboard")), url)
+
+    def test_approving_team_name_is_shown(self):
+        from .models import ProvisioningRequest
+        self.org.approvals_team_name = "IT team"
+        self.org.save()
+        vendor = Vendor.objects.create(name="Microsoft")
+        svc = Service.objects.create(vendor=vendor, name="Microsoft 365 E3", category="software_license")
+        req = ProvisioningRequest.objects.create(requester=self.admin, service=svc, stage="team")
+        self.assertEqual(req.waiting_for, "IT team")
+
+    def test_add_demo_licences_runs_once(self):
+        from django.core.management import call_command
+        demo = Organization.objects.create(name="DataNaut Demo", slug="demo")
+        make_user("demo", "demo@example.com", "pw-123456789", role="admin", org=demo)
+        make_user("ivan", "ivan@example.com", "pw-123456789", role="requester", org=demo)
+        make_user("mira", "mira@example.com", "pw-123456789", role="requester", org=demo)
+        call_command("add_demo_licences", stdout=io.StringIO())
+        call_command("add_demo_licences", stdout=io.StringIO())
+        self.assertEqual(Vendor.all_objects.filter(organization=demo, name="Microsoft").count(), 1)
+        self.assertEqual(Vendor.all_objects.filter(organization=demo).count(), 5)
+        self.assertFalse(Vendor.all_objects.filter(organization=self.org, name="Microsoft").exists())
+        from . import usage as usage_mod
+        from .tenancy import use_organization
+        with use_organization(demo):
+            review = usage_mod.licence_review(organization=demo)
+        self.assertGreater(review["unused_cost"], 0)

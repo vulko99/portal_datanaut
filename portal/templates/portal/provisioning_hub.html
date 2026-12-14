@@ -11,12 +11,7 @@
         {{ services_count|default:0 }}
       </div>
       <div class="metric-tagline">
-        Currently assigned to
-        {% if is_acting and acting_user %}
-          {{ acting_user.username }}
-        {% else %}
-          you
-        {% endif %}.
+        Currently assigned to {% if is_acting and acting_user %}{{ acting_user.username }}{% else %}you{% endif %}.
       </div>
     </div>
   </div>

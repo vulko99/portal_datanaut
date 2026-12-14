@@ -94,7 +94,7 @@
       <div class="section-eyebrow">Provisioning Hub</div>
       <div class="section-title">My requests</div>
       <div class="section-subtitle">
-        Access requests you have submitted for market data and services.
+        Access requests you have submitted for licences and services.
       </div>
     </div>
     <a href="{% url 'portal:provisioning_hub' %}" class="btn btn-ghost btn-sm">Back</a>
@@ -164,7 +164,7 @@
     </span>
   {% elif r.status == status_pending %}
     <span class="status-pill status-pending" title="Waiting for {{ r.waiting_for }}">
-      <span class="dot"></span>{% if r.stage == 'manager' %}With line manager{% else %}With market data team{% endif %}
+      <span class="dot"></span>{% if r.stage == 'manager' %}With line manager{% else %}With {{ r.waiting_for }}{% endif %}
     </span>
   {% else %}
     <span class="status-pill status-pending">

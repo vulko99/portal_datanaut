@@ -10,9 +10,9 @@
       <div class="section-title">Approvals</div>
       <div class="section-subtitle">
         {% if is_prov_admin %}
-          {% if manager_step_on %}Line managers approve first, then the market data team grants access. You can decide any request here.{% else %}Requests waiting for the market data team.{% endif %}
+          {% if manager_step_on %}Line managers approve first, then the {{ request.organization.approvals_team_name|default:'market data team'|lower }} grants access. You can decide any request here.{% else %}Requests waiting for the market data team.{% endif %}
         {% else %}
-          Access requests from your team. When you approve, the request goes to the market data team, who grant the access.
+          Access requests from your team. When you approve, the request goes to the {{ request.organization.approvals_team_name|default:'market data team'|lower }}, who grant the access.
         {% endif %}
       </div>
     </div>
@@ -122,7 +122,7 @@
                         <div class="text-muted">{{ r.manager_approver.profile.full_name|default:r.manager_approver.username|default:"—" }}</div>
                       {% endif %}
                     {% else %}
-                      <strong>Market data team</strong>
+                      <strong>{{ request.organization.approvals_team_name|default:'Market data team' }}</strong>
                       {% if r.manager_decided_by %}<div class="text-muted">Approved by {{ r.manager_decided_by.profile.full_name|default:r.manager_decided_by.username }}</div>{% endif %}
                     {% endif %}
                   </td>
