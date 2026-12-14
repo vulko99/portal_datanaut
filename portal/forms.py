@@ -167,13 +167,15 @@ class InvoiceUploadForm(forms.ModelForm):
             "period_end": DateInput(),
         }
 
-    def __init__(self, *args, owner=None, **kwargs):
+    def __init__(self, *args, organization=None, **kwargs):
         super().__init__(*args, **kwargs)
         _bootstrapize_fields(self)
 
-        # Only the user's own contracts can be linked.
+        # Only contracts of the user's own organization can be linked.
         contracts = Contract.objects.select_related("vendor").order_by("vendor__name", "contract_name")
-        self.fields["contract"].queryset = contracts.filter(owner=owner) if owner is not None else contracts.none()
+        self.fields["contract"].queryset = (
+            contracts.filter(organization=organization) if organization is not None else contracts.none()
+        )
         self.fields["vendor"].queryset = Vendor.objects.order_by("name")
 
         # Helpful placeholders (keeps design; only UX)

@@ -19,12 +19,41 @@ from .models import (
     ServiceAssignment,
     Vendor,
 )
+from .models import Organization, UserProfile
 from .reconcile import reconcile_invoices, summarise
+from .tenancy import reset_current_organization, set_current_organization, use_organization
 
 
-class Fixture(TestCase):
+def make_user(username, email="", password=None, role=None, org=None, **extra):
+    """Create a user with a portal profile in `org` (default: the test organization)."""
+    user = User.objects.create_user(username, email, password, **extra)
+    if role is None:
+        role = "admin" if extra.get("is_staff") else "editor"
+    UserProfile.all_objects.create(user=user, organization=org or OrgTestCase.current_org, role=role)
+    return user
+
+
+class OrgTestCase(TestCase):
+    """Every test runs inside organization "Acme Bank"; records created in the test belong to it."""
+    current_org = None
+
     def setUp(self):
-        self.owner = User.objects.create_user("owner", "owner@example.com", "pw-123456789")
+        self.org = Organization.objects.create(name="Acme Bank", slug="acme")
+        self.other_org = Organization.objects.create(name="Rival Bank", slug="rival")
+        OrgTestCase.current_org = self.org
+        self._org_token = set_current_organization(self.org)
+        super().setUp()
+
+    def tearDown(self):
+        reset_current_organization(self._org_token)
+        OrgTestCase.current_org = None
+        super().tearDown()
+
+
+class Fixture(OrgTestCase):
+    def setUp(self):
+        super().setUp()
+        self.owner = make_user("owner", "owner@example.com", "pw-123456789")
         self.vendor = Vendor.objects.create(name="Bloomberg")
         self.terminal = Service.objects.create(
             vendor=self.vendor, name="Terminal", category=Service.TERMINAL,
@@ -45,7 +74,7 @@ class Fixture(TestCase):
         )
 
     def codes(self, **kw):
-        return {(f.invoice.invoice_number, f.code) for f in reconcile_invoices(owner=self.owner, **kw)}
+        return {(f.invoice.invoice_number, f.code) for f in reconcile_invoices(organization=self.org, **kw)}
 
 
 class ReconcileTests(Fixture):
@@ -62,20 +91,20 @@ class ReconcileTests(Fixture):
 
     def test_billed_after_contract_end(self):
         self.invoice("A9", date(2027, 2, 1), "20000", (date(2027, 1, 1), date(2027, 3, 31)))
-        findings = reconcile_invoices(owner=self.owner)
+        findings = reconcile_invoices(organization=self.org)
         f = next(f for f in findings if f.code == "after_end")
         self.assertEqual(f.amount, Decimal("20000.00"))
 
     def test_over_annual_value_flags_excess_only(self):
         for i, m in enumerate((1, 4, 7, 10)):
             self.invoice(f"Q{i}", date(2026, m, 5), "30000", (date(2026, m, 1), date(2026, m + 2, 28)))
-        findings = [f for f in reconcile_invoices(owner=self.owner) if f.code == "over_value"]
+        findings = [f for f in reconcile_invoices(organization=self.org) if f.code == "over_value"]
         self.assertEqual(len(findings), 1)
         self.assertEqual(findings[0].invoice.invoice_number, "Q3")
         self.assertEqual(findings[0].amount, Decimal("20000.00"))
 
     def test_price_increase_and_leaver(self):
-        leaver = User.objects.create_user("leaver", is_active=False)
+        leaver = make_user("leaver", is_active=False)
         a = self.invoice("P1", date(2026, 3, 1), "6000", (date(2026, 1, 1), date(2026, 3, 31)))
         b = self.invoice("P2", date(2026, 6, 1), "6600", (date(2026, 4, 1), date(2026, 6, 30)))
         InvoiceLine.objects.create(invoice=a, service=self.terminal, description="t", unit_price=Decimal("6000"), line_amount=Decimal("6000"))
@@ -90,29 +119,31 @@ class ReconcileTests(Fixture):
         p = (date(2026, 1, 1), date(2026, 3, 31))
         self.invoice("A1", date(2026, 3, 1), "20000", p)
         dup = self.invoice("A1-B", date(2026, 3, 20), "20000", p)
-        self.assertEqual(summarise(reconcile_invoices(owner=self.owner))["count"], 1)
+        self.assertEqual(summarise(reconcile_invoices(organization=self.org))["count"], 1)
         InvoiceCheckDismissal.objects.create(invoice=dup, code="duplicate")
-        s = summarise(reconcile_invoices(owner=self.owner))
+        s = summarise(reconcile_invoices(organization=self.org))
         self.assertEqual((s["count"], s["dismissed"], s["at_risk_total"]), (0, 1, Decimal("0")))
 
     def test_other_owner_invoices_are_not_visible(self):
-        other = User.objects.create_user("other")
-        Invoice.objects.create(vendor=self.vendor, invoice_number="X", invoice_date=date(2026, 3, 1),
-                               total_amount=Decimal("1"), currency="USD", owner=other)
+        other = make_user("other", org=self.other_org)
+        with use_organization(self.other_org):
+            v = Vendor.objects.create(name="Other vendor")
+            Invoice.objects.create(vendor=v, invoice_number="X", invoice_date=date(2026, 3, 1),
+                                   total_amount=Decimal("1"), currency="USD", owner=other)
         self.assertNotIn(("X", "no_contract"), self.codes())
 
 
 class KpiTests(Fixture):
     def test_leaver_named_licence_is_priced_from_list_price(self):
-        leaver = User.objects.create_user("leaver", is_active=False)
+        leaver = make_user("leaver", is_active=False)
         ServiceAssignment.objects.create(user=leaver, service=self.terminal)
         with override_settings(FX_RATES_TO_EUR={"USD": "0.5"}):
-            k = compute_dashboard_kpis(owner=self.owner, total_spend_12m=Decimal("100000"))
+            k = compute_dashboard_kpis(organization=self.org, total_spend_12m=Decimal("100000"))
         self.assertEqual(k["kpi_leavers"]["cost"], Decimal("12000"))  # 24 000 USD × 0.5
         self.assertEqual(k["kpi_identified_pct"], Decimal("12"))
 
     def test_no_data_means_no_invented_numbers(self):
-        k = compute_dashboard_kpis(owner=self.owner, total_spend_12m=Decimal("100000"))
+        k = compute_dashboard_kpis(organization=self.org, total_spend_12m=Decimal("100000"))
         self.assertEqual(k["kpi_identified_savings"], Decimal("0"))
         self.assertIsNone(k["kpi_identified_pct"])
 
@@ -130,7 +161,7 @@ class InvoiceChecksViewTests(Fixture):
         self.assertTrue(InvoiceCheckDismissal.objects.filter(invoice=dup, code="duplicate").exists())
 
     def test_cannot_dismiss_someone_elses_invoice(self):
-        other = User.objects.create_user("other", password="pw-123456789")
+        other = make_user("other", password="pw-123456789", org=self.other_org)
         inv = self.invoice("A1", date(2026, 3, 1), "1")
         self.client.force_login(other)
         r = self.client.post(reverse("portal:invoice_checks"), {"invoice_id": inv.pk, "code": "duplicate", "action": "dismiss"})
@@ -171,11 +202,12 @@ class RenewalReminderTests(Fixture):
         self.assertEqual(list(RenewalReminder.objects.values_list("days_before", flat=True)), [7])
 
 
-class LoginThrottleTests(TestCase):
+class LoginThrottleTests(OrgTestCase):
     def setUp(self):
+        super().setUp()
         from django.core.cache import cache
         cache.clear()
-        User.objects.create_user("alice", password="correct-horse-battery")
+        make_user("alice", password="correct-horse-battery")
 
     def test_locks_after_five_failures_even_with_right_password(self):
         url = reverse("portal_login")
@@ -193,18 +225,22 @@ class LoginThrottleTests(TestCase):
         self.assertEqual(r.status_code, 302)
 
 
-class QaRegressionTests(TestCase):
+class QaRegressionTests(OrgTestCase):
+    """alice (editor) and boss (admin) work for Acme; bob works for another client."""
     def setUp(self):
-        self.admin = User.objects.create_user("boss", "boss@example.com", "pw-123456789", is_staff=True)
-        self.alice = User.objects.create_user("alice", "alice@example.com", "pw-123456789")
-        self.bob = User.objects.create_user("bob", "bob@example.com", "pw-123456789")
+        super().setUp()
+        self.admin = make_user("boss", "boss@example.com", "pw-123456789", is_staff=True)
+        self.alice = make_user("alice", "alice@example.com", "pw-123456789")
+        self.bob = make_user("bob", "bob@example.com", "pw-123456789", org=self.other_org)
         self.vendor = Vendor.objects.create(name="Bloomberg")
-        self.bob_contract = Contract.objects.create(vendor=self.vendor, contract_name="Bob only", owner=self.bob, annual_value=Decimal("5"))
+        with use_organization(self.other_org):
+            self.bob_vendor = Vendor.objects.create(name="Refinitiv")
+            self.bob_contract = Contract.objects.create(vendor=self.bob_vendor, contract_name="Bob only", owner=self.bob, annual_value=Decimal("5"))
 
     def test_cannot_link_invoice_to_someone_elses_contract(self):
         self.client.force_login(self.alice)
         self.client.post(reverse("portal:invoices"), {
-            "action": "create", "vendor": self.vendor.pk, "contract": self.bob_contract.pk,
+            "action": "create", "vendor": self.bob_vendor.pk, "contract": self.bob_contract.pk,
             "invoice_number": "X1", "invoice_date": "2026-03-01", "currency": "EUR", "total_amount": "1",
         })
         self.assertFalse(Invoice.objects.filter(invoice_number="X1").exists())
@@ -218,14 +254,15 @@ class QaRegressionTests(TestCase):
         })
         self.assertFalse(Contract.objects.filter(contract_name="C").exists())
 
-    def test_contract_files_only_for_owner(self):
+    def test_contract_files_only_for_same_client(self):
         from django.core.files.uploadedfile import SimpleUploadedFile
         import shutil, tempfile
         tmp = tempfile.mkdtemp()
         try:
             with self.settings(MEDIA_ROOT=tmp):
-                self.bob_contract.file = SimpleUploadedFile("b.pdf", b"%PDF-1.4")
-                self.bob_contract.save()
+                with use_organization(self.other_org):
+                    self.bob_contract.file = SimpleUploadedFile("b.pdf", b"%PDF-1.4")
+                    self.bob_contract.save()
                 url = reverse("portal:contract_file", args=[self.bob_contract.pk])
                 self.client.force_login(self.alice)
                 self.assertEqual(self.client.get(url).status_code, 404)
@@ -268,7 +305,96 @@ class QaRegressionTests(TestCase):
         self.client.force_login(self.alice)
         self.assertEqual(self.client.get(reverse("portal:contracts") + "?selected=abc").status_code, 200)
 
-    def test_renewals_report_only_shows_own_contracts(self):
+    def test_renewals_report_only_shows_own_client_contracts(self):
         self.client.force_login(self.alice)
         r = self.client.get(reverse("portal:reports") + "?view=contracts_renewals")
         self.assertNotContains(r, "Bob only")
+
+
+class TenancyAndRoleTests(OrgTestCase):
+    """Colleagues in one client see each other's work; other clients see nothing."""
+    def setUp(self):
+        super().setUp()
+        self.ann = make_user("ann", password="pw-123456789", role="editor")
+        self.ben = make_user("ben", password="pw-123456789", role="editor")
+        self.viewer = make_user("vic", password="pw-123456789", role="viewer")
+        self.requester = make_user("rita", password="pw-123456789", role="requester")
+        self.rival = make_user("rival", password="pw-123456789", role="admin", org=self.other_org)
+        self.vendor = Vendor.objects.create(name="Quotexa Data")
+        self.contract = Contract.objects.create(vendor=self.vendor, contract_name="Ann deal", owner=self.ann, annual_value=Decimal("100"))
+
+    def test_colleague_sees_contract_created_by_another_colleague(self):
+        self.client.force_login(self.ben)
+        self.assertContains(self.client.get(reverse("portal:contracts")), "Ann deal")
+
+    def test_other_client_sees_nothing(self):
+        self.client.force_login(self.rival)
+        for name in ("contracts", "vendors", "users", "invoices"):
+            r = self.client.get(reverse(f"portal:{name}"))
+            self.assertEqual(r.status_code, 200, name)
+            self.assertNotContains(r, "Ann deal")
+            self.assertNotContains(r, "Quotexa")
+            self.assertNotContains(r, ">ann<")
+        r = self.client.get(reverse("portal:contracts") + f"?selected={self.contract.pk}")
+        self.assertNotContains(r, "Ann deal")
+
+    def test_managers_are_scoped(self):
+        with use_organization(self.other_org):
+            self.assertEqual(Contract.objects.count(), 0)
+            self.assertEqual(Vendor.objects.count(), 0)
+        self.assertEqual(Contract.objects.count(), 1)
+        self.assertEqual(Contract.all_objects.count(), 1)
+
+    def test_new_records_are_stamped_with_organization(self):
+        self.client.force_login(self.ann)
+        self.client.post(reverse("portal:vendors"), {"name": "FactSet", "vendor_type": "market_data"})
+        self.assertEqual(Vendor.all_objects.get(name="FactSet").organization, self.org)
+
+    def test_viewer_cannot_change_anything(self):
+        self.client.force_login(self.viewer)
+        self.assertEqual(self.client.get(reverse("portal:contracts")).status_code, 200)
+        self.client.post(reverse("portal:vendors"), {"name": "FactSet", "vendor_type": "market_data"})
+        self.assertFalse(Vendor.all_objects.filter(name="FactSet").exists())
+
+    def test_requester_only_uses_self_service(self):
+        self.client.force_login(self.requester)
+        r = self.client.get(reverse("portal:contracts"))
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(r["Location"], reverse("portal:provisioning_hub"))
+        self.assertEqual(self.client.get(reverse("portal:provisioning_hub")).status_code, 200)
+
+    def test_editor_cannot_change_roles_but_admin_can(self):
+        boss = make_user("boss", password="pw-123456789", role="admin")
+        self.client.force_login(self.ann)
+        self.client.post(reverse("portal:users"), {"selected": self.ben.pk, "username": "ben", "role": "admin"})
+        self.assertEqual(UserProfile.all_objects.get(user=self.ben).role, "editor")
+        self.client.force_login(boss)
+        self.client.post(reverse("portal:users"), {"selected": self.ben.pk, "username": "ben", "role": "viewer"})
+        self.assertEqual(UserProfile.all_objects.get(user=self.ben).role, "viewer")
+
+    def test_admin_cannot_edit_user_of_other_client(self):
+        boss = make_user("boss", password="pw-123456789", role="admin")
+        self.client.force_login(boss)
+        self.client.post(reverse("portal:users"), {"selected": self.rival.pk, "username": "rival", "email": "x@evil.test"})
+        self.rival.refresh_from_db()
+        self.assertNotEqual(self.rival.email, "x@evil.test")
+
+    def test_user_without_organization_is_blocked(self):
+        lost = User.objects.create_user("lost", password="pw-123456789")
+        self.client.force_login(lost)
+        self.assertEqual(self.client.get(reverse("portal:contracts")).status_code, 403)
+
+    def test_cost_center_code_unique_per_client_only(self):
+        from .models import CostCenter
+        CostCenter.objects.create(code="IT", name="IT")
+        with use_organization(self.other_org):
+            CostCenter.objects.create(code="IT", name="IT")
+        self.assertEqual(CostCenter.all_objects.filter(code="IT").count(), 2)
+
+    def test_django_admin_is_superuser_only(self):
+        staff = make_user("staffer", password="pw-123456789", is_staff=True)
+        self.client.force_login(staff)
+        self.assertNotEqual(self.client.get(reverse("admin:index")).status_code, 200)
+        su = User.objects.create_superuser("root", "root@example.com", "pw-123456789")
+        self.client.force_login(su)
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)

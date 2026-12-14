@@ -2,7 +2,7 @@
 """
 Invoice ↔ contract reconciliation.
 
-Runs a set of plain, explainable checks over an owner's invoices and returns
+Runs a set of plain, explainable checks over an organization's invoices and returns
 one Finding per (invoice, check). Each finding says what was found, why it
 matters and – where it can be measured – the amount at risk in the invoice
 currency. Nothing is estimated: a check that lacks the data it needs is
@@ -95,15 +95,15 @@ def _fmt(amount: Decimal, currency: str) -> str:
     return f"{currency} {amount:,.2f}".strip()
 
 
-def reconcile_invoices(*, owner, invoice_ids: Optional[Iterable[int]] = None) -> List[Finding]:
+def reconcile_invoices(*, organization, invoice_ids: Optional[Iterable[int]] = None) -> List[Finding]:
     """
-    Run all checks for the owner's invoices. With invoice_ids, only findings for
+    Run all checks for the organization's invoices. With invoice_ids, only findings for
     those invoices are returned (the checks still look at all invoices, so that
     duplicates and contract totals are judged in context).
     """
     invoices = list(
         Invoice.objects
-        .filter(owner=owner)
+        .filter(organization=organization)
         .select_related("vendor", "contract")
         .order_by("invoice_date", "id")
     )
@@ -113,7 +113,7 @@ def reconcile_invoices(*, owner, invoice_ids: Optional[Iterable[int]] = None) ->
     lines_by_invoice: Dict[int, List[InvoiceLine]] = defaultdict(list)
     for line in (
         InvoiceLine.objects
-        .filter(invoice__owner=owner)
+        .filter(invoice__organization=organization)
         .select_related("service", "user", "invoice")
         .order_by("invoice__invoice_date", "invoice_id", "id")
     ):
@@ -128,7 +128,7 @@ def reconcile_invoices(*, owner, invoice_ids: Optional[Iterable[int]] = None) ->
 
     # Active contracts per vendor – used to suggest a link for unlinked invoices.
     active_contracts = defaultdict(int)
-    for vendor_id in Contract.objects.filter(owner=owner, status=Contract.STATUS_ACTIVE).values_list("vendor_id", flat=True):
+    for vendor_id in Contract.objects.filter(organization=organization, status=Contract.STATUS_ACTIVE).values_list("vendor_id", flat=True):
         active_contracts[vendor_id] += 1
 
     # ---------------- 1. Duplicates ----------------
@@ -204,7 +204,7 @@ def reconcile_invoices(*, owner, invoice_ids: Optional[Iterable[int]] = None) ->
 
     # ---------------- 3. Line-level checks ----------------
     last_unit_price: Dict[tuple, tuple] = {}
-    assigned = set(ServiceAssignment.objects.values_list("user_id", "service_id"))
+    assigned = set(ServiceAssignment.objects.filter(organization=organization).values_list("user_id", "service_id"))
     today = date.today()
 
     for inv in invoices:
@@ -279,7 +279,7 @@ def reconcile_invoices(*, owner, invoice_ids: Optional[Iterable[int]] = None) ->
     # ---------------- dismissals ----------------
     dismissals = {
         (d.invoice_id, d.code): d.note
-        for d in InvoiceCheckDismissal.objects.filter(invoice__owner=owner)
+        for d in InvoiceCheckDismissal.objects.filter(invoice__organization=organization)
     }
     for f in findings:
         key = (f.invoice.id, f.code)

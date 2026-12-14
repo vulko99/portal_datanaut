@@ -570,7 +570,7 @@
   {% include "portal/_theme.html" %}
 </head>
 
-<body>
+<body class="{% if not can_edit %}dn-readonly{% endif %} dn-role-{{ portal_role|default:'none' }}">
   <div class="dn-demo-note" role="note">
     <span class="dot"></span>
     <span><b>Demonstration data.</b> Vendor names are real market participants; entities, desks and
@@ -704,7 +704,7 @@
           Back to portal
         </a>
 
-        <span class="user-pill ms-2 me-2">{{ request.user.username }}</span>
+        <span class="user-pill ms-2 me-2" title="{{ organization.name }}">{{ request.user.username }}{% if portal_role %} · {{ portal_role|capfirst }}{% endif %}</span>
         <form method="post" action="{% url 'portal_logout' %}" class="m-0 p-0">
           {% csrf_token %}
           <button type="submit" class="btn btn-ghost btn-sm">Logout</button>

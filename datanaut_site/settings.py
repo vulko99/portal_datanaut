@@ -95,6 +95,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "allauth.account.middleware.AccountMiddleware",  # важно за allauth
     "django.contrib.messages.middleware.MessageMiddleware",
+    "portal.middleware.OrganizationMiddleware",  # client separation + roles
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -113,6 +114,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "portal.context_processors.acting_access_context",
+                "portal.context_processors.portal_role_context",
             ],
         },
     },
@@ -311,6 +313,10 @@ ACCOUNT_SIGNUP_FIELDS = [
 
 ACCOUNT_EMAIL_VERIFICATION = "none"   # за dev; в production ще го направим "mandatory"
 ACCOUNT_LOGOUT_ON_GET = True
+
+# Nobody can create their own account: users are added by their organization's
+# Administrator (Users → Add) or by DataNaut in Django admin.
+ACCOUNT_ADAPTER = "portal.adapters.ClosedSignupAccountAdapter"
 
 # Засега не конфигурираме конкретен OpenID Connect provider – това ще е по-късно,
 # когато знаем клиента (Azure AD, Okta и т.н.)

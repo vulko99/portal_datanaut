@@ -834,7 +834,7 @@
   {% include "portal/_theme.html" %}
 </head>
 
-<body>
+<body class="{% if not can_edit %}dn-readonly{% endif %} dn-role-{{ portal_role|default:'none' }}">
   <div class="dn-demo-note" role="note">
     <span class="dot"></span>
     <span><b>Demonstration data.</b> Vendor names are real market participants; entities, desks and
@@ -848,7 +848,7 @@
       <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M6.34 20A10 10 0 0 1 22.66 8.57" fill="none" stroke="#121212" stroke-width="2.6" stroke-linecap="round"/><path d="M24.4 11.58A10 10 0 0 1 11.58 24.4" fill="none" stroke="#e3120b" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 22.5L14 16" stroke="#e3120b" stroke-width="3" stroke-linecap="round"/><path d="M25 5L12.2 11.6L18.4 17.8Z" fill="#121212"/><circle cx="4.6" cy="25.4" r="1.7" fill="#e3120b"/></svg>
       <div>
         <div class="t1">DataNaut</div>
-        <div class="t2">Client Portal</div>
+        <div class="t2">{{ organization.name|default:"Client Portal" }}</div>
       </div>
     </div>
 
@@ -970,9 +970,11 @@
     {% endwith %}
 
     <div class="side-footer">
+      {% if request.user.is_superuser %}
       <div class="mb-2">
         <a href="/admin/" target="_blank" rel="noopener">Admin</a>
       </div>
+      {% endif %}
     </div>
   </aside>
 
@@ -1144,7 +1146,7 @@
           {% endif %}
         {% endwith %}
 
-        <span class="user-pill ms-2 me-2">{{ request.user.username }}</span>
+        <span class="user-pill ms-2 me-2" title="{{ organization.name }}">{{ request.user.username }}{% if portal_role %} · {{ portal_role|capfirst }}{% endif %}</span>
         <form method="post" action="{% url 'portal_logout' %}" class="m-0 p-0">
           {% csrf_token %}
           <button type="submit" class="btn btn-ghost btn-sm">Logout</button>
