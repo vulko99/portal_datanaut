@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 18:36+0000\n"
+"POT-Creation-Date: 2026-12-14 18:47+0000\n"
 "PO-Revision-Date: 2025-11-30 17:30+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Bulgarian <LL@li.org>\n"
@@ -62,16 +62,16 @@ msgstr "Със специализиран инструмент"
 msgid "Your company"
 msgstr "Вашата компания"
 
-#: landing/roi.py:128 landing/views.py:48
+#: landing/roi.py:128 landing/views.py:51
 #, python-format
 msgid "Unused licences – %(category)s"
 msgstr "Неизползвани лицензи – %(category)s"
 
-#: landing/roi.py:129 landing/templates/landing/roi_calculator.html:286
+#: landing/roi.py:129 landing/templates/landing/roi_calculator.html:287
 msgid "The same product bought twice"
 msgstr "Един и същ продукт, купен два пъти"
 
-#: landing/roi.py:130 landing/templates/landing/roi_calculator.html:287
+#: landing/roi.py:130 landing/templates/landing/roi_calculator.html:288
 msgid "Invoices above the contracted price"
 msgstr "Фактури над договорената цена"
 
@@ -180,7 +180,7 @@ msgstr "Оценка на спестяванията"
 msgid "Recoverable in 12 months (target)"
 msgstr "Възстановимо за 12 месеца (целеви сценарий)"
 
-#: landing/roi.py:315 landing/views.py:49
+#: landing/roi.py:315 landing/views.py:52
 #, python-format
 msgid "Estimated annual exposure %(amount)s – %(share)s of annual spend"
 msgstr "Очаквана годишна загуба %(amount)s – %(share)s от годишните разходи"
@@ -589,48 +589,69 @@ msgstr ""
 #: landing/templates/landing/roi_calculator.html:217
 #, python-format
 msgid ""
-"I agree that DataNaut processes my details to answer this request, as "
-"described in the <a href=\"%(privacy_url)s\" target=\"_blank\" "
-"rel=\"noopener\">privacy policy</a>."
+"I have read the <a href=\"%(privacy_url)s\" target=\"_blank\" "
+"rel=\"noopener\">Privacy Policy</a> and understand that DataNaut will "
+"process the details I submit in order to respond to my request."
 msgstr ""
-"Съгласен/съгласна съм DataNaut да обработва данните ми, за да отговори на "
-"това запитване, както е описано в <a href=\"%(privacy_url)s\" "
-"target=\"_blank\" rel=\"noopener\">политиката за поверителност</a>."
+"Прочетох <a href=\"%(privacy_url)s\" target=\"_blank\" "
+"rel=\"noopener\">Политиката за поверителност</a> и разбирам, че DataNaut ще "
+"обработва изпратените от мен данни, за да отговори на запитването ми."
 
-#: landing/templates/landing/contact.html:93
+#: landing/templates/landing/contact.html:89
+#: landing/templates/landing/roi_calculator.html:217
+msgid "required"
+msgstr "задължително"
+
+#: landing/templates/landing/contact.html:94
+msgid ""
+"I would like to receive occasional product updates from DataNaut by email. I"
+" can unsubscribe at any time."
+msgstr ""
+"Желая да получавам по имейл новини за продукта от DataNaut от време на "
+"време. Мога да се отпиша по всяко време."
+
+#: landing/templates/landing/contact.html:98
 msgid "Send request"
 msgstr "Изпратете запитване"
 
-#: landing/templates/landing/contact.html:103
+#: landing/templates/landing/contact.html:100
+msgid ""
+"We use your details only to reply to your request and prepare a proposal. We"
+" do not share them with any vendor. Reply within one business day."
+msgstr ""
+"Използваме данните ви само за да отговорим на запитването и да изготвим "
+"оферта. Не ги споделяме с никой доставчик. Отговор до един работен ден."
+
+#: landing/templates/landing/contact.html:109
 msgid "Direct"
 msgstr "Директно"
 
-#: landing/templates/landing/contact.html:105
+#: landing/templates/landing/contact.html:111
 msgid "Email"
 msgstr "Имейл"
 
-#: landing/templates/landing/contact.html:109
+#: landing/templates/landing/contact.html:115
 msgid "Based in"
 msgstr "Базирани в"
 
-#: landing/templates/landing/contact.html:110
+#: landing/templates/landing/contact.html:116
 msgid "Sofia, Bulgaria — working across EU time zones."
 msgstr "София, България — работим във всички часови зони на ЕС."
 
-#: landing/templates/landing/contact.html:115
+#: landing/templates/landing/contact.html:121
 msgid "What happens next"
 msgstr "Какво следва"
 
-#: landing/templates/landing/contact.html:119
-#: landing/templates/landing/roi_calculator.html:238
+#: landing/templates/landing/contact.html:125
+#: landing/templates/landing/roi_calculator.html:239
 msgid "Step 1"
 msgstr "Стъпка 1"
 
-#: landing/templates/landing/contact.html:120
+#: landing/templates/landing/contact.html:126
 msgid "A short reply from a person"
 msgstr "Кратък отговор от човек"
 
-#: landing/templates/landing/contact.html:121
+#: landing/templates/landing/contact.html:127
 msgid ""
 "Not a sequence. We ask two or three questions about your estate to work out "
 "whether an assessment makes sense at all."
@@ -638,16 +659,16 @@ msgstr ""
 "Не автоматична поредица. Задаваме два-три въпроса за вашата среда, за да "
 "преценим дали изобщо има смисъл от оценка."
 
-#: landing/templates/landing/contact.html:124
-#: landing/templates/landing/roi_calculator.html:243
+#: landing/templates/landing/contact.html:130
+#: landing/templates/landing/roi_calculator.html:244
 msgid "Step 2"
 msgstr "Стъпка 2"
 
-#: landing/templates/landing/contact.html:125
+#: landing/templates/landing/contact.html:131
 msgid "A walkthrough, if useful"
 msgstr "Демонстрация, ако е полезно"
 
-#: landing/templates/landing/contact.html:126
+#: landing/templates/landing/contact.html:132
 msgid ""
 "Half an hour on the platform against sample data, so you can see the "
 "structure before deciding anything."
@@ -655,16 +676,16 @@ msgstr ""
 "Половин час в платформата с примерни данни, за да видите структурата, преди "
 "да решите каквото и да е."
 
-#: landing/templates/landing/contact.html:129
-#: landing/templates/landing/roi_calculator.html:248
+#: landing/templates/landing/contact.html:135
+#: landing/templates/landing/roi_calculator.html:249
 msgid "Step 3"
 msgstr "Стъпка 3"
 
-#: landing/templates/landing/contact.html:130
+#: landing/templates/landing/contact.html:136
 msgid "A scoped proposal"
 msgstr "Предложение с ясен обхват"
 
-#: landing/templates/landing/contact.html:131
+#: landing/templates/landing/contact.html:137
 msgid ""
 "Fixed fee, your three largest vendors, six weeks. No obligation beyond the "
 "assessment itself."
@@ -672,17 +693,22 @@ msgstr ""
 "Фиксирана цена, трите ви най-големи доставчика, шест седмици. Без задължения"
 " извън самата оценка."
 
-#: landing/templates/landing/contact.html:138
+#: landing/templates/landing/contact.html:144
 msgid "Your files"
 msgstr "Вашите файлове"
 
-#: landing/templates/landing/contact.html:139
+#: landing/templates/landing/contact.html:145
 msgid ""
-"Everything under NDA, used only for the scope of the engagement, returned or"
-" destroyed at the end. Nothing is shared with vendors, ever."
+"Files you send are handled under NDA and processed only to perform the "
+"assessment you requested. Where they contain personal data, such as names on"
+" user lists, we act as your processor under a data processing agreement. "
+"Files are returned or destroyed at your choice when the engagement ends."
 msgstr ""
-"Всичко е под NDA, използва се само в обхвата на проекта и накрая се връща "
-"или унищожава. Нищо не се споделя с доставчици — никога."
+"Изпратените файлове се обработват при споразумение за поверителност (NDA) и "
+"само за извършване на поисканата оценка. Когато съдържат лични данни, "
+"например имена в списъци с потребители, действаме като ваш обработващ по "
+"договор за обработване на данни. В края на проекта файловете се връщат или "
+"унищожават – по ваш избор."
 
 #: landing/templates/landing/demo.html:4
 msgid "The platform · DataNaut"
@@ -744,7 +770,7 @@ msgstr "Запазете live демо"
 
 #: landing/templates/landing/demo.html:36
 #: landing/templates/landing/home.html:152
-#: landing/templates/landing/home.html:345
+#: landing/templates/landing/home.html:344
 #: landing/templates/landing/industries.html:236
 #: landing/templates/landing/pricing.html:141
 msgid "Estimate your savings"
@@ -793,7 +819,7 @@ msgstr ""
 " за подновяване и сроковете за предизвестие."
 
 #: landing/templates/landing/demo.html:74
-#: landing/templates/landing/roi_calculator.html:262
+#: landing/templates/landing/roi_calculator.html:263
 msgid "Unused licences"
 msgstr "Неизползвани лицензи"
 
@@ -904,9 +930,7 @@ msgstr "Заявете оценка на разходите"
 msgid "Data processing · DataNaut"
 msgstr "Обработване на данни · DataNaut"
 
-#: landing/templates/landing/dpa.html:6
-#: landing/templates/landing/privacy.html:6
-#: landing/templates/landing/terms.html:6
+#: landing/templates/landing/dpa.html:6 landing/templates/landing/terms.html:6
 msgid "Last updated: 14 December 2026"
 msgstr "Последна промяна: 14 декември 2026 г."
 
@@ -1116,7 +1140,7 @@ msgstr ""
 
 #: landing/templates/landing/for_cfo.html:134
 #: landing/templates/landing/for_trading_desks.html:118
-#: landing/templates/landing/home.html:344
+#: landing/templates/landing/home.html:343
 #: landing/templates/landing/how_it_works.html:186
 #: landing/templates/landing/industries.html:235
 msgid "Book an assessment"
@@ -1773,7 +1797,7 @@ msgstr ""
 "заровени в клаузи, които никой не препрочита до седмицата на подновяването."
 
 #: landing/templates/landing/home.html:129
-#: landing/templates/landing/roi_calculator.html:263
+#: landing/templates/landing/roi_calculator.html:264
 msgid "Invoices"
 msgstr "Фактури"
 
@@ -2127,15 +2151,11 @@ msgstr "Бази данни и специализиран софтуер, куп
 msgid "Looking at it by role?"
 msgstr "Гледате от гледна точка на ролята си?"
 
-#: landing/templates/landing/home.html:328
-msgid "Investors &amp; board"
-msgstr "Инвеститори и борд"
-
-#: landing/templates/landing/home.html:336
+#: landing/templates/landing/home.html:335
 msgid "Start with your three largest vendors."
 msgstr "Започнете с трите си най-големи доставчика."
 
-#: landing/templates/landing/home.html:338
+#: landing/templates/landing/home.html:337
 msgid ""
 "Send us the contracts, last invoices and user lists for your three largest "
 "vendors. Within six weeks, for a fixed fee, we come back with a savings "
@@ -3024,6 +3044,11 @@ msgstr "Пишете ни"
 msgid "Privacy policy · DataNaut"
 msgstr "Политика за поверителност · DataNaut"
 
+#: landing/templates/landing/privacy.html:6
+msgid "Effective date: 14 December 2026 · Last updated: 14 December 2026"
+msgstr ""
+"В сила от: 14 декември 2026 г. · Последна промяна: 14 декември 2026 г."
+
 #: landing/templates/landing/roi_calculator.html:4
 msgid "Savings calculator · DataNaut"
 msgstr "Калкулатор на спестяванията · DataNaut"
@@ -3151,19 +3176,31 @@ msgstr "ime@kompania.bg"
 msgid "Send"
 msgstr "Изпрати"
 
-#: landing/templates/landing/roi_calculator.html:221
+#: landing/templates/landing/roi_calculator.html:219
+msgid ""
+"We will use your email address and the figures shown above only to contact "
+"you about a cost assessment."
+msgstr ""
+"Ще използваме имейла ви и показаните по-горе стойности само за да се свържем"
+" с вас относно оценка на разходите."
+
+#: landing/templates/landing/roi_calculator.html:219
+msgid "Privacy Policy"
+msgstr "Политика за поверителност"
+
+#: landing/templates/landing/roi_calculator.html:222
 msgid "Export to Excel"
 msgstr "Експорт в Excel"
 
-#: landing/templates/landing/roi_calculator.html:222
+#: landing/templates/landing/roi_calculator.html:223
 msgid "Download PDF"
 msgstr "Изтегли PDF"
 
-#: landing/templates/landing/roi_calculator.html:227
+#: landing/templates/landing/roi_calculator.html:228
 msgid "Directional estimate."
 msgstr "Ориентировъчна оценка."
 
-#: landing/templates/landing/roi_calculator.html:228
+#: landing/templates/landing/roi_calculator.html:229
 msgid ""
 "The rates are typical for companies without continuous licence control. Your"
 " own contracts, invoices and user lists decide the real figure."
@@ -3171,15 +3208,15 @@ msgstr ""
 "Процентите са типични за компании без постоянен контрол на лицензите. "
 "Реалната сума зависи от вашите договори, фактури и списъци с потребители."
 
-#: landing/templates/landing/roi_calculator.html:235
+#: landing/templates/landing/roi_calculator.html:236
 msgid "How the money is recovered"
 msgstr "Как се връщат парите"
 
-#: landing/templates/landing/roi_calculator.html:239
+#: landing/templates/landing/roi_calculator.html:240
 msgid "One list"
 msgstr "Един списък"
 
-#: landing/templates/landing/roi_calculator.html:240
+#: landing/templates/landing/roi_calculator.html:241
 msgid ""
 "Contracts, invoices and the people holding each licence, from every vendor, "
 "in one ledger."
@@ -3187,11 +3224,11 @@ msgstr ""
 "Договори, фактури и хората с всеки лиценз, от всички доставчици, в един "
 "регистър."
 
-#: landing/templates/landing/roi_calculator.html:244
+#: landing/templates/landing/roi_calculator.html:245
 msgid "Check against usage"
 msgstr "Сверка с ползването"
 
-#: landing/templates/landing/roi_calculator.html:245
+#: landing/templates/landing/roi_calculator.html:246
 msgid ""
 "Usage exports and the staff list show unused seats, leavers and products "
 "bought twice, each with its annual cost."
@@ -3199,11 +3236,11 @@ msgstr ""
 "Експортите за ползване и списъкът със служители показват неизползвани "
 "лицензи, напуснали и двойни покупки – всяко с годишната си цена."
 
-#: landing/templates/landing/roi_calculator.html:249
+#: landing/templates/landing/roi_calculator.html:250
 msgid "Keep it under control"
 msgstr "Контрол занапред"
 
-#: landing/templates/landing/roi_calculator.html:250
+#: landing/templates/landing/roi_calculator.html:251
 msgid ""
 "Access requests approved by the line manager, reminders before every notice "
 "date, invoices checked against the contract."
@@ -3211,95 +3248,95 @@ msgstr ""
 "Заявки за достъп с одобрение от прекия ръководител, напомняне преди всеки "
 "срок за предизвестие, фактури, сверени с договора."
 
-#: landing/templates/landing/roi_calculator.html:256
+#: landing/templates/landing/roi_calculator.html:257
 msgid "Today vs with DataNaut"
 msgstr "Днес и с DataNaut"
 
-#: landing/templates/landing/roi_calculator.html:259
+#: landing/templates/landing/roi_calculator.html:260
 msgid "Today"
 msgstr "Днес"
 
-#: landing/templates/landing/roi_calculator.html:259
+#: landing/templates/landing/roi_calculator.html:260
 msgid "With DataNaut"
 msgstr "С DataNaut"
 
-#: landing/templates/landing/roi_calculator.html:261
+#: landing/templates/landing/roi_calculator.html:262
 msgid "Licence review"
 msgstr "Преглед на лицензите"
 
-#: landing/templates/landing/roi_calculator.html:261
+#: landing/templates/landing/roi_calculator.html:262
 msgid "Any time, from the last usage export"
 msgstr "По всяко време, от последния експорт за ползване"
 
-#: landing/templates/landing/roi_calculator.html:262
+#: landing/templates/landing/roi_calculator.html:263
 msgid "Found at renewal, if at all"
 msgstr "Откриват се при подновяване, ако изобщо"
 
-#: landing/templates/landing/roi_calculator.html:262
+#: landing/templates/landing/roi_calculator.html:263
 msgid "Listed with their annual cost in EUR"
 msgstr "Списък с годишната им цена в EUR"
 
-#: landing/templates/landing/roi_calculator.html:263
+#: landing/templates/landing/roi_calculator.html:264
 msgid "Paid as they arrive"
 msgstr "Плащат се както пристигнат"
 
-#: landing/templates/landing/roi_calculator.html:263
+#: landing/templates/landing/roi_calculator.html:264
 msgid "Checked against the contracted price"
 msgstr "Сверени с договорената цена"
 
-#: landing/templates/landing/roi_calculator.html:264
+#: landing/templates/landing/roi_calculator.html:265
 msgid "Renewals"
 msgstr "Подновявания"
 
-#: landing/templates/landing/roi_calculator.html:264
+#: landing/templates/landing/roi_calculator.html:265
 msgid "Roll over when the notice date is missed"
 msgstr "Подновяват се автоматично, ако срокът за предизвестие се изпусне"
 
-#: landing/templates/landing/roi_calculator.html:264
+#: landing/templates/landing/roi_calculator.html:265
 msgid "Reminder before every notice date"
 msgstr "Напомняне преди всеки срок за предизвестие"
 
-#: landing/templates/landing/roi_calculator.html:265
+#: landing/templates/landing/roi_calculator.html:266
 msgid "Cost by department"
 msgstr "Разходи по отдели"
 
-#: landing/templates/landing/roi_calculator.html:265
+#: landing/templates/landing/roi_calculator.html:266
 msgid "Rebuilt by hand for the budget"
 msgstr "Сглобяват се на ръка за бюджета"
 
-#: landing/templates/landing/roi_calculator.html:265
+#: landing/templates/landing/roi_calculator.html:266
 msgid "Allocated automatically, exported to Excel"
 msgstr "Разпределят се автоматично, с експорт в Excel"
 
-#: landing/templates/landing/roi_calculator.html:289
+#: landing/templates/landing/roi_calculator.html:290
 msgid "Rarely or never"
 msgstr "Рядко или никога"
 
-#: landing/templates/landing/roi_calculator.html:289
+#: landing/templates/landing/roi_calculator.html:290
 msgid "Once a year, by hand in a spreadsheet"
 msgstr "Веднъж годишно, на ръка в Excel"
 
-#: landing/templates/landing/roi_calculator.html:289
+#: landing/templates/landing/roi_calculator.html:290
 msgid "In a tool, per vendor"
 msgstr "В инструмент, по доставчици"
 
-#: landing/templates/landing/roi_calculator.html:290 landing/views.py:81
+#: landing/templates/landing/roi_calculator.html:291 landing/views.py:85
 msgid "Please enter a valid work email."
 msgstr "Моля, въведете валиден служебен имейл."
 
-#: landing/templates/landing/roi_calculator.html:291 landing/views.py:83
-msgid "Please confirm that you have read the privacy policy."
-msgstr "Моля, потвърдете, че сте прочели политиката за поверителност."
+#: landing/templates/landing/roi_calculator.html:292 landing/views.py:87
+msgid "Please confirm that you have read the Privacy Policy."
+msgstr "Моля, потвърдете, че сте прочели Политиката за поверителност."
 
-#: landing/templates/landing/roi_calculator.html:292
+#: landing/templates/landing/roi_calculator.html:293
 msgid "Thank you. We will contact you within one business day."
 msgstr "Благодарим ви. Ще се свържем с вас до един работен ден."
 
-#: landing/templates/landing/roi_calculator.html:293
+#: landing/templates/landing/roi_calculator.html:294
 msgid "Could not send the request. Please use the contact page instead."
 msgstr "Заявката не беше изпратена. Моля, използвайте страницата за контакт."
 
-#: landing/templates/landing/roi_calculator.html:294
+#: landing/templates/landing/roi_calculator.html:295
 msgid "The file could not be created. Please try again."
 msgstr "Файлът не можа да бъде създаден. Опитайте отново."
 
@@ -3307,11 +3344,11 @@ msgstr "Файлът не можа да бъде създаден. Опитай�
 msgid "Terms of use · DataNaut"
 msgstr "Условия за ползване · DataNaut"
 
-#: landing/views.py:75
+#: landing/views.py:79
 msgid "Please enter your name."
 msgstr "Моля, въведете името си."
 
-#: landing/views.py:77
+#: landing/views.py:81
 msgid "Please enter your company."
 msgstr "Моля, въведете фирмата си."
 

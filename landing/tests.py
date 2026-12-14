@@ -69,3 +69,7 @@ class LegalAndConsentTests(TestCase):
         self.client.post(url, {**post, "consent": "on"})
         lead = ContactRequest.objects.get()
         self.assertIsNotNone(lead.consent_at)
+        self.assertTrue(lead.consent_version.startswith("privacy-"))
+        self.assertFalse(lead.marketing_opt_in)
+        self.client.post(url, {**post, "consent": "on", "marketing": "on", "email": "maria@test.bg"})
+        self.assertTrue(ContactRequest.objects.get(email="maria@test.bg").marketing_opt_in)

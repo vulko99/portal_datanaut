@@ -214,8 +214,9 @@
             </form>
             <label class="dn-consent" style="margin:10px 0 0">
               <input type="checkbox" id="leadConsent">
-              <span>{% url 'privacy' as privacy_url %}{% blocktrans trimmed %}I agree that DataNaut processes my details to answer this request, as described in the <a href="{{ privacy_url }}" target="_blank" rel="noopener">privacy policy</a>.{% endblocktrans %}</span>
+              <span>{% url 'privacy' as privacy_url %}{% blocktrans trimmed %}I have read the <a href="{{ privacy_url }}" target="_blank" rel="noopener">Privacy Policy</a> and understand that DataNaut will process the details I submit in order to respond to my request.{% endblocktrans %} <em>({% trans "required" %})</em></span>
             </label>
+            <p class="dn-small" style="margin:8px 0 0;color:var(--mute)">{% trans "We will use your email address and the figures shown above only to contact you about a cost assessment." %} <a href="{% url 'privacy' %}">{% trans "Privacy Policy" %}</a></p>
             <p id="leadMsg" class="lead-msg" role="status"></p>
             <div class="export-actions">
               <button type="button" class="lead-button export-button" id="exportExcelBtn">{% trans "Export to Excel" %}</button>
@@ -288,7 +289,7 @@
     exposure: TX.exposure,
     review: { none: "{% trans 'Rarely or never'|escapejs %}", spreadsheet: "{% trans 'Once a year, by hand in a spreadsheet'|escapejs %}", tool: "{% trans 'In a tool, per vendor'|escapejs %}" },
     badEmail: "{% trans 'Please enter a valid work email.'|escapejs %}",
-    needConsent: "{% trans 'Please confirm that you have read the privacy policy.'|escapejs %}",
+    needConsent: "{% trans 'Please confirm that you have read the Privacy Policy.'|escapejs %}",
     thanks: "{% trans 'Thank you. We will contact you within one business day.'|escapejs %}",
     failed: "{% trans 'Could not send the request. Please use the contact page instead.'|escapejs %}",
     exportFailed: "{% trans 'The file could not be created. Please try again.'|escapejs %}"

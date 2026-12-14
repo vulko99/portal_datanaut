@@ -58,6 +58,15 @@ class ContactRequest(models.Model):
         blank=True,
         help_text="When the sender agreed to the privacy policy.",
     )
+    consent_version = models.CharField(
+        max_length=40,
+        blank=True,
+        help_text="Version and language of the consent text the sender saw.",
+    )
+    marketing_opt_in = models.BooleanField(
+        default=False,
+        help_text="Sender asked to receive occasional product updates.",
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
 

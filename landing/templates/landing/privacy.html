@@ -3,110 +3,286 @@
 
 {% block title %}{% trans "Privacy policy · DataNaut" %}{% endblock %}
 {% block legal_title %}{% trans "Privacy policy" %}{% endblock %}
-{% block legal_updated %}{% trans "Last updated: 14 December 2026" %}{% endblock %}
+{% block legal_updated %}{% trans "Effective date: 14 December 2026 · Last updated: 14 December 2026" %}{% endblock %}
 
 {% block legal_body %}
 {% if LANGUAGE_CODE == "bg" %}
 
-<h2>1. Кои сме ние</h2>
-<p>Администратор на личните данни, събирани чрез този сайт, е {{ site.company }}{% if site.reg_number %}, ЕИК {{ site.reg_number }}{% endif %}, {{ site.address }} („DataNaut“, „ние“). За всички въпроси относно личните данни: <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a>.</p>
+<p>Тази политика обяснява как DataNaut („<strong>DataNaut</strong>“, „<strong>ние</strong>“) обработва лични данни, когато посещавате сайта ни, свързвате се с нас, ползвате калкулатора на спестяванията или клиентския портал на DataNaut, или сте наш бизнес контакт. Тя е изготвена съгласно Регламент (ЕС) 2016/679 („<strong>ОРЗД</strong>“) и Закона за защита на личните данни.</p>
 
-<h2>2. Какви данни събираме</h2>
+<h2>1. Кои сме ние (администратор)</h2>
+<p>Администратор на личните данни, описани в тази политика, е:</p>
+<p><strong>{{ site.company }}</strong>{% if site.company != "DataNaut" %}, с търговско наименование DataNaut{% endif %}{% if site.reg_number %}, ЕИК {{ site.reg_number }}{% endif %}<br>
+{{ site.address }}<br>
+Имейл: <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a></p>
+<p>Не сме определили длъжностно лице по защита на данните, тъй като не сме задължени по чл. 37 от ОРЗД. Всички искания, свързани с личните данни, изпращайте на горния имейл.</p>
+
+<h2>2. Две различни роли: администратор и обработващ</h2>
 <ul>
-  <li><strong>Форма за контакт и калкулатор на спестяванията:</strong> име, компания, длъжност, служебен имейл, текстът на съобщението и въведените в калкулатора стойности.</li>
-  <li><strong>Технически данни:</strong> IP адрес, вид браузър, дата и час на заявката. Записват се в сървърните логове на хостинг доставчика за целите на сигурността.</li>
-  <li><strong>Бисквитки:</strong> използваме само строго необходими бисквитки – за сесията (<code>sessionid</code>), за защита на формите (<code>csrftoken</code>) и за избрания език (<code>django_language</code>). Не използваме бисквитки за анализ или реклама.</li>
+  <li><strong>Като администратор</strong> – за личните данни на посетители на сайта, хора, които се свързват с нас, ползватели на калкулатора, потребители на клиентския портал и наши бизнес контакти. Тази политика урежда това обработване.</li>
+  <li><strong>Като обработващ</strong> – за личните данни в документите, които клиентите ни предоставят за оценка на разходите или за абонамент за платформата (например договори, фактури и списъци със служители, които имат лицензи или достъпи). Тогава администратор е клиентът, а ние обработваме данните само по негови документирани указания, въз основа на договор за обработване на данни по чл. 28 от ОРЗД (<a href="{% url 'dpa' %}">Обработване на данни</a>). Ако сте служител на наш клиент и имате въпроси за такива данни, обърнете се първо към работодателя си – ние ще му съдействаме да ви отговори.</li>
 </ul>
 
-<h2>3. За какво ги използваме и на какво основание</h2>
+<h2>3. Какво никога не правим</h2>
+<ul>
+  <li>Не продаваме лични данни.</li>
+  <li>Не споделяме данни на клиенти с доставчиците на софтуер, пазарни данни, информационни услуги или телекомуникации, които анализираме. Нямаме търговски отношения с тези доставчици.</li>
+  <li>Не обединяваме договорни условия или данни на клиенти в сравнителни показатели или масиви от данни, предлагани на други.</li>
+  <li>Не използваме лични данни за автоматизирано вземане на решения, включително профилиране, което поражда правни или подобно значими последици (чл. 22 от ОРЗД).</li>
+</ul>
+
+<h2>4. Какви данни обработваме, за какво и на какво основание</h2>
+
+<h3>4.1 Посещения на сайта</h3>
 <table>
-  <thead><tr><th>Цел</th><th>Правно основание (ОРЗД)</th></tr></thead>
+  <thead><tr><th>Данни</th><th>Цел</th><th>Правно основание</th></tr></thead>
   <tbody>
-    <tr><td>Отговор на запитването ви и изготвяне на оферта</td><td>Чл. 6, пар. 1, б. „б“ – стъпки по ваше искане преди сключване на договор</td></tr>
-    <tr><td>Водене на кореспонденцията и защита на сайта от злоупотреби</td><td>Чл. 6, пар. 1, б. „е“ – законен интерес</td></tr>
-    <tr><td>Счетоводство и данъци, когато сключим договор</td><td>Чл. 6, пар. 1, б. „в“ – законово задължение</td></tr>
+    <tr><td>IP адрес, вид и версия на браузъра, операционна система, препращащ адрес, поискани страници, дата и час на заявката</td><td>Предоставяне на сайта, неговата сигурност и стабилност, откриване и предотвратяване на злоупотреби</td><td>Законен интерес – чл. 6, пар. 1, б. „е“ от ОРЗД</td></tr>
   </tbody>
 </table>
-<p>Не използваме данните ви за автоматизирано вземане на решения или профилиране и не ги продаваме.</p>
 
-<h2>4. Колко дълго ги пазим</h2>
+<h3>4.2 Форма за контакт и заявки за оценка</h3>
+<table>
+  <thead><tr><th>Данни</th><th>Цел</th><th>Правно основание</th></tr></thead>
+  <tbody>
+    <tr><td>Име, компания, длъжност, служебен имейл, избраната категория и съдържанието на съобщението</td><td>Отговор на запитването, уговаряне на демонстрация и изготвяне на оферта с определен обхват</td><td>Стъпки по ваше искане преди сключване на договор – чл. 6, пар. 1, б. „б“; законен интерес да отговаряме на бизнес запитвания – чл. 6, пар. 1, б. „е“ от ОРЗД</td></tr>
+    <tr><td>Съгласието ви да получавате новини за продукта (незадължителна отметка)</td><td>Изпращане на новини за продукта и услугите по имейл</td><td>Съгласие – чл. 6, пар. 1, б. „а“ от ОРЗД</td></tr>
+  </tbody>
+</table>
+<p>Попълването на задължителните полета е необходимо, за да ви отговорим. Без тях не можем да обработим запитването.</p>
+
+<h3>4.3 Калкулатор на спестяванията</h3>
+<p>Калкулаторът извършва изчисленията във вашия браузър. Въведените стойности (име на компанията, брой служители, разходи по категории, текущ начин на проследяване) не се съхраняват на нашите сървъри. Ако изтеглите резултата в Excel или PDF, стойностите се изпращат до сървъра само за да се генерира файлът; нито стойностите, нито файлът се запазват.</p>
+<p>Ако изпратите имейла си в раздела „Искате реалната сума?“, обработваме този имейл и показаните до него стойности от калкулатора, за да се свържем с вас относно оценка на разходите, на основание чл. 6, пар. 1, б. „б“ от ОРЗД (стъпки по ваше искане преди сключване на договор).</p>
+
+<h3>4.4 Профили в клиентския портал</h3>
+<table>
+  <thead><tr><th>Данни</th><th>Цел</th><th>Правно основание</th></tr></thead>
+  <tbody>
+    <tr><td>Име, служебен имейл, организация, роля и права, данни за удостоверяване (хеширана парола, данни за двуфакторно удостоверяване или идентификатор на Microsoft акаунт при вход с Microsoft), час и IP адрес на влизане, дневник на действията в портала</td><td>Достъп до платформата, защита на профилите, проследимост на действията</td><td>Изпълнение на договор – чл. 6, пар. 1, б. „б“; законен интерес от сигурност и отчетност – чл. 6, пар. 1, б. „е“ от ОРЗД</td></tr>
+  </tbody>
+</table>
+<p>Когато профилът е на служител на наш клиент, а не на самата страна по договора, основанието е законният ни интерес да предоставим договорената услуга на клиента – чл. 6, пар. 1, б. „е“ от ОРЗД.</p>
+
+<h3>4.5 Бизнес контакти и директни съобщения</h3>
+<p>Можем да обработваме име, длъжност, работодател и служебни данни за контакт на специалисти в компании, за които смятаме, че услугите ни могат да са полезни. Получаваме тези данни от публично достъпни професионални източници – сайтове на компании, търговски регистри, професионални мрежи – или чрез препоръки.</p>
+<p>Обработваме ги, за да се свържем с вас относно услуги на DataNaut, свързани с ролята ви, на основание законния ни интерес от директен маркетинг между бизнеси – чл. 6, пар. 1, б. „е“ от ОРЗД. Всяко наше съобщение посочва кои сме и дава лесен начин да възразите. Ако възразите, спираме да се свързваме с вас и пазим само минимума данни, нужен, за да спазим възражението ви.</p>
+
+<h3>4.6 Отношения с клиенти и счетоводство</h3>
+<p>За съществуващи клиенти обработваме имената, длъжностите и служебните данни за контакт на лицата за връзка, заедно с договорите и фактурите, за да изпълним договора – чл. 6, пар. 1, б. „б“, и за да спазим счетоводните и данъчните си задължения – чл. 6, пар. 1, б. „в“ от ОРЗД.</p>
+
+<h2>5. Бисквитки</h2>
+<p>Използваме само бисквитки, които са строго необходими за работата на сайта:</p>
+<table>
+  <thead><tr><th>Бисквитка</th><th>Цел</th><th>Срок</th></tr></thead>
+  <tbody>
+    <tr><td><code>csrftoken</code></td><td>Защитава формите от фалшифицирани заявки (CSRF)</td><td>До 1 година</td></tr>
+    <tr><td><code>sessionid</code></td><td>Поддържа влизането ви в клиентския портал</td><td>За сесията или до 2 седмици</td></tr>
+    <tr><td><code>django_language</code></td><td>Запомня избрания език</td><td>До 1 година</td></tr>
+  </tbody>
+</table>
+<p>Строго необходимите бисквитки не изискват съгласие. Не използваме бисквитки за анализ, реклама или проследяване. Ако въведем такива, ще поискаме съгласието ви, преди да ги поставим.</p>
+
+<h2>6. Кой получава лични данни</h2>
+<p>Предоставяме лични данни само на доставчици, които работят от наше име по договори, задължаващи ги да пазят поверителност и да защитават данните:</p>
+<table>
+  <thead><tr><th>Получател</th><th>Услуга</th></tr></thead>
+  <tbody>
+    <tr><td>{{ site.hosting }}</td><td>Хостинг на сайта и платформата</td></tr>
+    <tr><td>Microsoft</td><td>Имейл и, ако го изберете, вход с Microsoft акаунт</td></tr>
+  </tbody>
+</table>
+<p>Можем да разкрием лични данни и когато това се изисква по закон или от компетентен орган, или когато е необходимо за установяване, упражняване или защита на правни претенции.</p>
+
+<h2>7. Предаване извън Европейското икономическо пространство</h2>
+<p>Някои от доставчиците ни може да обработват лични данни извън ЕИП, включително в Обединеното кралство и САЩ. В тези случаи разчитаме на една от следните гаранции:</p>
 <ul>
-  <li>Запитвания, които не са довели до договор: до 24 месеца след последния контакт.</li>
-  <li>Договори и счетоводни документи: толкова, колкото изисква Законът за счетоводството.</li>
-  <li>Сървърни логове: според сроковете на хостинг доставчика, само за целите на сигурността.</li>
+  <li>решение на Европейската комисия за адекватно ниво на защита (чл. 45 от ОРЗД), включително решението относно Обединеното кралство и, за сертифицирани получатели в САЩ, Рамката за защита на данните между ЕС и САЩ; или</li>
+  <li>стандартни договорни клаузи, приети от Европейската комисия (чл. 46, пар. 2, б. „в“ от ОРЗД).</li>
 </ul>
+<p>Можете да поискате информация за приложените гаранции, като ни пишете.</p>
 
-<h2>5. На кого ги предоставяме</h2>
-<p>Само на доставчици, които обработват данни от наше име и по наши указания:</p>
+<h2>8. Колко дълго пазим личните данни</h2>
+<table>
+  <thead><tr><th>Данни</th><th>Срок на съхранение</th></tr></thead>
+  <tbody>
+    <tr><td>Сървърни логове и логове за сигурност</td><td>До 90 дни</td></tr>
+    <tr><td>Запитвания и заявки за оценка, които не са довели до договор</td><td>24 месеца от последната ни кореспонденция</td></tr>
+    <tr><td>Съгласие за новини за продукта</td><td>Докато не го оттеглите; запис за съгласието и оттеглянето се пази 3 години като доказателство за спазване на изискванията</td></tr>
+    <tr><td>Данни на бизнес контакти за директни съобщения</td><td>До 24 месеца от последния контакт или до възражението ви</td></tr>
+    <tr><td>Профили в клиентския портал</td><td>За срока на договора с клиента, след което се изтриват до 90 дни</td></tr>
+    <tr><td>Договори, фактури и счетоводни документи на клиенти</td><td>Според българското счетоводно и данъчно законодателство (по правило 10 години за счетоводните документи)</td></tr>
+    <tr><td>Документи на клиенти, обработвани от нас като обработващ</td><td>Връщат се или се унищожават по избор на клиента в края на проекта, съгласно договора за обработване на данни</td></tr>
+  </tbody>
+</table>
+
+<h2>9. Как защитаваме личните данни</h2>
+<p>Прилагаме подходящи технически и организационни мерки, включително криптиране на данните при пренос (TLS), логическо разделяне на данните на всеки клиент по организация, достъп според ролята, двуфакторно удостоверяване, дневник на действията и задължение за поверителност за всеки, който има достъп до лични данни. Документите на клиентите се обработват при споразумение за поверителност (NDA).</p>
+
+<h2>10. Вашите права</h2>
+<p>При условията на ОРЗД имате право на:</p>
 <ul>
-  <li>хостинг доставчик ({{ site.hosting }}) – сървърите, на които работят сайтът и платформата;</li>
-  <li>доставчик на имейл услуги – за известията за нови запитвания.</li>
+  <li><strong>достъп</strong> до личните си данни и копие от тях (чл. 15);</li>
+  <li><strong>коригиране</strong> на неточни или непълни данни (чл. 16);</li>
+  <li><strong>изтриване</strong> (чл. 17);</li>
+  <li><strong>ограничаване</strong> на обработването (чл. 18);</li>
+  <li><strong>преносимост</strong> на данните, които сте ни предоставили въз основа на съгласие или договор (чл. 20);</li>
+  <li><strong>възражение</strong> по всяко време срещу обработване на основание законен интерес, включително за директен маркетинг (чл. 21). При възражение срещу директен маркетинг го прекратяваме без изключение;</li>
+  <li><strong>оттегляне на съгласието</strong> по всяко време, без това да засяга законосъобразността на обработването преди оттеглянето (чл. 7, пар. 3).</li>
 </ul>
-<p>Ако доставчик обработва данни извън Европейското икономическо пространство, предаването се извършва въз основа на решение на Европейската комисия за адекватно ниво на защита или на стандартни договорни клаузи.</p>
+<p>За да упражните тези права, пишете на <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a>. Отговаряме до един месец от получаване на искането. Срокът може да бъде удължен с още до два месеца при сложни или многобройни искания, като ще ви уведомим за това в рамките на първия месец. Може да поискаме да потвърдите самоличността си, преди да изпълним искането.</p>
 
-<h2>6. Данни на служители на нашите клиенти (платформата)</h2>
-<p>Когато компания използва платформата DataNaut, тя качва списъци с потребители, договори и фактури. За тези данни компанията клиент е администратор, а DataNaut е обработващ лични данни по чл. 28 от ОРЗД, въз основа на писмен договор за обработване на данни. Ако сте служител на наш клиент, обърнете се първо към своя работодател. Подробности: <a href="{% url 'dpa' %}">Обработване на данни</a>.</p>
+<h2>11. Право на жалба</h2>
+<p>Имате право да подадете жалба до надзорен орган, по-специално в държавата членка по обичайното ви местопребиваване, месторабота или мястото на предполагаемото нарушение. В България надзорният орган е:</p>
+<p><strong>Комисия за защита на личните данни (КЗЛД)</strong><br>
+бул. „Проф. Цветан Лазаров“ № 2, София 1592<br>
+Имейл: <a href="mailto:kzld@cpdp.bg">kzld@cpdp.bg</a> · Сайт: <a href="https://www.cpdp.bg" rel="noopener">www.cpdp.bg</a></p>
+<p>Ще ви бъдем благодарни, ако първо се обърнете към нас, за да опитаме да решим въпроса.</p>
 
-<h2>7. Вашите права</h2>
-<p>Имате право на достъп, коригиране, изтриване, ограничаване на обработването, преносимост на данните и възражение срещу обработване на основание законен интерес. Пишете ни на <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a> – отговаряме до един месец.</p>
-<p>Имате право на жалба до Комисията за защита на личните данни: бул. „Проф. Цветан Лазаров“ № 2, София 1592, <a href="https://www.cpdp.bg" target="_blank" rel="noopener">www.cpdp.bg</a>.</p>
+<h2>12. Деца</h2>
+<p>Услугите ни са предназначени за бизнеса и не са насочени към лица под 16 години. Не събираме съзнателно лични данни на деца.</p>
 
-<h2>8. Сигурност</h2>
-<p>Сайтът работи само през HTTPS. Данните на всеки клиент в платформата са отделени, достъпът е според ролята на потребителя, със защита с двуфакторно удостоверяване или вход с Microsoft акаунт, а базата данни се архивира ежедневно.</p>
-
-<h2>9. Промени</h2>
-<p>При промяна на тази политика ще обновим датата в началото на страницата. При съществени промени ще уведомим клиентите си по имейл.</p>
+<h2>13. Промени в политиката</h2>
+<p>Можем да променяме тази политика, за да отразим промени в услугите или в законовите изисквания. Актуалната версия винаги е публикувана на тази страница с датата, от която се прилага. При съществени промени ще уведомим потребителите на клиентския портал по имейл, преди промените да влязат в сила.</p>
 
 {% else %}
 
-<h2>1. Who we are</h2>
-<p>The controller of personal data collected through this website is {{ site.company }}{% if site.reg_number %}, company no. {{ site.reg_number }}{% endif %}, {{ site.address }} ("DataNaut", "we"). For any question about personal data: <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a>.</p>
+<p>This Privacy Policy explains how DataNaut (“<strong>DataNaut</strong>”, “<strong>we</strong>”, “<strong>us</strong>”) processes personal data when you visit our website, contact us, use our ROI calculator, use the DataNaut client portal, or are a business contact of ours. It is issued in accordance with Regulation (EU) 2016/679 (the “<strong>GDPR</strong>”) and the Bulgarian Personal Data Protection Act.</p>
 
-<h2>2. What we collect</h2>
+<h2>1. Who we are (controller)</h2>
+<p>The controller of the personal data described in this Policy is:</p>
+<p><strong>{{ site.company }}</strong>{% if site.company != "DataNaut" %}, trading as DataNaut{% endif %}{% if site.reg_number %}, UIC {{ site.reg_number }}{% endif %}<br>
+{{ site.address }}<br>
+Email: <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a></p>
+<p>We have not appointed a Data Protection Officer, as we are not required to do so under Article 37 GDPR. All privacy requests should be sent to the email address above.</p>
+
+<h2>2. Two different roles: controller and processor</h2>
 <ul>
-  <li><strong>Contact form and savings calculator:</strong> name, company, role, work e-mail, the text of your message and the values entered in the calculator.</li>
-  <li><strong>Technical data:</strong> IP address, browser type, date and time of the request, recorded in the hosting provider's server logs for security.</li>
-  <li><strong>Cookies:</strong> strictly necessary cookies only – for the session (<code>sessionid</code>), form protection (<code>csrftoken</code>) and the chosen language (<code>django_language</code>). We use no analytics or advertising cookies.</li>
+  <li><strong>As controller</strong> – for personal data of website visitors, people who contact us, users of our ROI calculator, client portal account holders, and our business contacts. This Policy governs that processing.</li>
+  <li><strong>As processor</strong> – for personal data contained in documents our clients provide for a cost assessment or platform subscription (for example, contracts, invoices, and lists of employees holding licences or entitlements). In that case our client is the controller, and we process the data only on the client’s documented instructions under a data processing agreement concluded in accordance with Article 28 GDPR (<a href="{% url 'dpa' %}">Data processing</a>). If you are an employee of one of our clients and have questions about such data, please contact your employer first; we will assist them in responding.</li>
 </ul>
 
-<h2>3. Why we use it and on what legal basis</h2>
+<h2>3. What we never do</h2>
+<ul>
+  <li>We do not sell personal data.</li>
+  <li>We do not share client data with the software, market data, information services, or telecom vendors we analyse. We have no commercial relationship with those vendors.</li>
+  <li>We do not aggregate client contract terms or client data into benchmarks or datasets offered to others.</li>
+  <li>We do not use personal data for automated decision-making, including profiling, that produces legal or similarly significant effects (Article 22 GDPR).</li>
+</ul>
+
+<h2>4. Personal data we process, purposes, and legal bases</h2>
+
+<h3>4.1 Website visits</h3>
 <table>
-  <thead><tr><th>Purpose</th><th>Legal basis (GDPR)</th></tr></thead>
+  <thead><tr><th>Data</th><th>Purpose</th><th>Legal basis</th></tr></thead>
   <tbody>
-    <tr><td>Answering your request and preparing an offer</td><td>Art. 6(1)(b) – steps at your request before entering into a contract</td></tr>
-    <tr><td>Keeping our correspondence and protecting the website from abuse</td><td>Art. 6(1)(f) – legitimate interest</td></tr>
-    <tr><td>Accounting and tax, once we have a contract</td><td>Art. 6(1)(c) – legal obligation</td></tr>
+    <tr><td>IP address, browser type and version, operating system, referring URL, pages requested, date and time of request</td><td>Delivering the website, ensuring its security and stability, detecting and preventing abuse</td><td>Legitimate interest – Art. 6(1)(f) GDPR</td></tr>
   </tbody>
 </table>
-<p>We do not use your data for automated decision-making or profiling, and we do not sell it.</p>
 
-<h2>4. How long we keep it</h2>
+<h3>4.2 Contact form and assessment requests</h3>
+<table>
+  <thead><tr><th>Data</th><th>Purpose</th><th>Legal basis</th></tr></thead>
+  <tbody>
+    <tr><td>Name, company, role, work email, the role category you select, and the content of your message</td><td>Responding to your enquiry, scheduling a walkthrough, and preparing a scoped proposal</td><td>Steps taken at your request prior to entering into a contract – Art. 6(1)(b) GDPR; and legitimate interest in responding to business enquiries – Art. 6(1)(f) GDPR</td></tr>
+    <tr><td>Your agreement to receive occasional product updates (optional checkbox)</td><td>Sending product and service updates by email</td><td>Consent – Art. 6(1)(a) GDPR</td></tr>
+  </tbody>
+</table>
+<p>Providing the fields marked as required is necessary for us to respond. If you do not provide them, we cannot process your request.</p>
+
+<h3>4.3 ROI calculator</h3>
+<p>The ROI calculator performs its calculations in your browser. The figures you enter (company name, number of employees, spend by category, current tracking method) are not stored on our servers. If you export the results to Excel or PDF, the figures are sent to our server only to generate the file; neither the figures nor the file are retained.</p>
+<p>If you submit your email address in the “Want the real figure?” section, we process that email address and the calculator inputs shown with it in order to contact you about a cost assessment, on the basis of Art. 6(1)(b) GDPR (steps at your request prior to a contract).</p>
+
+<h3>4.4 Client portal accounts</h3>
+<table>
+  <thead><tr><th>Data</th><th>Purpose</th><th>Legal basis</th></tr></thead>
+  <tbody>
+    <tr><td>Name, work email, organisation, role and permissions, authentication data (hashed password, two-factor authentication data, or Microsoft account identifier if you sign in with Microsoft), login timestamps and IP addresses, and an audit log of actions taken in the portal</td><td>Providing access to the platform, securing accounts, maintaining an audit trail</td><td>Performance of a contract – Art. 6(1)(b) GDPR; and legitimate interest in security and accountability – Art. 6(1)(f) GDPR</td></tr>
+  </tbody>
+</table>
+<p>Where the portal account belongs to an employee of our client rather than to the contracting party itself, we rely on our legitimate interest – Art. 6(1)(f) GDPR – in delivering the contracted service to our client.</p>
+
+<h3>4.5 Business contacts and outreach</h3>
+<p>We may process the name, job title, employer, and business contact details of professionals at companies we believe may benefit from our services. We obtain this data from publicly available professional sources, such as company websites, commercial registers, and professional networks, or from referrals.</p>
+<p>We process this data to contact you about DataNaut services relevant to your role, on the basis of our legitimate interest in business-to-business marketing – Art. 6(1)(f) GDPR. Every message we send identifies us and gives you a simple way to object. If you object, we will stop contacting you and keep only the minimum data needed to respect your objection.</p>
+
+<h3>4.6 Client relationship and accounting</h3>
+<p>For existing clients, we process contact persons’ names, roles, and business contact details, together with contract and invoicing records, to perform the contract – Art. 6(1)(b) GDPR – and to comply with accounting and tax obligations – Art. 6(1)(c) GDPR.</p>
+
+<h2>5. Cookies</h2>
+<p>We use only cookies that are strictly necessary for the website to function:</p>
+<table>
+  <thead><tr><th>Cookie</th><th>Purpose</th><th>Duration</th></tr></thead>
+  <tbody>
+    <tr><td><code>csrftoken</code></td><td>Protects forms against cross-site request forgery</td><td>Up to 1 year</td></tr>
+    <tr><td><code>sessionid</code></td><td>Keeps you signed in to the client portal</td><td>Session or up to 2 weeks</td></tr>
+    <tr><td><code>django_language</code></td><td>Remembers your chosen language</td><td>Up to 1 year</td></tr>
+  </tbody>
+</table>
+<p>Strictly necessary cookies do not require consent. We do not use analytics, advertising, or tracking cookies. If we introduce them in the future, we will ask for your consent before setting them.</p>
+
+<h2>6. Who receives personal data</h2>
+<p>We share personal data only with service providers acting on our behalf, under contracts that bind them to confidentiality and data protection obligations:</p>
+<table>
+  <thead><tr><th>Recipient</th><th>Service</th></tr></thead>
+  <tbody>
+    <tr><td>{{ site.hosting }}</td><td>Website and platform hosting</td></tr>
+    <tr><td>Microsoft</td><td>Email and, where you choose it, Microsoft account sign-in</td></tr>
+  </tbody>
+</table>
+<p>We may also disclose personal data where required by law or by an order of a competent authority, or where necessary to establish, exercise, or defend legal claims.</p>
+
+<h2>7. Transfers outside the European Economic Area</h2>
+<p>Some of our service providers may process personal data outside the EEA, including in the United Kingdom and the United States. Where this happens, we rely on one of the following safeguards:</p>
 <ul>
-  <li>Requests that did not lead to a contract: up to 24 months after the last contact.</li>
-  <li>Contracts and accounting records: as long as the Bulgarian Accountancy Act requires.</li>
-  <li>Server logs: for the hosting provider's retention period, for security only.</li>
+  <li>an adequacy decision of the European Commission (Art. 45 GDPR), including the decision regarding the United Kingdom and, for certified US recipients, the EU–US Data Privacy Framework; or</li>
+  <li>Standard Contractual Clauses adopted by the European Commission (Art. 46(2)(c) GDPR).</li>
 </ul>
+<p>You may request information about the safeguards applied by contacting us.</p>
 
-<h2>5. Who we share it with</h2>
-<p>Only with providers that process data on our behalf and on our instructions:</p>
+<h2>8. How long we keep personal data</h2>
+<table>
+  <thead><tr><th>Data</th><th>Retention period</th></tr></thead>
+  <tbody>
+    <tr><td>Server and security logs</td><td>Up to 90 days</td></tr>
+    <tr><td>Contact form and assessment requests that do not lead to a contract</td><td>24 months from our last exchange</td></tr>
+    <tr><td>Product-update consent</td><td>Until you withdraw it; a record of the consent and its withdrawal is kept for 3 years to demonstrate compliance</td></tr>
+    <tr><td>Business contact data for outreach</td><td>Up to 24 months from our last contact, or until you object</td></tr>
+    <tr><td>Client portal accounts</td><td>For the duration of the client contract, then deleted within 90 days</td></tr>
+    <tr><td>Client contract, invoice, and accounting records</td><td>As required by Bulgarian accounting and tax legislation (generally 10 years for accounting documents)</td></tr>
+    <tr><td>Client documents processed as processor</td><td>Returned or destroyed at the client’s choice on completion of the engagement, as set out in the data processing agreement</td></tr>
+  </tbody>
+</table>
+
+<h2>9. How we protect personal data</h2>
+<p>We apply appropriate technical and organisational measures, including encryption of data in transit (TLS), logical separation of each client’s data by organisation, role-based access control, two-factor authentication, audit logging, and confidentiality obligations for everyone who has access to personal data. Client documents are handled under a non-disclosure agreement.</p>
+
+<h2>10. Your rights</h2>
+<p>Subject to the conditions set out in the GDPR, you have the right to:</p>
 <ul>
-  <li>hosting provider ({{ site.hosting }}) – the servers running the website and the platform;</li>
-  <li>e-mail provider – for notifications about new requests.</li>
+  <li><strong>access</strong> your personal data and receive a copy of it (Art. 15);</li>
+  <li><strong>rectification</strong> of inaccurate or incomplete data (Art. 16);</li>
+  <li><strong>erasure</strong> (Art. 17);</li>
+  <li><strong>restriction</strong> of processing (Art. 18);</li>
+  <li><strong>data portability</strong> for data you provided to us on the basis of consent or contract (Art. 20);</li>
+  <li><strong>object</strong> at any time to processing based on our legitimate interests, including direct marketing (Art. 21). If you object to direct marketing, we will stop it without exception;</li>
+  <li><strong>withdraw consent</strong> at any time, without affecting the lawfulness of processing carried out before withdrawal (Art. 7(3)).</li>
 </ul>
-<p>Where a provider processes data outside the European Economic Area, the transfer is based on a European Commission adequacy decision or on standard contractual clauses.</p>
+<p>To exercise these rights, email <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a>. We will respond within one month of receiving your request. This period may be extended by up to two further months for complex or numerous requests, in which case we will inform you within the first month. We may ask you to verify your identity before acting on a request.</p>
 
-<h2>6. Data of our clients' employees (the platform)</h2>
-<p>When a company uses the DataNaut platform, it uploads user lists, contracts and invoices. For that data the client company is the controller and DataNaut is a processor under Art. 28 GDPR, on the basis of a written data processing agreement. If you are an employee of one of our clients, please contact your employer first. Details: <a href="{% url 'dpa' %}">Data processing</a>.</p>
+<h2>11. Right to lodge a complaint</h2>
+<p>You have the right to lodge a complaint with a supervisory authority, in particular in the EU Member State of your habitual residence, place of work, or place of the alleged infringement. In Bulgaria, the supervisory authority is:</p>
+<p><strong>Commission for Personal Data Protection (КЗЛД)</strong><br>
+2 Prof. Tsvetan Lazarov Blvd., Sofia 1592, Bulgaria<br>
+Email: <a href="mailto:kzld@cpdp.bg">kzld@cpdp.bg</a> · Website: <a href="https://www.cpdp.bg" rel="noopener">www.cpdp.bg</a></p>
+<p>We would appreciate the chance to address your concern first, so please consider contacting us before you file a complaint.</p>
 
-<h2>7. Your rights</h2>
-<p>You have the right of access, rectification, erasure, restriction of processing, data portability and the right to object to processing based on legitimate interest. Write to <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a> – we reply within one month.</p>
-<p>You may lodge a complaint with the Bulgarian Commission for Personal Data Protection: 2 Prof. Tsvetan Lazarov Blvd, Sofia 1592, <a href="https://www.cpdp.bg" target="_blank" rel="noopener">www.cpdp.bg</a>.</p>
+<h2>12. Children</h2>
+<p>Our services are intended for businesses and are not directed at persons under 16. We do not knowingly collect personal data from children.</p>
 
-<h2>8. Security</h2>
-<p>The website is served over HTTPS only. In the platform each client's data is kept separate, access depends on the user's role and is protected by two-factor authentication or Microsoft sign-in, and the database is backed up daily.</p>
-
-<h2>9. Changes</h2>
-<p>If this policy changes, we update the date at the top of the page. We tell our clients about material changes by e-mail.</p>
+<h2>13. Changes to this Policy</h2>
+<p>We may update this Policy to reflect changes in our services or legal requirements. The current version is always published on this page with its effective date. If we make material changes, we will notify client portal users by email before the changes take effect.</p>
 
 {% endif %}
 {% endblock %}

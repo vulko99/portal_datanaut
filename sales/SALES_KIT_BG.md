@@ -86,6 +86,18 @@
 >
 > Може ли да ви покажа за 20 минути?
 
+### 4.5. Задължителен текст в края на всеки студен имейл (GDPR)
+
+Сложи го под подписа на всеки първи имейл и напомняне, без изключение. Ако някой отговори „unsubscribe“ или „отписване“, спри веднага и го отбележи.
+
+На български:
+
+> Получавате този имейл, защото ролята ви подсказва, че DataNaut може да е полезен за организацията ви. Ако не желаете да получавате съобщения от нас, отговорете с „отписване“ и няма да се свържем с вас отново. Политика за поверителност: https://datanaut.space/bg/privacy/
+
+На английски:
+
+> You are receiving this email because your role suggests DataNaut may be relevant to your organisation. If you would prefer not to hear from us, reply "unsubscribe" and we will not contact you again. Privacy Policy: https://datanaut.space/en/privacy/
+
 ---
 
 ## 5. Демо – 20 минути

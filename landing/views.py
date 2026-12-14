@@ -16,6 +16,9 @@ import logging
 
 from .models import ContactRequest
 
+# Bump when the wording of the consent checkbox or the privacy policy changes.
+CONSENT_VERSION = "privacy-2026-12-14"
+
 logger = logging.getLogger(__name__)
 
 from . import roi
@@ -66,6 +69,7 @@ def contact(request):
     if request.method == "POST":
         data = {k: request.POST.get(k, "").strip() for k in ("name", "company", "role", "email", "persona", "message")}
         data["consent"] = bool(request.POST.get("consent"))
+        data["marketing"] = bool(request.POST.get("marketing"))
 
         # simple honeypot: real visitors never see or fill this field
         if request.POST.get("website", "").strip():
@@ -80,7 +84,7 @@ def contact(request):
         except ValidationError:
             errors["email"] = _("Please enter a valid work email.")
         if not request.POST.get("consent"):
-            errors["consent"] = _("Please confirm that you have read the privacy policy.")
+            errors["consent"] = _("Please confirm that you have read the Privacy Policy.")
         valid_personas = {c[0] for c in ContactRequest.PERSONA_CHOICES}
         if data["persona"] not in valid_personas:
             data["persona"] = ContactRequest.PERSONA_OTHER
@@ -95,13 +99,16 @@ def contact(request):
                 persona=data["persona"],
                 source="website",
                 consent_at=timezone.now(),
+                consent_version=f"{CONSENT_VERSION}/{request.LANGUAGE_CODE}",
+                marketing_opt_in=data["marketing"],
             )
             body = (
                 f"Name: {lead.name}\n"
                 f"Company: {lead.company}\n"
                 f"Role: {lead.role}\n"
                 f"Email: {lead.email}\n"
-                f"Persona: {lead.get_persona_display()}\n\n"
+                f"Persona: {lead.get_persona_display()}\n"
+                f"Product updates: {'yes' if lead.marketing_opt_in else 'no'}\n\n"
                 f"Message:\n{lead.message}\n"
             )
             try:

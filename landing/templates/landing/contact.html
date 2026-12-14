@@ -86,12 +86,18 @@
 
               <label class="dn-consent{% if errors.consent %} bad{% endif %}">
                 <input type="checkbox" name="consent" value="on" required{% if data.consent %} checked{% endif %}>
-                <span>{% url 'privacy' as privacy_url %}{% blocktrans trimmed %}I agree that DataNaut processes my details to answer this request, as described in the <a href="{{ privacy_url }}" target="_blank" rel="noopener">privacy policy</a>.{% endblocktrans %}{% if errors.consent %}<br><strong>{{ errors.consent }}</strong>{% endif %}</span>
+                <span>{% url 'privacy' as privacy_url %}{% blocktrans trimmed %}I have read the <a href="{{ privacy_url }}" target="_blank" rel="noopener">Privacy Policy</a> and understand that DataNaut will process the details I submit in order to respond to my request.{% endblocktrans %} <em>({% trans "required" %})</em>{% if errors.consent %}<br><strong>{{ errors.consent }}</strong>{% endif %}</span>
+              </label>
+
+              <label class="dn-consent">
+                <input type="checkbox" name="marketing" value="on"{% if data.marketing %} checked{% endif %}>
+                <span>{% trans "I would like to receive occasional product updates from DataNaut by email. I can unsubscribe at any time." %}</span>
               </label>
 
               <button type="submit" class="dn-btn dn-btn-solid" style="width:100%;justify-content:center">
                 <span>{% trans "Send request" %}</span>
               </button>
+              <p class="dn-small" style="margin:12px 0 0;color:var(--mute)">{% trans "We use your details only to reply to your request and prepare a proposal. We do not share them with any vendor. Reply within one business day." %}</p>
             </form>
           {% endif %}
 
@@ -136,7 +142,7 @@
 
         <div class="dn-legal" style="margin-top:16px">
           <h4>{% trans "Your files" %}</h4>
-          <p>{% trans "Everything under NDA, used only for the scope of the engagement, returned or destroyed at the end. Nothing is shared with vendors, ever." %}</p>
+          <p>{% trans "Files you send are handled under NDA and processed only to perform the assessment you requested. Where they contain personal data, such as names on user lists, we act as your processor under a data processing agreement. Files are returned or destroyed at your choice when the engagement ends." %}</p>
         </div>
       </div>
 
