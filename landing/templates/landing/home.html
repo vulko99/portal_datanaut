@@ -19,8 +19,8 @@
         <p class="dn-lede hm-lede">
           {% blocktrans trimmed %}
           Contracts sit with legal. Invoices sit with finance. Who has access sits with each vendor.
-          DataNaut reconciles all three into one ledger – software licences, market data, information
-          services and mobile plans – so you see who actually uses what, and stop paying for what nobody uses.
+          DataNaut reconciles all three into one ledger – software, market data and information,
+          mobile plans, subscriptions and cloud – so you see who actually uses what, and stop paying for what nobody uses.
           {% endblocktrans %}
         </p>
         <div class="dn-cta-row">
@@ -29,7 +29,7 @@
         </div>
         <p class="hm-note">
           {% blocktrans trimmed %}
-          Engagements start with a focused assessment of your largest vendors.
+          Engagements start with a fixed-fee assessment of your three largest vendors, completed in six weeks.
           You get a quantified savings range before committing to a platform.
           {% endblocktrans %}
         </p>
@@ -324,8 +324,7 @@
     <p class="dn-small" style="margin-top:22px">
       {% trans "Looking at it by role?" %}
       <a href="{% url 'for_cfo' %}">{% trans "CFO &amp; finance" %}</a> ·
-      <a href="{% url 'for_trading_desks' %}">{% trans "Trading &amp; dealing desks" %}</a> ·
-      <a href="{% url 'for_investors' %}">{% trans "Investors &amp; board" %}</a>
+      <a href="{% url 'for_trading_desks' %}">{% trans "Trading &amp; dealing desks" %}</a>
     </p>
   </div>
 </section>
@@ -336,8 +335,8 @@
     <h2>{% trans "Start with your three largest vendors." %}</h2>
     <p class="dn-lede">
       {% blocktrans trimmed %}
-      Send us the contracts, last invoices and user lists for three vendors. We come back with a
-      savings range and a way to phase the work around your teams.
+      Send us the contracts, last invoices and user lists for your three largest vendors. Within six weeks,
+      for a fixed fee, we come back with a savings range and a way to phase the work around your teams.
       {% endblocktrans %}
     </p>
     <div class="dn-cta-row">

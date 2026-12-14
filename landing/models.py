@@ -53,6 +53,12 @@ class ContactRequest(models.Model):
         help_text="Internal status in your follow-up pipeline.",
     )
 
+    consent_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="When the sender agreed to the privacy policy.",
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

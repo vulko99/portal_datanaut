@@ -1,0 +1,68 @@
+{% extends "landing/_legal_base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Terms of use · DataNaut" %}{% endblock %}
+{% block legal_title %}{% trans "Terms of use" %}{% endblock %}
+{% block legal_updated %}{% trans "Last updated: 14 December 2026" %}{% endblock %}
+
+{% block legal_body %}
+{% if LANGUAGE_CODE == "bg" %}
+
+<h2>1. Кой управлява сайта</h2>
+<p>Сайтът се управлява от {{ site.company }}{% if site.reg_number %}, ЕИК {{ site.reg_number }}{% endif %}, {{ site.address }}. Контакт: <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+
+<h2>2. Приложение</h2>
+<p>Тези условия се прилагат за ползването на сайта. Услугите по оценка на разходите и ползването на платформата DataNaut се уреждат с отделен писмен договор и договор за обработване на лични данни. При противоречие предимство има писменият договор.</p>
+
+<h2>3. Информацията на сайта</h2>
+<p>Съдържанието на сайта е с информационна цел и не е правен, данъчен или инвестиционен съвет. Резултатите от калкулатора на спестяванията са ориентировъчни и се основават на типични стойности. Реалните спестявания зависят от договорите, фактурите и ползването във вашата компания.</p>
+
+<h2>4. Интелектуална собственост</h2>
+<p>Текстовете, дизайнът, логото и софтуерът на сайта и платформата принадлежат на DataNaut. Може да ги разглеждате и да споделяте връзки към тях. Копирането, разпространяването или използването им с търговска цел без писмено съгласие не е разрешено. Имената на доставчици, споменати на сайта, са търговски марки на съответните им притежатели.</p>
+
+<h2>5. Допустимо ползване</h2>
+<p>Не е разрешено да се опитвате да получите неоторизиран достъп до сайта или платформата, да нарушавате работата им или да изпращате през формите съдържание, което е незаконно или съдържа зловреден код.</p>
+
+<h2>6. Отговорност</h2>
+<p>Полагаме грижа информацията на сайта да е точна, но не гарантираме, че е пълна и актуална във всеки момент. DataNaut не отговаря за вреди от решения, взети само въз основа на съдържанието на сайта или резултатите от калкулатора. Това ограничение не се прилага за вреди, причинени умишлено или при груба небрежност.</p>
+
+<h2>7. Връзки към други сайтове</h2>
+<p>Не отговаряме за съдържанието на външни сайтове, към които сочат връзки от нашия сайт.</p>
+
+<h2>8. Приложимо право</h2>
+<p>За тези условия се прилага българското право. Споровете се решават от компетентния съд в София.</p>
+
+<h2>9. Промени</h2>
+<p>Можем да променяме тези условия. Актуалната версия е винаги на тази страница, с датата в началото ѝ.</p>
+
+{% else %}
+
+<h2>1. Who operates the website</h2>
+<p>This website is operated by {{ site.company }}{% if site.reg_number %}, company no. {{ site.reg_number }}{% endif %}, {{ site.address }}. Contact: <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+
+<h2>2. Scope</h2>
+<p>These terms apply to the use of the website. Cost assessments and the use of the DataNaut platform are governed by a separate written agreement and a data processing agreement. If they conflict, the written agreement prevails.</p>
+
+<h2>3. Information on the website</h2>
+<p>The content of the website is for information only and is not legal, tax or investment advice. Results of the savings calculator are indicative and based on typical rates. Actual savings depend on the contracts, invoices and usage in your company.</p>
+
+<h2>4. Intellectual property</h2>
+<p>The texts, design, logo and software of the website and the platform belong to DataNaut. You may view them and share links to them. Copying, distributing or using them commercially without written consent is not permitted. Vendor names mentioned on the website are trademarks of their respective owners.</p>
+
+<h2>5. Acceptable use</h2>
+<p>You may not attempt to gain unauthorised access to the website or the platform, disrupt their operation, or submit through the forms any content that is unlawful or contains malicious code.</p>
+
+<h2>6. Liability</h2>
+<p>We take care that the information on the website is accurate, but we do not guarantee that it is complete and current at all times. DataNaut is not liable for damage arising from decisions taken solely on the basis of the website content or the calculator results. This limitation does not apply to damage caused intentionally or through gross negligence.</p>
+
+<h2>7. Links to other websites</h2>
+<p>We are not responsible for the content of external websites linked from ours.</p>
+
+<h2>8. Governing law</h2>
+<p>These terms are governed by Bulgarian law. Disputes are settled by the competent court in Sofia.</p>
+
+<h2>9. Changes</h2>
+<p>We may change these terms. The current version is always on this page, with its date at the top.</p>
+
+{% endif %}
+{% endblock %}

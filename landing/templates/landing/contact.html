@@ -59,7 +59,7 @@
               <div class="dn-field">
                 <label for="id_role">{% trans "Role" %}</label>
                 <input type="text" id="id_role" name="role" autocomplete="organization-title" maxlength="200" value="{{ data.role|default:'' }}"
-                       placeholder="{% trans 'CFO, procurement, market data manager…' %}">
+                       placeholder="{% trans 'CFO, IT director, procurement…' %}">
               </div>
 
               <div class="dn-field{% if errors.email %} bad{% endif %}">
@@ -84,6 +84,11 @@
                 <span class="hint">{% trans "Naming one vendor and one problem makes the first reply far more useful." %}</span>
               </div>
 
+              <label class="dn-consent{% if errors.consent %} bad{% endif %}">
+                <input type="checkbox" name="consent" value="on" required{% if data.consent %} checked{% endif %}>
+                <span>{% url 'privacy' as privacy_url %}{% blocktrans trimmed %}I agree that DataNaut processes my details to answer this request, as described in the <a href="{{ privacy_url }}" target="_blank" rel="noopener">privacy policy</a>.{% endblocktrans %}{% if errors.consent %}<br><strong>{{ errors.consent }}</strong>{% endif %}</span>
+              </label>
+
               <button type="submit" class="dn-btn dn-btn-solid" style="width:100%;justify-content:center">
                 <span>{% trans "Send request" %}</span>
               </button>
@@ -99,7 +104,7 @@
           <div class="dn-pb">
             <p class="dn-small" style="margin:0 0 6px;color:var(--mute)">{% trans "Email" %}</p>
             <p style="margin:0 0 20px">
-              <a href="mailto:clients.datanaut@outlook.com" class="ct-mail">clients.datanaut@outlook.com</a>
+              <a href="mailto:{{ site.email }}" class="ct-mail">{{ site.email }}</a>
             </p>
             <p class="dn-small" style="margin:0 0 6px;color:var(--mute)">{% trans "Based in" %}</p>
             <p class="dn-small" style="margin:0">{% trans "Sofia, Bulgaria — working across EU time zones." %}</p>
@@ -123,7 +128,7 @@
               <div>
                 <span class="wk">{% trans "Step 3" %}</span>
                 <h3>{% trans "A scoped proposal" %}</h3>
-                <p>{% trans "Fixed fee, fixed scope, named vendors. No obligation beyond the assessment itself." %}</p>
+                <p>{% trans "Fixed fee, your three largest vendors, six weeks. No obligation beyond the assessment itself." %}</p>
               </div>
             </div>
           </div>

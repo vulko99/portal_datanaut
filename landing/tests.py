@@ -48,3 +48,24 @@ class SavingsCalculatorTests(TestCase):
         self.assertIn(59500, values)
         self.assertTrue(pdf.content.startswith(b"%PDF"))
         self.assertEqual(bad.status_code, 200)
+
+
+class LegalAndConsentTests(TestCase):
+    def test_legal_pages_render_and_are_linked_from_footer(self):
+        for lang, phrase in (("en", "Privacy policy"), ("bg", "Политика за поверителност")):
+            with translation.override(lang):
+                for name in ("privacy", "terms", "dpa"):
+                    self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+                home = self.client.get(reverse("home"))
+            self.assertContains(home, phrase)
+            self.assertNotContains(home, 'href="%s"' % reverse("for_investors"))
+
+    def test_contact_requires_consent(self):
+        from .models import ContactRequest
+        url = reverse("contact")
+        post = {"name": "Ivan", "company": "Test AD", "email": "ivan@test.bg", "persona": "cfo"}
+        self.client.post(url, post)
+        self.assertEqual(ContactRequest.objects.count(), 0)
+        self.client.post(url, {**post, "consent": "on"})
+        lead = ContactRequest.objects.get()
+        self.assertIsNotNone(lead.consent_at)

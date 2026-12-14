@@ -7,7 +7,7 @@
 <meta charset="UTF-8">
 <title>{% block title %}{% trans "DataNaut — Contract &amp; licence cost platform" %}{% endblock %}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="{% block meta_description %}{% trans "DataNaut reconciles contracts, invoices and licences into one ledger – software, market data, information services and mobile plans – so you see who uses what and stop paying for what nobody uses." %}{% endblock %}">
+<meta name="description" content="{% block meta_description %}{% trans "DataNaut reconciles contracts, invoices and licences into one ledger – software, market data and information, mobile plans, subscriptions and cloud – so you see who uses what and stop paying for what nobody uses." %}{% endblock %}">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:site_name" content="DataNaut">
 <meta property="og:title" content="{% block og_title %}{% trans "DataNaut — Contract &amp; licence cost platform" %}{% endblock %}">
@@ -279,6 +279,13 @@ a.dn-card:hover h3{color:var(--red)}
 .dn-field .hint{font-size:.85rem;color:var(--mute)}
 .dn-field .err{font-size:.85rem;color:var(--red);font-weight:500}
 .dn-field.bad input,.dn-field.bad select{border-color:var(--red)}
+.dn-consent{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;color:var(--ink-2);line-height:1.45;margin:0 0 18px}
+.dn-consent input{width:18px;height:18px;margin:2px 0 0;flex:0 0 auto;accent-color:var(--red)}
+.dn-consent a{color:var(--ink);text-decoration:underline}
+.dn-consent.bad{color:var(--red)}
+.dn-footlegal{display:flex;gap:18px;flex-wrap:wrap}
+.dn-footlegal a{color:var(--mute);text-decoration:none}
+.dn-footlegal a:hover{color:var(--ink);text-decoration:underline}
 input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:4px;background:var(--rule);outline:none;padding:0;border-radius:2px}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;background:var(--ink);cursor:pointer;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--ink)}
 input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink);cursor:pointer;border:3px solid #fff;border-radius:50%}
@@ -350,7 +357,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink)
           <li><a href="{% url 'industries' %}">{% trans "Industries" %}</a></li>
           <li><a href="{% url 'for_trading_desks' %}">{% trans "Trading &amp; dealing desks" %}</a></li>
           <li><a href="{% url 'for_cfo' %}">{% trans "CFO &amp; finance" %}</a></li>
-          <li><a href="{% url 'for_investors' %}">{% trans "Investors &amp; board" %}</a></li>
         </ul>
       </li>
       <li><a href="{% url 'roi_calculator' %}">{% trans "ROI calculator" %}</a></li>
@@ -387,7 +393,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink)
   <a class="sub" href="{% url 'industries' %}">{% trans "Industries" %}</a>
   <a class="sub" href="{% url 'for_trading_desks' %}">{% trans "Trading &amp; dealing desks" %}</a>
   <a class="sub" href="{% url 'for_cfo' %}">{% trans "CFO &amp; finance" %}</a>
-  <a class="sub" href="{% url 'for_investors' %}">{% trans "Investors &amp; board" %}</a>
   <div class="grp">{% trans "More" %}</div>
   <a href="{% url 'roi_calculator' %}">{% trans "ROI calculator" %}</a>
   <a href="{% url 'pricing' %}">{% trans "Pricing" %}</a>
@@ -416,7 +421,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink)
           <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M6.34 20A10 10 0 0 1 22.66 8.57" fill="none" stroke="#121212" stroke-width="2.6" stroke-linecap="round"/><path d="M24.4 11.58A10 10 0 0 1 11.58 24.4" fill="none" stroke="#e3120b" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 22.5L14 16" stroke="#e3120b" stroke-width="3" stroke-linecap="round"/><path d="M25 5L12.2 11.6L18.4 17.8Z" fill="#121212"/><circle cx="4.6" cy="25.4" r="1.7" fill="#e3120b"/></svg>
           <span class="dn-brand-text">DataNaut</span>
         </a>
-        <p>{% trans "Control of software, data and subscription costs for companies of every size." %}</p>
+        <p>{% trans "Control of software, data, mobile and cloud costs for companies with 150 to 2,000 employees." %}</p>
       </div>
       <div>
         <h5>{% trans "Product" %}</h5>
@@ -430,18 +435,22 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink)
         <a href="{% url 'industries' %}">{% trans "Industries" %}</a>
         <a href="{% url 'for_trading_desks' %}">{% trans "Trading desks" %}</a>
         <a href="{% url 'for_cfo' %}">{% trans "CFO &amp; finance" %}</a>
-        <a href="{% url 'for_investors' %}">{% trans "Investors &amp; board" %}</a>
       </div>
       <div>
         <h5>{% trans "Company" %}</h5>
         <a href="{% url 'about' %}">{% trans "About" %}</a>
         <a href="{% url 'contact' %}">{% trans "Contact" %}</a>
-        <a href="mailto:clients.datanaut@outlook.com">clients.datanaut@outlook.com</a>
+        <a href="mailto:{{ site.email }}">{{ site.email }}</a>
         <a href="{% url 'portal_login' %}">{% trans "Client portal" %}</a>
       </div>
     </div>
     <div class="dn-foot-bot">
       <span>© {% now "Y" %} DataNaut. {% trans "All rights reserved." %}</span>
+      <nav class="dn-footlegal" aria-label="{% trans 'Legal' %}">
+        <a href="{% url 'privacy' %}">{% trans "Privacy policy" %}</a>
+        <a href="{% url 'terms' %}">{% trans "Terms of use" %}</a>
+        <a href="{% url 'dpa' %}">{% trans "Data processing" %}</a>
+      </nav>
       <span>{% trans "Sofia, Bulgaria" %}</span>
     </div>
   </div>

@@ -1,0 +1,112 @@
+{% extends "landing/_legal_base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Data processing · DataNaut" %}{% endblock %}
+{% block legal_title %}{% trans "Data processing" %}{% endblock %}
+{% block legal_updated %}{% trans "Last updated: 14 December 2026" %}{% endblock %}
+
+{% block legal_body %}
+{% if LANGUAGE_CODE == "bg" %}
+
+<h2>1. Ролите</h2>
+<p>Когато използвате платформата DataNaut или поръчате оценка на разходите, вие сте администратор на личните данни, които ни предоставяте, а {{ site.company }} е обработващ лични данни по чл. 28 от ОРЗД. Всеки ангажимент започва с подписан договор за обработване на лични данни (DPA) и споразумение за поверителност (NDA). Изпращаме ги заедно с офертата.</p>
+
+<h2>2. Какви данни обработваме</h2>
+<table>
+  <thead><tr><th>Категория</th><th>Примери</th></tr></thead>
+  <tbody>
+    <tr><td>Данни за потребители</td><td>Име, служебен имейл, потребителско име, отдел или разходен център, пряк ръководител</td></tr>
+    <tr><td>Лицензи и ползване</td><td>Възложени лицензи, дати на последно ползване от отчетите на доставчиците</td></tr>
+    <tr><td>Договори и фактури</td><td>Търговски условия; имената на подписалите лица, ако фигурират в документите</td></tr>
+    <tr><td>Потребители на платформата</td><td>Данни за вход, роля, журнал на действията</td></tr>
+  </tbody>
+</table>
+<p>Не обработваме специални категории лични данни. Данните се използват само за контрол на разходите за лицензи по ваше указание.</p>
+
+<h2>3. Какво поемаме</h2>
+<ul>
+  <li>Обработваме данните само по ваши документирани указания и само за целите на договора.</li>
+  <li>Всички, които имат достъп до данните, са обвързани със задължение за поверителност.</li>
+  <li>Не предоставяме данните на трети лица и не ги използваме за сравнителни анализи или други продукти.</li>
+  <li>Уведомяваме ви за нарушение на сигурността на данните без неоправдано забавяне и не по-късно от 48 часа след като го установим.</li>
+  <li>Помагаме ви да отговорите на искания на субекти на данни и при оценка на въздействието.</li>
+  <li>При край на договора връщаме или изтриваме данните до 30 дни, по ваш избор, и потвърждаваме това писмено.</li>
+  <li>Предоставяме информацията, необходима за проверка на тези задължения, включително одит при разумно предизвестие.</li>
+</ul>
+
+<h2>4. Мерки за сигурност</h2>
+<ul>
+  <li>Данните на всеки клиент са отделени в собствена организация в платформата; потребител от една организация не вижда данни на друга.</li>
+  <li>Достъп според ролята (администратор, редактор, наблюдател, заявител, ръководител на отдел).</li>
+  <li>Двуфакторно удостоверяване, което може да бъде задължително за цялата организация, или вход с Microsoft акаунт на компанията.</li>
+  <li>Връзка само през HTTPS.</li>
+  <li>Ежедневно архивиране на базата данни.</li>
+  <li>Журнал на действията в платформата.</li>
+</ul>
+
+<h2>5. Подизпълнители</h2>
+<table>
+  <thead><tr><th>Подизпълнител</th><th>За какво</th></tr></thead>
+  <tbody>
+    <tr><td>{{ site.hosting }}</td><td>Хостинг на платформата и базата данни</td></tr>
+    <tr><td>Доставчик на имейл услуги</td><td>Известия от платформата (напр. напомняния за подновяване, заявки за достъп)</td></tr>
+  </tbody>
+</table>
+<p>Уведомяваме ви предварително за нов подизпълнител и имате право да възразите. Когато клиент изисква данните да се съхраняват в ЕС, използваме сървър в ЕС.</p>
+
+<h2>6. Контакт</h2>
+<p>Въпроси за обработването на данни: <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a>. Вижте и <a href="{% url 'privacy' %}">Политиката за поверителност</a>.</p>
+
+{% else %}
+
+<h2>1. Roles</h2>
+<p>When you use the DataNaut platform or order a cost assessment, you are the controller of the personal data you give us and {{ site.company }} is a processor under Art. 28 GDPR. Every engagement starts with a signed data processing agreement (DPA) and a non-disclosure agreement (NDA). We send both with the proposal.</p>
+
+<h2>2. What data we process</h2>
+<table>
+  <thead><tr><th>Category</th><th>Examples</th></tr></thead>
+  <tbody>
+    <tr><td>User data</td><td>Name, work e-mail, username, department or cost centre, line manager</td></tr>
+    <tr><td>Licences and usage</td><td>Assigned licences, last-activity dates from vendor usage reports</td></tr>
+    <tr><td>Contracts and invoices</td><td>Commercial terms; names of signatories where they appear in the documents</td></tr>
+    <tr><td>Platform users</td><td>Sign-in data, role, activity log</td></tr>
+  </tbody>
+</table>
+<p>We do not process special categories of personal data. The data is used only to control licence costs, on your instructions.</p>
+
+<h2>3. What we commit to</h2>
+<ul>
+  <li>We process the data only on your documented instructions and only for the purposes of the agreement.</li>
+  <li>Everyone with access to the data is bound by confidentiality.</li>
+  <li>We do not share the data with third parties or use it for benchmarks or other products.</li>
+  <li>We notify you of a personal data breach without undue delay and no later than 48 hours after we become aware of it.</li>
+  <li>We help you answer data subject requests and with data protection impact assessments.</li>
+  <li>At the end of the agreement we return or delete the data within 30 days, at your choice, and confirm it in writing.</li>
+  <li>We make available the information needed to verify these obligations, including audits with reasonable notice.</li>
+</ul>
+
+<h2>4. Security measures</h2>
+<ul>
+  <li>Each client's data is kept in its own organization in the platform; a user of one organization cannot see another's data.</li>
+  <li>Role-based access (administrator, editor, viewer, requester, department head).</li>
+  <li>Two-factor authentication, which can be made mandatory for the whole organization, or sign-in with the company's Microsoft account.</li>
+  <li>HTTPS-only connections.</li>
+  <li>Daily database backups.</li>
+  <li>Activity log in the platform.</li>
+</ul>
+
+<h2>5. Sub-processors</h2>
+<table>
+  <thead><tr><th>Sub-processor</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td>{{ site.hosting }}</td><td>Hosting of the platform and database</td></tr>
+    <tr><td>E-mail provider</td><td>Platform notifications (e.g. renewal reminders, access requests)</td></tr>
+  </tbody>
+</table>
+<p>We tell you in advance about any new sub-processor and you may object. Where a client requires data to be stored in the EU, we use a server in the EU.</p>
+
+<h2>6. Contact</h2>
+<p>Questions about data processing: <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a>. See also the <a href="{% url 'privacy' %}">Privacy policy</a>.</p>
+
+{% endif %}
+{% endblock %}
