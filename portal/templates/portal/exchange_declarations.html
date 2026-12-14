@@ -7,8 +7,9 @@
   .dn-ex{border:1px solid #e1e4e7;padding:16px 18px;margin-bottom:14px;background:#fff}
   .dn-ex h2{font-family:'Source Serif 4',Georgia,serif;font-size:1.2rem;margin:0}
   .dn-ex .big{font-family:'Source Serif 4',Georgia,serif;font-size:1.8rem;color:#121212;line-height:1}
-  .dn-ex-grid{display:grid;grid-template-columns:140px minmax(0,1fr) minmax(0,1fr) 260px;gap:18px;align-items:start}
+  .dn-ex-grid{display:grid;grid-template-columns:140px minmax(0,1fr) minmax(0,1fr) 300px;gap:18px;align-items:start}
   @media (max-width: 1000px){.dn-ex-grid{grid-template-columns:1fr 1fr}}
+  @media (max-width: 600px){.dn-ex-grid{grid-template-columns:1fr;gap:12px}.dn-ex-grid form{flex-wrap:wrap}.dn-ex-grid form input{flex:1 1 140px}}
   .dn-tag{display:inline-block;padding:1px 8px;font-size:.75rem;font-weight:600;border:1px solid currentColor}
   .dn-tag.ok{color:#1d7a46}.dn-tag.draft{color:#5b6168}.dn-tag.warn{color:#a10e08}
   .dn-month{display:flex;gap:8px;align-items:center}
@@ -18,7 +19,7 @@
   <div class="col-12">
     <div class="portal-card">
       <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
-        <div class="section-header mb-0">
+        <div class="section-header mb-0" style="flex:1 1 420px;min-width:0">
           <div class="section-eyebrow">Compliance</div>
           <h1 class="section-title mb-0">Exchange declarations</h1>
           <p class="section-subtitle mb-0">
@@ -26,7 +27,7 @@
             Mark a declaration as submitted to keep the user list as evidence for audits.
           </p>
         </div>
-        <div class="d-flex gap-2 flex-wrap">
+        <div class="d-flex gap-2 flex-shrink-0">
           <a class="btn btn-ghost btn-sm" href="{% url 'portal:exchange_entitlements' %}">Manage access</a>
           <a class="btn-add dn-keep" href="{% url 'portal:exchange_declaration_export' %}?month={{ month|date:'Y-m' }}">Export Excel</a>
         </div>
@@ -35,7 +36,6 @@
         <a class="btn btn-ghost btn-sm" href="?month={{ prev_month|date:'Y-m' }}">←</a>
         <form method="get" class="d-inline"><input type="month" name="month" value="{{ month|date:'Y-m' }}" class="form-control form-control-sm" onchange="this.form.submit()"></form>
         <a class="btn btn-ghost btn-sm" href="?month={{ next_month|date:'Y-m' }}">→</a>
-        <strong class="ms-2">{{ month|date:"F Y" }}</strong>
       </div>
     </div>
   </div>
@@ -93,7 +93,7 @@
               {% else %}
                 <form method="post" class="d-flex gap-1">
                   {% csrf_token %}<input type="hidden" name="action" value="submit"><input type="hidden" name="exchange_id" value="{{ o.exchange.pk }}"><input type="hidden" name="month" value="{{ month|date:'Y-m' }}">
-                  <input class="form-control form-control-sm" name="reference" placeholder="Reference (optional)">
+                  <input class="form-control form-control-sm" name="reference" placeholder="Ref. no." title="Exchange reference (optional)" style="min-width:90px">
                   <button class="btn btn-ghost btn-sm text-nowrap" type="submit">Mark submitted</button>
                 </form>
               {% endif %}

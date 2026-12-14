@@ -728,7 +728,7 @@ class UsageReportTests(OrgTestCase):
         if service:
             data["service"] = service.pk
         data.update(extra)
-        return self.client.post(reverse("portal:usage_upload"), data)
+        return self.client.post(reverse("portal:licence_usage_upload"), data)
 
     def review(self):
         from .usage import licence_review
@@ -798,7 +798,7 @@ class UsageReportTests(OrgTestCase):
 
     def test_unrecognised_file_is_explained(self):
         r = self.upload("foo,bar\n1,2\n", service=self.terminal)
-        self.assertRedirects(r, reverse("portal:usage_upload"), fetch_redirect_response=False)
+        self.assertRedirects(r, reverse("portal:licence_usage_upload"), fetch_redirect_response=False)
         from .models import UsageUpload
         self.assertFalse(UsageUpload.objects.exists())
 
@@ -828,10 +828,10 @@ class UsageReportTests(OrgTestCase):
         up = UsageUpload.objects.get()
         rival = make_user("rival", password="pw-123456789", org=self.other_org)
         self.client.force_login(rival)
-        r = self.client.get(reverse("portal:usage_upload"))
+        r = self.client.get(reverse("portal:licence_usage_upload"))
         self.assertNotContains(r, "report.csv")
-        self.assertEqual(self.client.post(reverse("portal:usage_upload_delete", args=[up.pk])).status_code, 404)
-        r = self.client.post(reverse("portal:usage_upload"), {"vendor": self.bbg.pk})
+        self.assertEqual(self.client.post(reverse("portal:licence_usage_delete", args=[up.pk])).status_code, 404)
+        r = self.client.post(reverse("portal:licence_usage_upload"), {"vendor": self.bbg.pk})
         self.assertEqual(UsageUpload.all_objects.count(), 1)
         r = self.client.get(reverse("portal:licence_usage"))
         self.assertNotContains(r, "anna")
