@@ -38,7 +38,7 @@ def licence_usage(request):
 
 
 @login_required
-def usage_upload(request):
+def licence_usage_upload(request):
     vendors = Vendor.objects.order_by("name")
     services = Service.objects.filter(is_active=True).select_related("vendor").order_by("vendor__name", "name")
 
@@ -59,7 +59,7 @@ def usage_upload(request):
             error = "The file is larger than 20 MB."
         if error:
             messages.error(request, error)
-            return redirect("portal:usage_upload")
+            return redirect("portal:licence_usage_upload")
 
         from .usage import _date
         try:
@@ -72,10 +72,10 @@ def usage_upload(request):
             )
         except ValueError as exc:
             messages.error(request, str(exc))
-            return redirect("portal:usage_upload")
+            return redirect("portal:licence_usage_upload")
         except Exception:
             messages.error(request, "The file could not be read. Save it as CSV or .xlsx and try again.")
-            return redirect("portal:usage_upload")
+            return redirect("portal:licence_usage_upload")
 
         _audit(request, "UsageUpload", result.upload.pk,
                f"Imported {vendor.name} usage report '{f.name}': {result.accounts} accounts, {result.matched} matched to users.",
@@ -96,7 +96,7 @@ def usage_upload(request):
             )
         return redirect("portal:licence_usage")
 
-    return render(request, "portal/usage_upload.html", {
+    return render(request, "portal/licence_usage_upload.html", {
         "vendors": vendors, "services": services,
         "uploads": UsageUpload.objects.select_related("vendor", "default_service", "uploaded_by").all()[:50],
     })
@@ -104,17 +104,17 @@ def usage_upload(request):
 
 @login_required
 @require_POST
-def usage_upload_delete(request, pk: int):
+def licence_usage_delete(request, pk: int):
     up = get_object_or_404(UsageUpload, pk=pk)
     label = str(up)
     up.delete()
     _audit(request, "UsageUpload", pk, f"Deleted usage report {label}.", action="delete")
     messages.success(request, f"Usage report deleted: {label}.")
-    return redirect("portal:usage_upload")
+    return redirect("portal:licence_usage_upload")
 
 
 @login_required
-def usage_template(request):
+def licence_usage_template(request):
     body = (
         "Email,Login ID,Name,Product,Last login,Logins,Hours\r\n"
         "anna.petrova@bank.example,APETROVA1,Anna Petrova,Terminal,2026-11-28,41,63.5\r\n"

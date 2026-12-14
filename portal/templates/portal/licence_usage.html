@@ -15,7 +15,7 @@
   <div class="col-12">
     <div class="portal-card">
       <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-        <div class="section-header mb-0">
+        <div class="section-header mb-0" style="flex:1 1 420px;min-width:0">
           <div class="section-eyebrow">Inventory</div>
           <h1 class="section-title mb-0">Licence usage</h1>
           <p class="section-subtitle mb-0">
@@ -23,13 +23,13 @@
             last {{ review.threshold_days }} days before the report date. Costs come from your invoices and list prices, in EUR per year.
           </p>
         </div>
-        <a class="btn-add dn-keep" style="white-space:nowrap" href="{% url 'portal:usage_upload' %}">Upload usage report</a>
+        <a class="btn-add dn-keep text-nowrap" href="{% url 'portal:licence_usage_upload' %}">Upload usage report</a>
       </div>
 
       {% if not review.services_covered %}
         <div class="alert alert-light border mb-0">
           No usage report yet. Export the usage report from the vendor (for example Bloomberg, LSEG Workspace or FactSet)
-          and <a href="{% url 'portal:usage_upload' %}">upload it here</a>. CSV and Excel are accepted.
+          and <a href="{% url 'portal:licence_usage_upload' %}">upload it here</a>. CSV and Excel are accepted.
         </div>
       {% else %}
         <div class="dn-use-tiles">
