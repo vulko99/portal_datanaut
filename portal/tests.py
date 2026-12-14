@@ -398,3 +398,48 @@ class TenancyAndRoleTests(OrgTestCase):
         su = User.objects.create_superuser("root", "root@example.com", "pw-123456789")
         self.client.force_login(su)
         self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
+
+
+class ClientDomainTests(OrgTestCase):
+    """A client with its own address (axpo.datanaut.space) only lets its own users in."""
+    def setUp(self):
+        super().setUp()
+        self.org.domain = "https://Acme.DataNaut.space/"
+        self.org.save()
+        self.ann = make_user("ann", "ann@example.com", "pw-123456789", role="admin")
+        self.rival = make_user("rival", password="pw-123456789", org=self.other_org)
+        from django.core.cache import cache
+        cache.clear()
+
+    def test_domain_is_normalized(self):
+        self.assertEqual(self.org.domain, "acme.datanaut.space")
+        self.assertEqual(self.org.portal_url(), "https://acme.datanaut.space")
+
+    def test_own_user_signs_in_and_sees_client_name(self):
+        url = reverse("portal_login")
+        self.assertContains(self.client.get(url, HTTP_HOST="acme.datanaut.space"), "Acme Bank")
+        r = self.client.post(url, {"username": "ann", "password": "pw-123456789"}, HTTP_HOST="acme.datanaut.space")
+        self.assertEqual(r.status_code, 302)
+
+    def test_other_client_cannot_sign_in_on_this_address(self):
+        r = self.client.post(reverse("portal_login"), {"username": "rival", "password": "pw-123456789"},
+                             HTTP_HOST="acme.datanaut.space")
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_session_from_other_client_shows_nothing_here(self):
+        self.client.force_login(self.rival)
+        r = self.client.get(reverse("portal:contracts"), HTTP_HOST="acme.datanaut.space")
+        self.assertEqual(r.status_code, 403)
+        self.assertContains(r, "Acme Bank portal", status_code=403)
+
+    def test_main_address_still_works(self):
+        self.client.force_login(self.rival)
+        self.assertEqual(self.client.get(reverse("portal:contracts")).status_code, 200)
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_invite_links_to_client_address(self):
+        self.client.force_login(self.ann)
+        self.client.post(reverse("portal:users"), {"action": "create", "new_username": "carol", "new_email": "carol@example.com"},
+                         HTTP_HOST="acme.datanaut.space")
+        self.assertIn("https://acme.datanaut.space/", mail.outbox[0].body)

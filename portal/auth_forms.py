@@ -68,7 +68,16 @@ class ThrottledLoginMixin:
 
 
 class PortalAuthenticationForm(ThrottledLoginMixin, AuthenticationForm):
-    pass
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        host_org = getattr(self.request, "host_organization", None)
+        if host_org is None:
+            return
+        from .models import UserProfile
+        if not UserProfile.all_objects.filter(user=user, organization=host_org).exists():
+            # Same message as a wrong password: do not reveal that the account exists elsewhere.
+            raise ValidationError(self.error_messages["invalid_login"], code="invalid_login",
+                                  params={"username": self.username_field.verbose_name})
 
 
 class AdminLoginForm(ThrottledLoginMixin, AdminAuthenticationForm):

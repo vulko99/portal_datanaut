@@ -108,3 +108,19 @@ FX_RATES_AS_OF=Dec 2026
 | Editor | Добавя и редактира договори, фактури, доставчици, импорт; одобрява заявки |
 | Viewer | Само гледа всичко и тегли отчети |
 | Requester | Само заявява достъп до услуги (Provisioning Hub) |
+
+## 10. Собствен адрес за всеки клиент (напр. `axpo.datanaut.space`)
+
+На собствения си адрес клиентът вижда името си на входа. Там могат да влязат **само** неговите хора. Ако служител на друг клиент въведе вярна парола, получава „грешно име или парола“. Главният адрес `portal.datanaut.space` продължава да работи за всички.
+
+**В портала:** `/admin/` → Organizations → клиентът → поле **Domain**: `axpo.datanaut.space` → Save.
+
+**В PythonAnywhere** (всеки адрес е отделно web app; колко web apps имаш зависи от плана):
+1. Web → **Add a new web app** → въведи `axpo.datanaut.space` → **Manual configuration** → същата версия на Python като сегашния сайт.
+2. **Virtualenv:** `/home/vulko99/.virtualenvs/portal_portal`.
+3. **Static files:** URL `/static/` → `/home/vulko99/portal_datanaut/staticfiles`.
+4. Отвори **WSGI configuration file** на новото web app. Замени съдържанието му с това от WSGI файла на сегашния сайт: същият код, същата база.
+5. Горе в таба Web има адрес от вида `webapp-XXXX.pythonanywhere.com`. При регистратора на домейна добави DNS запис **CNAME**: име `axpo`, стойност този адрес.
+6. След като DNS заработи (до няколко часа): Web → секция HTTPS → **Enable** с безплатен Let's Encrypt сертификат → **Reload**.
+
+Домейн извън `datanaut.space` (напр. `portal.axpo.com`) се добавя и в `.env`: `EXTRA_CLIENT_DOMAINS=portal.axpo.com` (няколко домейна се разделят със запетая).

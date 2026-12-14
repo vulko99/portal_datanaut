@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.db.models import Q, Sum  # Q си го имаше, добавих Sum
 
-from .tenancy import TenantModel
+from .tenancy import TenantModel, normalize_host
 
 User = get_user_model()
 
@@ -25,11 +25,27 @@ class Organization(models.Model):
         default=True,
         help_text="Inactive organizations cannot sign in to the portal.",
     )
+    domain = models.CharField(
+        max_length=253, unique=True, null=True, blank=True,
+        help_text="Own portal address for this client, e.g. axpo.datanaut.space (no https://). "
+                  "On this address only this client's users can sign in. Leave empty to use the main portal address.",
+    )
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["name"]
+
+    def save(self, *args, **kwargs):
+        self.domain = normalize_host(self.domain) or None
+        super().save(*args, **kwargs)
+
+    def portal_url(self) -> str:
+        """Base address for links in e-mails to this client's users."""
+        from django.conf import settings
+        if self.domain:
+            return f"https://{self.domain}"
+        return getattr(settings, "SITE_URL", "").rstrip("/")
 
     def __str__(self) -> str:
         return self.name
