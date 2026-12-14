@@ -52,3 +52,17 @@ def portal_role_context(request):
         "organization": getattr(request, "organization", None),
         "host_organization": getattr(request, "host_organization", None),
     }
+
+
+def provisioning_approvals_context(request):
+    """Approvals link and its counter in the Provisioning Hub menu."""
+    if not getattr(request, "organization", None) or not request.user.is_authenticated:
+        return {}
+    match = getattr(request, "resolver_match", None)
+    if not match or not (match.url_name or "").startswith("provisioning"):
+        return {}
+    from . import provisioning as prov
+    return {
+        "show_approvals": prov.can_see_approvals(request.user),
+        "approvals_waiting": prov.approvals_waiting_count(request.user),
+    }

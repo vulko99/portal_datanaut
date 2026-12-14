@@ -51,11 +51,11 @@
           Multi-currency.
         {% endif %}
       </div>
-      {% if is_prov_admin %}
+      {% if show_approvals %}
         <div class="mt-2 small">
-          Approvals queue:
+          Waiting for your approval:
           <a href="{% url 'portal:provisioning_approvals' %}" class="link-inline">
-            {{ approvals_open|default:0 }} pending
+            {{ approvals_open|default:0 }}
           </a>
         </div>
       {% endif %}
@@ -81,7 +81,7 @@
         <div class="d-flex gap-2 flex-wrap">
           <a href="{% url 'portal:provisioning_my_requests' %}" class="btn btn-ghost btn-sm">Requests</a>
           <a href="{% url 'portal:provisioning_catalog' %}" class="btn btn-ghost btn-sm">Catalog</a>
-          {% if is_prov_admin %}
+          {% if show_approvals %}
             <a href="{% url 'portal:provisioning_approvals' %}" class="btn btn-ghost btn-sm">Approvals</a>
           {% endif %}
         </div>

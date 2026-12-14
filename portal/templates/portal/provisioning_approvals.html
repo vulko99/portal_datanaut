@@ -1,4 +1,5 @@
 {% extends "portal/base_provisioning.html" %}
+{% load portal_extras %}
 
 {% block content %}
 
@@ -8,7 +9,11 @@
       <div class="section-eyebrow">Provisioning Hub</div>
       <div class="section-title">Approvals</div>
       <div class="section-subtitle">
-        Requests waiting for your decision. Approve or reject in bulk.
+        {% if is_prov_admin %}
+          {% if manager_step_on %}Line managers approve first, then the market data team grants access. You can decide any request here.{% else %}Requests waiting for the market data team.{% endif %}
+        {% else %}
+          Access requests from your team. When you approve, the request goes to the market data team, who grant the access.
+        {% endif %}
       </div>
     </div>
     <a href="{% url 'portal:provisioning_hub' %}" class="btn btn-ghost btn-sm">Back</a>
@@ -59,9 +64,11 @@
                   <input class="form-check-input" type="checkbox" id="chkAll">
                 </th>
                 <th style="width:80px;">ID</th>
-                <th style="width:18%;">Requester</th>
+                <th style="width:16%;">Requester</th>
                 <th>Service</th>
-                <th style="width:24%;">Reason</th>
+                <th style="width:110px;" class="text-end">List price</th>
+                <th style="width:20%;">Reason</th>
+                <th style="width:17%;">Step</th>
                 <th style="width:160px;" class="text-end">Created</th>
               </tr>
             </thead>
@@ -82,6 +89,7 @@
 
                   <td>
                     {{ r.requester.profile.full_name|default:r.requester.username }}
+                    {% if r.requester.profile.cost_center %}<div class="small text-muted">{{ r.requester.profile.cost_center }}</div>{% endif %}
                   </td>
 
                   <td>
@@ -97,8 +105,26 @@
                     {% endif %}
                   </td>
 
+                  <td class="text-end text-nowrap">
+                    {% if r.service.list_price is not None %}{{ r.service.list_price|amount }} {{ r.service.default_currency }}{% else %}<span class="cell-muted">—</span>{% endif %}
+                  </td>
+
                   <td class="cell-muted small">
                     {{ r.reason|default:"—" }}
+                  </td>
+
+                  <td class="small">
+                    {% if r.stage == stage_manager %}
+                      {% if r.manager_approver_id == request.user.pk %}
+                        <strong>Your approval</strong> <span class="text-muted">(line manager)</span>
+                      {% else %}
+                        With line manager
+                        <div class="text-muted">{{ r.manager_approver.profile.full_name|default:r.manager_approver.username|default:"—" }}</div>
+                      {% endif %}
+                    {% else %}
+                      <strong>Market data team</strong>
+                      {% if r.manager_decided_by %}<div class="text-muted">Approved by {{ r.manager_decided_by.profile.full_name|default:r.manager_decided_by.username }}</div>{% endif %}
+                    {% endif %}
                   </td>
 
                   <td class="cell-muted text-end">

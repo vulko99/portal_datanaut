@@ -1033,3 +1033,143 @@ class ChargebackTests(OrgTestCase):
         self.assertEqual(wb.sheetnames, ["By cost center", "Cost center x vendor", "Detail"])
         self.assertEqual(wb["By cost center"]["A4"].value, "CC-100")
         self.assertEqual(wb["Detail"]["G2"].value, "User")
+
+
+class ProvisioningApprovalTests(OrgTestCase):
+    """Access requests: line manager first, then the market data team; e-mails at each step."""
+    def setUp(self):
+        super().setUp()
+        from .models import ProvisioningRequest
+        self.PR = ProvisioningRequest
+        self.team = make_user("tina", "tina@example.com", "pw-123456789", role="editor")
+        self.boss = make_user("boss", "boss@example.com", "pw-123456789", role="viewer")
+        self.emp = make_user("emp", "emp@example.com", "pw-123456789", role="requester")
+        self.loner = make_user("loner", "loner@example.com", "pw-123456789", role="requester")
+        p = UserProfile.all_objects.get(user=self.emp)
+        p.manager = self.boss
+        p.save()
+        self.rival_team = make_user("rt", "rt@example.com", "pw-123456789", role="admin", org=self.other_org)
+        self.vendor = Vendor.objects.create(name="Bloomberg")
+        self.svc = Service.objects.create(vendor=self.vendor, name="Terminal", list_price=Decimal("24000"), default_currency="EUR")
+
+    def ask(self, user, svc=None):
+        self.client.force_login(user)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse("portal:provisioning_request_create", args=[(svc or self.svc).pk]), {"reason": "Trading"})
+        return self.PR.objects.filter(requester=user).latest("id")
+
+    def decide(self, user, pr, decision="approve", note=""):
+        self.client.force_login(user)
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(reverse("portal:provisioning_approvals_decide_bulk"),
+                                    {"ids": [pr.pk], "decision": decision, "decision_note": note})
+
+    def test_request_goes_to_line_manager_first_and_mails_him(self):
+        pr = self.ask(self.emp)
+        self.assertEqual(pr.stage, self.PR.STAGE_MANAGER)
+        self.assertEqual(pr.manager_approver, self.boss)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["boss@example.com"])
+        self.assertIn("Terminal", mail.outbox[0].subject)
+
+    def test_manager_approval_forwards_to_team(self):
+        pr = self.ask(self.emp)
+        mail.outbox.clear()
+        self.decide(self.boss, pr)  # boss is only a Viewer: approving as line manager must still work
+        pr.refresh_from_db()
+        self.assertEqual(pr.status, self.PR.STATUS_PENDING)
+        self.assertEqual(pr.stage, self.PR.STAGE_TEAM)
+        self.assertEqual(pr.manager_decided_by, self.boss)
+        self.assertFalse(ServiceAssignment.objects.filter(user=self.emp).exists())
+        self.assertEqual(mail.outbox[0].to, ["tina@example.com"])  # team only, not the other client
+        self.assertIn("Approved by line manager", mail.outbox[0].body)
+
+    def test_team_grants_access_and_mails_requester(self):
+        pr = self.ask(self.emp)
+        self.decide(self.boss, pr)
+        mail.outbox.clear()
+        self.decide(self.team, pr, note="Enjoy")
+        pr.refresh_from_db()
+        self.assertEqual(pr.status, self.PR.STATUS_APPROVED)
+        self.assertTrue(ServiceAssignment.objects.filter(user=self.emp, service=self.svc).exists())
+        self.assertEqual(mail.outbox[0].to, ["emp@example.com"])
+        self.assertIn("approved", mail.outbox[0].subject.lower())
+
+    def test_manager_rejection_is_final(self):
+        pr = self.ask(self.emp)
+        mail.outbox.clear()
+        self.decide(self.boss, pr, "reject", "Not needed")
+        pr.refresh_from_db()
+        self.assertEqual(pr.status, self.PR.STATUS_REJECTED)
+        self.assertEqual(mail.outbox[0].to, ["emp@example.com"])
+        self.assertIn("Not needed", mail.outbox[0].body)
+
+    def test_manager_cannot_decide_at_team_step_or_for_others(self):
+        pr = self.ask(self.emp)
+        self.decide(self.boss, pr)
+        self.decide(self.boss, pr)  # second click: now with the team
+        pr.refresh_from_db()
+        self.assertEqual(pr.status, self.PR.STATUS_PENDING)
+        other = self.ask(self.loner)
+        self.decide(self.boss, other)
+        other.refresh_from_db()
+        self.assertEqual(other.status, self.PR.STATUS_PENDING)
+
+    def test_requester_cannot_approve_own_request(self):
+        pr = self.ask(self.emp)
+        self.decide(self.emp, pr)
+        pr.refresh_from_db()
+        self.assertEqual(pr.status, self.PR.STATUS_PENDING)
+        self.assertEqual(pr.stage, self.PR.STAGE_MANAGER)
+
+    def test_no_manager_goes_straight_to_team(self):
+        pr = self.ask(self.loner)
+        self.assertEqual(pr.stage, self.PR.STAGE_TEAM)
+        self.assertEqual(mail.outbox[-1].to, ["tina@example.com"])
+
+    def test_team_mailbox_and_switch_off(self):
+        self.org.manager_approval = False
+        self.org.approvals_email = "marketdata@example.com"
+        self.org.save()
+        pr = self.ask(self.emp)
+        self.assertEqual(pr.stage, self.PR.STAGE_TEAM)
+        self.assertEqual(mail.outbox[-1].to, ["marketdata@example.com"])
+
+    def test_manager_requesting_for_team_member_counts_as_approval(self):
+        self.client.force_login(self.boss)
+        self.client.post(reverse("portal:provisioning_acting_set"), {"user_id": self.emp.pk})
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse("portal:provisioning_request_create", args=[self.svc.pk]), {"reason": "Desk move"})
+        pr = self.PR.objects.get(requester=self.emp)
+        self.assertEqual(pr.stage, self.PR.STAGE_TEAM)
+        self.assertEqual(pr.manager_decided_by, self.boss)
+
+    def test_team_can_decide_request_still_with_manager(self):
+        pr = self.ask(self.emp)
+        self.decide(self.team, pr)
+        pr.refresh_from_db()
+        self.assertEqual(pr.status, self.PR.STATUS_APPROVED)
+
+    def test_approvals_page_and_menu(self):
+        pr = self.ask(self.emp)
+        self.client.force_login(self.boss)
+        r = self.client.get(reverse("portal:provisioning_approvals"))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Your approval")
+        self.assertContains(r, "24,000")
+        self.client.force_login(self.loner)
+        r = self.client.get(reverse("portal:provisioning_hub"))
+        self.assertNotContains(r, reverse("portal:provisioning_approvals"))
+        r = self.client.get(reverse("portal:provisioning_approvals"))
+        self.assertEqual(r.status_code, 302)
+        self.client.force_login(self.rival_team)
+        r = self.client.get(reverse("portal:provisioning_approvals"))
+        self.assertNotContains(r, "Terminal")
+        self.decide(self.rival_team, pr)
+        pr.refresh_from_db()
+        self.assertEqual(pr.status, self.PR.STATUS_PENDING)
+
+    def test_requests_page_shows_step(self):
+        self.ask(self.emp)
+        r = self.client.get(reverse("portal:provisioning_my_requests"))
+        self.assertContains(r, "With line manager")

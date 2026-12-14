@@ -44,6 +44,16 @@ class Organization(models.Model):
         "Microsoft sign-in only", default=False,
         help_text="Refuse password sign-in for this client's users (superusers excepted).",
     )
+    manager_approval = models.BooleanField(
+        "Line manager approves first", default=True,
+        help_text="Access requests go to the requester's line manager first, then to the market data team. "
+                  "Requests from users without a line manager go straight to the team.",
+    )
+    approvals_email = models.EmailField(
+        "Market data team mailbox", blank=True,
+        help_text="Shared mailbox that is told about requests waiting for the team. "
+                  "Leave empty to e-mail every Editor and Administrator of this client.",
+    )
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -421,6 +431,34 @@ class ProvisioningRequest(TenantModel):
         related_name="provisioning_decisions",
     )
     decision_note = models.TextField(blank=True, default="")
+
+    # Two-step approval: line manager first, then the market data team.
+    STAGE_MANAGER = "manager"
+    STAGE_TEAM = "team"
+    STAGE_CHOICES = [
+        (STAGE_MANAGER, "Line manager"),
+        (STAGE_TEAM, "Market data team"),
+    ]
+    stage = models.CharField(
+        max_length=16, choices=STAGE_CHOICES, default=STAGE_TEAM, db_index=True,
+        help_text="Who has to decide next while the request is pending.",
+    )
+    manager_approver = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="provisioning_manager_queue",
+        help_text="Line manager of the requester when the request was made.",
+    )
+    manager_decided_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="provisioning_manager_decisions",
+    )
+    manager_decided_at = models.DateTimeField(null=True, blank=True)
+
+    @property
+    def waiting_for(self) -> str:
+        if self.status != self.STATUS_PENDING:
+            return ""
+        return "line manager" if self.stage == self.STAGE_MANAGER else "market data team"
 
     class Meta:
         ordering = ["-created_at", "-id"]
