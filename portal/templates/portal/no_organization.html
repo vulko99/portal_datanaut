@@ -13,9 +13,15 @@
 </head>
 <body>
   <div class="box">
+    {% if wrong_portal %}
+    <h1>This is the {{ request.host_organization.name }} portal</h1>
+    <p>You are signed in as <strong>{{ request.user.get_username }}</strong>, but this account does not belong to {{ request.host_organization.name }}.</p>
+    <p>Sign out and use your own organization's portal address.</p>
+    {% else %}
     <h1>Your account is not linked to a client</h1>
     <p>You are signed in as <strong>{{ request.user.get_username }}</strong>, but this account does not belong to an active organization, so there is no data to show.</p>
     <p>Ask your organization's administrator, or DataNaut, to add you.</p>
+    {% endif %}
     <form method="post" action="{% url 'portal_logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
   </div>
 </body>

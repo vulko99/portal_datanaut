@@ -6159,7 +6159,7 @@ def _create_portal_user(request):
         description=f"Created user '{username}' ({email}) as {dict(UserProfile.ROLE_CHOICES)[role]}.",
     )
 
-    site = getattr(dj_settings, "SITE_URL", "").rstrip("/")
+    site = request.organization.portal_url()
     reset_url = f"{site}{reverse('account_reset_password')}"
     body = (
         f"Hello{(' ' + full_name) if full_name else ''},\n\n"

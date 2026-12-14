@@ -75,7 +75,6 @@ class Command(BaseCommand):
                 "Set EMAIL_HOST / EMAIL_HOST_USER / EMAIL_HOST_PASSWORD in .env to send real emails."
             )
 
-        site_url = getattr(settings, "SITE_URL", "").rstrip("/")
         cc = [e.strip() for e in getattr(settings, "RENEWAL_REMINDER_CC", []) if e.strip()]
 
         # recipient tuple -> list of items
@@ -85,7 +84,7 @@ class Command(BaseCommand):
         contracts = (
             Contract.objects
             .filter(status=Contract.STATUS_ACTIVE)
-            .select_related("vendor", "owner", "uploaded_by")
+            .select_related("vendor", "owner", "uploaded_by", "organization")
         )
         for contract in contracts:
             for kind, deadline in _deadlines(contract):
@@ -112,7 +111,12 @@ class Command(BaseCommand):
                     no_recipient.append(contract)
                     continue
 
-                digests[tuple(recipients)].append({
+                site_url = (
+                    contract.organization.portal_url() if contract.organization_id
+                    else getattr(settings, "SITE_URL", "").rstrip("/")
+                )
+                # One e-mail per client and recipient list, so links point to that client's portal.
+                digests[(site_url, tuple(recipients))].append({
                     "contract": contract,
                     "kind": kind,
                     "deadline": deadline,
@@ -121,7 +125,7 @@ class Command(BaseCommand):
                 })
 
         sent_count = 0
-        for recipients, items in digests.items():
+        for (site_url, recipients), items in digests.items():
             items.sort(key=lambda i: i["deadline"])
             subject = (
                 f"DataNaut: {len(items)} contract deadline{'s' if len(items) != 1 else ''} coming up"

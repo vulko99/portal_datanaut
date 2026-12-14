@@ -55,6 +55,7 @@ ALLOWED_HOSTS = [
     "datanaut.space",
     "www.datanaut.space",
     "portal.datanaut.space",
+    ".datanaut.space",  # client portals: axpo.datanaut.space, …
     "127.0.0.1",
     "localhost",
 ]
@@ -65,7 +66,12 @@ CSRF_TRUSTED_ORIGINS = [
     "https://datanaut.space",
     "https://www.datanaut.space",
     "https://portal.datanaut.space",
+    "https://*.datanaut.space",
 ]
+# Extra client domains outside datanaut.space (e.g. portal.client.com), comma-separated in .env
+for _h in filter(None, (h.strip().lower() for h in os.environ.get("EXTRA_CLIENT_DOMAINS", "").split(","))):
+    ALLOWED_HOSTS.append(_h)
+    CSRF_TRUSTED_ORIGINS.append(f"https://{_h}")
 
 INSTALLED_APPS = [
     "django.contrib.admin",

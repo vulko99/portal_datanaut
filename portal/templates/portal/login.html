@@ -70,7 +70,7 @@
   <main class="lg-main">
     <div class="lg-form">
       <h1>{% trans "Sign in to your account" %}</h1>
-      <p class="sub">{% trans "Client portal" %}</p>
+      <p class="sub">{% if host_organization %}{{ host_organization.name }} · {% endif %}{% trans "Client portal" %}</p>
 
       {% if form.non_field_errors %}
         <ul class="errorlist" role="alert">

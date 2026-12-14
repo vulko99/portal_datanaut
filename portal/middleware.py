@@ -21,7 +21,7 @@ import re
 from django.contrib import messages
 from django.shortcuts import redirect, render
 
-from .tenancy import reset_current_organization, set_current_organization
+from .tenancy import organization_for_host, reset_current_organization, set_current_organization
 
 ADMIN_PATH = re.compile(r"^/(?:[a-z]{2}(?:-[a-z]+)?/)?admin(?:/|$)")
 
@@ -61,7 +61,13 @@ class OrganizationMiddleware:
         request.organization = None
         request.portal_role = None
         request.portal_profile = None
+        request.wrong_portal = False
         token = None
+        try:
+            request.host_organization = organization_for_host(request.get_host())
+        except Exception:
+            request.host_organization = None
+        host_org = request.host_organization
 
         user = getattr(request, "user", None)
         if user is not None and user.is_authenticated and not ADMIN_PATH.match(request.path_info):
@@ -69,6 +75,10 @@ class OrganizationMiddleware:
                 UserProfile.all_objects.select_related("organization").filter(user=user).first()
             )
             org = profile.organization if profile and profile.organization_id else None
+            if org is not None and host_org is not None and org.pk != host_org.pk:
+                # Signed in on another client's own address: show nothing.
+                request.wrong_portal = True
+                org = None
             if org is not None and org.is_active:
                 request.organization = org
                 request.portal_profile = profile
@@ -94,7 +104,10 @@ class OrganizationMiddleware:
             return None  # @login_required sends them to the sign-in page
 
         if request.organization is None:
-            return render(request, "portal/no_organization.html", status=403)
+            return render(
+                request, "portal/no_organization.html",
+                {"wrong_portal": getattr(request, "wrong_portal", False)}, status=403,
+            )
 
         role = request.portal_role
         name = match.url_name
