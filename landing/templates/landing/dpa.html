@@ -38,18 +38,22 @@
 <ul>
   <li>Данните на всеки клиент са отделени в собствена организация в платформата; потребител от една организация не вижда данни на друга.</li>
   <li>Достъп според ролята (администратор, редактор, наблюдател, заявител, ръководител на отдел).</li>
-  <li>Двуфакторно удостоверяване, което може да бъде задължително за цялата организация, или вход с Microsoft акаунт на компанията.</li>
-  <li>Връзка само през HTTPS.</li>
-  <li>Ежедневно архивиране на базата данни.</li>
-  <li>Журнал на действията в платформата.</li>
+  <li>Двуфакторно удостоверяване, което може да бъде задължително за цялата организация, или вход с Microsoft акаунт на компанията; блокиране след повторни неуспешни опити; автоматичен изход при неактивност.</li>
+  <li>Връзка само през HTTPS (TLS) с HSTS; строга политика за съдържание (CSP) в браузъра; без скриптове, шрифтове или анализи от трети страни.</li>
+  <li>Качените договори и фактури се съхраняват криптирани (AES, удостоверено криптиране) и се отварят само през платформата от оправомощени потребители.</li>
+  <li>Ежедневен криптиран бекъп{% if site.backup_provider %} с копие извън основния сървър{% endif %}; редовна проба за възстановяване.</li>
+  <li>Журнал на действията и история на входовете (успешни и неуспешни), видими за администратора на клиента.</li>
+  <li>Автоматична проверка на използваните библиотеки за известни уязвимости и навременно обновяване.</li>
 </ul>
+<p>Подробно описание: <a href="{% url 'security_overview' %}">Сигурност</a>.</p>
 
 <h2>5. Подизпълнители</h2>
 <table>
-  <thead><tr><th>Подизпълнител</th><th>За какво</th></tr></thead>
+  <thead><tr><th>Подизпълнител</th><th>За какво</th><th>Местоположение</th></tr></thead>
   <tbody>
-    <tr><td>{{ site.hosting }}</td><td>Хостинг на платформата и базата данни</td></tr>
-    <tr><td>Доставчик на имейл услуги</td><td>Известия от платформата (напр. напомняния за подновяване, заявки за достъп)</td></tr>
+    <tr><td>{{ site.hosting }}</td><td>Хостинг на платформата и базата данни</td><td>{{ site.data_region|default:"–" }}</td></tr>
+    {% if site.backup_provider %}<tr><td>{{ site.backup_provider }}</td><td>Съхранение на криптирани бекъпи</td><td>ЕС</td></tr>{% endif %}
+    <tr><td>Доставчик на имейл услуги</td><td>Известия от платформата (напр. напомняния за подновяване, заявки за достъп)</td><td>–</td></tr>
   </tbody>
 </table>
 <p>Уведомяваме ви предварително за нов подизпълнител и имате право да възразите. Когато клиент изисква данните да се съхраняват в ЕС, използваме сървър в ЕС.</p>
@@ -89,18 +93,22 @@
 <ul>
   <li>Each client's data is kept in its own organization in the platform; a user of one organization cannot see another's data.</li>
   <li>Role-based access (administrator, editor, viewer, requester, department head).</li>
-  <li>Two-factor authentication, which can be made mandatory for the whole organization, or sign-in with the company's Microsoft account.</li>
-  <li>HTTPS-only connections.</li>
-  <li>Daily database backups.</li>
-  <li>Activity log in the platform.</li>
+  <li>Two-factor authentication, which can be made mandatory for the whole organization, or sign-in with the company's Microsoft account; lock-out after repeated failed attempts; automatic sign-out after inactivity.</li>
+  <li>HTTPS-only connections (TLS) with HSTS; a strict Content-Security-Policy in the browser; no third-party scripts, fonts or analytics.</li>
+  <li>Uploaded contracts and invoices are stored encrypted (AES, authenticated encryption) and opened only through the platform by authorised users.</li>
+  <li>Daily encrypted backups{% if site.backup_provider %} with a copy outside the main server{% endif %}; regular restore tests.</li>
+  <li>Activity log and sign-in history (successful and failed), visible to the client's administrator.</li>
+  <li>Automated checks of software dependencies for known vulnerabilities, and timely updates.</li>
 </ul>
+<p>Full description: <a href="{% url 'security_overview' %}">Security</a>.</p>
 
 <h2>5. Sub-processors</h2>
 <table>
-  <thead><tr><th>Sub-processor</th><th>Purpose</th></tr></thead>
+  <thead><tr><th>Sub-processor</th><th>Purpose</th><th>Location</th></tr></thead>
   <tbody>
-    <tr><td>{{ site.hosting }}</td><td>Hosting of the platform and database</td></tr>
-    <tr><td>E-mail provider</td><td>Platform notifications (e.g. renewal reminders, access requests)</td></tr>
+    <tr><td>{{ site.hosting }}</td><td>Hosting of the platform and database</td><td>{{ site.data_region|default:"–" }}</td></tr>
+    {% if site.backup_provider %}<tr><td>{{ site.backup_provider }}</td><td>Storage of encrypted backups</td><td>EU</td></tr>{% endif %}
+    <tr><td>E-mail provider</td><td>Platform notifications (e.g. renewal reminders, access requests)</td><td>–</td></tr>
   </tbody>
 </table>
 <p>We tell you in advance about any new sub-processor and you may object. Where a client requires data to be stored in the EU, we use a server in the EU.</p>

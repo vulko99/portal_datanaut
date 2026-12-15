@@ -143,6 +143,25 @@ def dpa(request):
     return render(request, "landing/dpa.html")
 
 
+def security_overview(request):
+    return render(request, "landing/security.html")
+
+
+def security_txt(request):
+    """RFC 9116 contact file for security researchers: /.well-known/security.txt"""
+    from datetime import timedelta
+    expires = (timezone.now() + timedelta(days=365)).replace(microsecond=0)
+    base = f"{request.scheme}://{request.get_host()}"
+    body = (
+        f"Contact: mailto:{settings.PUBLIC_CONTACT_EMAIL}\n"
+        f"Expires: {expires.strftime('%Y-%m-%dT%H:%M:%SZ')}\n"
+        "Preferred-Languages: en, bg\n"
+        f"Policy: {base}/en/security/\n"
+        f"Canonical: {base}/.well-known/security.txt\n"
+    )
+    return HttpResponse(body, content_type="text/plain; charset=utf-8")
+
+
 def industries(request):
     return render(request, "landing/industries.html")
 

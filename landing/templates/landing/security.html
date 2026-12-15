@@ -1,0 +1,155 @@
+{% extends "landing/_legal_base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Security · DataNaut" %}{% endblock %}
+{% block legal_eyebrow %}{% trans "Trust" %}{% endblock %}
+{% block legal_title %}{% trans "Security" %}{% endblock %}
+{% block legal_updated %}{% trans "Last updated: 15 December 2026" %}{% endblock %}
+
+{% block legal_body %}
+{% if LANGUAGE_CODE == "bg" %}
+
+<p>Платформата DataNaut съхранява договори, фактури и списъци с потребители – търговски чувствителни данни. Тук описваме как ги защитаваме. За оценка на доставчик изпращаме пълен пакет за сигурност: отговори на въпросник, план при инцидент, план за непрекъснатост на работата и приложение към договора по DORA и NIS2. Поискайте го на <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+
+<h2>Къде са данните</h2>
+<ul>
+  <li>Хостинг: {{ site.hosting }}{% if site.data_region %}, {{ site.data_region }}{% endif %}.</li>
+  {% if site.backup_provider %}<li>Криптирани бекъпи: {{ site.backup_provider }}.</li>{% endif %}
+  <li>Данните на всеки клиент са в отделна организация. Разделянето е вградено в достъпа до базата данни: всяка заявка се ограничава до организацията на влезлия потребител.</li>
+  <li>Не използваме бисквитки за анализ или реклама и не зареждаме скриптове, шрифтове или други ресурси от трети страни.</li>
+</ul>
+
+<h2>Вход и достъп</h2>
+<ul>
+  <li>Вход с Microsoft акаунт на компанията (Entra ID, OpenID Connect) – прилагат се вашите правила за MFA и условен достъп. Входът с парола може да се изключи изцяло.</li>
+  <li>Двуфакторно удостоверяване с приложение (TOTP), което администраторът ви може да направи задължително. Кодовете за възстановяване се пазят само като хеш.</li>
+  <li>Пароли: поне 12 знака, проверка срещу често срещани пароли, хеширани с PBKDF2-SHA256.</li>
+  <li>Блокиране за 15 минути след 5 грешни опита за един потребител или 20 от един IP адрес.</li>
+  <li>Автоматичен изход при неактивност – по подразбиране 30 минути, настройва се от вашия администратор – и максимум 8 часа на сесия.</li>
+  <li>Роли: администратор, редактор, наблюдател, заявител, ръководител на отдел. Всеки вижда само това, което ролята му позволява.</li>
+  <li>Собствен адрес за портала на клиента (напр. <code>firma.datanaut.space</code>), на който могат да влизат само вашите потребители.</li>
+</ul>
+
+<h2>Криптиране</h2>
+<ul>
+  <li>При пренос: само HTTPS (TLS), с HSTS за една година.</li>
+  <li>При съхранение: качените договори и фактури се криптират от приложението (Fernet – AES-128-CBC с HMAC-SHA256) преди да бъдат записани на диска.</li>
+  <li>Бекъпите са криптирани със отделен ключ, който се пази извън сървъра.</li>
+  <li>Файловете се отварят само през платформата, след проверка на правата, и браузърът не ги кешира.</li>
+</ul>
+
+<h2>Проследимост</h2>
+<ul>
+  <li>Журнал на всяка промяна в данните: кой, какво и кога.</li>
+  <li>История на входовете – успешни, неуспешни, блокирани, изход – с IP адрес и браузър. Вашият администратор я вижда за цялата организация; всеки потребител вижда своите входове. Пази се 90 дни.</li>
+</ul>
+
+<h2>Защита на приложението</h2>
+<ul>
+  <li>Защита от CSRF, XSS и clickjacking; строга политика за съдържание (Content-Security-Policy) и Permissions-Policy.</li>
+  <li>Качените файлове се проверяват по тип, размер и съдържание; HTML и изпълними файлове се отказват.</li>
+  <li>Всяко обновяване на кода минава автоматични тестове и проверка на библиотеките за известни уязвимости; проверката се повтаря всяка седмица.</li>
+  <li>Django в версия с дългосрочна поддръжка (LTS) и навременни поправки по сигурността.</li>
+</ul>
+
+<h2>Бекъп и възстановяване</h2>
+<ul>
+  <li>Ежедневен криптиран бекъп на базата данни и на всички файлове{% if site.backup_provider %}, с копие в отделно хранилище{% endif %}.</li>
+  <li>Месечна проба за възстановяване.</li>
+  <li>Цели: загуба на данни не повече от 24 часа (RPO); възстановяване на услугата до 24 часа (RTO).</li>
+</ul>
+
+<h2>Инциденти</h2>
+<ul>
+  <li>Уведомяваме засегнатите клиенти без неоправдано забавяне – първо уведомление до 24 часа след установяване на инцидент, засягащ техните данни или услугата.</li>
+  <li>При нарушение на сигурността на лични данни – не по-късно от 48 часа, съгласно <a href="{% url 'dpa' %}">договора за обработване на данни</a>.</li>
+  <li>Съдействаме на клиентите да изпълнят собствените си задължения за докладване (напр. по DORA или NIS2).</li>
+</ul>
+
+<h2>Край на договора</h2>
+<p>При край на договора ви предаваме всички данни и файлове в ZIP архив (JSON и оригиналните документи) и след потвърждение ги изтриваме от платформата до 30 дни. Копията в бекъпите изчезват при тяхното изтичане. Потвърждаваме изтриването писмено.</p>
+
+<h2>Хора и процеси</h2>
+<ul>
+  <li>Достъп до производствената среда има само основателят, с двуфакторно удостоверяване на всички служебни акаунти (хостинг, код, имейл).</li>
+  <li>Всеки, който работи с клиентски данни, е обвързан с поверителност. Клиентските файлове се обработват при NDA.</li>
+  <li>Нямаме сертификат ISO 27001 или доклад SOC 2. Съгласни сме на одит или тест за проникване от страна на клиента при разумно предизвестие.</li>
+</ul>
+
+<h2>Съобщаване на уязвимост</h2>
+<p>Ако откриете проблем със сигурността, пишете на <a href="mailto:{{ site.email }}">{{ site.email }}</a>. Отговаряме до един работен ден и не предприемаме действия срещу добросъвестни изследователи.</p>
+
+{% else %}
+
+<p>The DataNaut platform holds contracts, invoices and user lists – commercially sensitive data. This page describes how we protect it. For vendor due diligence we send a full security pack: questionnaire answers, incident response plan, business continuity plan and a DORA/NIS2 contract annex. Request it at <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+
+<h2>Where the data is</h2>
+<ul>
+  <li>Hosting: {{ site.hosting }}{% if site.data_region %}, {{ site.data_region }}{% endif %}.</li>
+  {% if site.backup_provider %}<li>Encrypted backups: {{ site.backup_provider }}.</li>{% endif %}
+  <li>Each client's data sits in a separate organization. The separation is built into database access: every query is limited to the signed-in user's organization.</li>
+  <li>No analytics or advertising cookies, and no scripts, fonts or other resources loaded from third parties.</li>
+</ul>
+
+<h2>Sign-in and access</h2>
+<ul>
+  <li>Sign-in with the company's Microsoft account (Entra ID, OpenID Connect) – your own MFA and conditional access policies apply. Password sign-in can be switched off entirely.</li>
+  <li>Two-factor authentication with an authenticator app (TOTP), which your administrator can make mandatory. Recovery codes are stored only as hashes.</li>
+  <li>Passwords: at least 12 characters, checked against common passwords, hashed with PBKDF2-SHA256.</li>
+  <li>15-minute lock-out after 5 wrong attempts for one user, or 20 from one IP address.</li>
+  <li>Automatic sign-out after inactivity – 30 minutes by default, set by your administrator – and at most 8 hours per session.</li>
+  <li>Roles: administrator, editor, viewer, requester, department head. Each user sees only what the role allows.</li>
+  <li>A dedicated portal address for the client (e.g. <code>company.datanaut.space</code>) where only your users can sign in.</li>
+</ul>
+
+<h2>Encryption</h2>
+<ul>
+  <li>In transit: HTTPS only (TLS), with HSTS for one year.</li>
+  <li>At rest: uploaded contracts and invoices are encrypted by the application (Fernet – AES-128-CBC with HMAC-SHA256) before they are written to disk.</li>
+  <li>Backups are encrypted with a separate key kept outside the server.</li>
+  <li>Files open only through the platform, after a permission check, and the browser does not cache them.</li>
+</ul>
+
+<h2>Accountability</h2>
+<ul>
+  <li>An activity log of every change to the data: who, what and when.</li>
+  <li>Sign-in history – successful, failed, blocked, sign-out – with IP address and browser. Your administrator sees it for the whole organization; every user sees their own sign-ins. Kept for 90 days.</li>
+</ul>
+
+<h2>Application security</h2>
+<ul>
+  <li>Protection against CSRF, XSS and clickjacking; a strict Content-Security-Policy and Permissions-Policy.</li>
+  <li>Uploaded files are checked for type, size and content; HTML and executable files are refused.</li>
+  <li>Every code change runs automated tests and a scan of dependencies for known vulnerabilities; the scan repeats weekly.</li>
+  <li>Django on its long-term support (LTS) release, with security fixes applied promptly.</li>
+</ul>
+
+<h2>Backup and recovery</h2>
+<ul>
+  <li>Daily encrypted backup of the database and all files{% if site.backup_provider %}, with a copy in separate storage{% endif %}.</li>
+  <li>Monthly restore test.</li>
+  <li>Targets: no more than 24 hours of data loss (RPO); service restored within 24 hours (RTO).</li>
+</ul>
+
+<h2>Incidents</h2>
+<ul>
+  <li>We notify affected clients without undue delay – a first notice within 24 hours of identifying an incident that affects their data or the service.</li>
+  <li>For a personal data breach, no later than 48 hours, as set out in the <a href="{% url 'dpa' %}">data processing agreement</a>.</li>
+  <li>We help clients meet their own reporting obligations (e.g. under DORA or NIS2).</li>
+</ul>
+
+<h2>End of contract</h2>
+<p>At the end of the contract we hand over all data and files as a ZIP archive (JSON and the original documents) and, once you confirm receipt, delete them from the platform within 30 days. Copies in backups disappear as the backups expire. We confirm the deletion in writing.</p>
+
+<h2>People and process</h2>
+<ul>
+  <li>Only the founder has access to the production environment, with two-factor authentication on every company account (hosting, code, e-mail).</li>
+  <li>Everyone who works with client data is bound by confidentiality. Client files are handled under NDA.</li>
+  <li>We do not hold an ISO 27001 certificate or a SOC 2 report. We agree to audits or penetration tests by the client with reasonable notice.</li>
+</ul>
+
+<h2>Reporting a vulnerability</h2>
+<p>If you find a security problem, write to <a href="mailto:{{ site.email }}">{{ site.email }}</a>. We reply within one business day and take no action against researchers acting in good faith.</p>
+
+{% endif %}
+{% endblock %}

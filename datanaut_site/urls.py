@@ -27,6 +27,7 @@ admin.site.login = _admin_login
 
 urlpatterns = [
     path("i18n/", include("django.conf.urls.i18n")),
+    path(".well-known/security.txt", landing_views.security_txt, name="security_txt"),
     # Outside i18n_patterns: the Microsoft redirect URI must never change with the language.
     # allauth's own sign-in/sign-up pages are not used: everyone signs in on the portal page.
     path("accounts/login/", RedirectView.as_view(pattern_name="portal_login", query_string=True)),
@@ -65,6 +66,7 @@ urlpatterns += i18n_patterns(
     path("privacy/", landing_views.privacy, name="privacy"),
     path("terms/", landing_views.terms, name="terms"),
     path("data-processing/", landing_views.dpa, name="dpa"),
+    path("security/", landing_views.security_overview, name="security_overview"),
     path("who/trading-desks/", landing_views.for_trading_desks, name="for_trading_desks"),
     path("who/cfo-finance/", landing_views.for_cfo, name="for_cfo"),
     path("who/investors-board/", landing_views.for_investors, name="for_investors"),

@@ -396,3 +396,11 @@ cd ~/portal_datanaut && /home/vulko99/.virtualenvs/portal_portal/bin/python mana
 ### GitHub
 
 При всяко качване GitHub пуска тестовете и проверка за уязвими библиотеки (таб **Actions**). Веднъж седмично Dependabot отваря pull request, ако има поправка на библиотека. В репото → **Settings → Code security** включи **Dependabot alerts**.
+
+## 21. Пакет за сигурност и страница „Сигурност“
+
+- Публична страница: `/bg/security/` и `/en/security/` (връзка във footer-а); `/.well-known/security.txt` за изследователи.
+- Документи за клиенти: `security/pdf/`. Кога се изпраща всеки и какво трябва да е направено преди това: `security/README_BG.md`.
+- След преместване на **eu.pythonanywhere.com** добави в `.env`: `DATA_REGION=EU – Frankfurt, Germany` и Reload. Тогава страниците „Сигурност“ и „Обработване на данни“ показват местоположението.
+- Когато `BACKUP_S3_*` е попълнен, Backblaze се появява автоматично като подизпълнител в политиката за поверителност и в DPA.
+- Минималната дължина на нова парола вече е 12 знака (старите пароли продължават да работят).

@@ -89,6 +89,7 @@
   <thead><tr><th>Получател</th><th>Услуга</th></tr></thead>
   <tbody>
     <tr><td>{{ site.hosting }}</td><td>Хостинг на сайта и платформата</td></tr>
+    {% if site.backup_provider %}<tr><td>{{ site.backup_provider }}</td><td>Съхранение на криптирани бекъпи</td></tr>{% endif %}
     <tr><td>Microsoft</td><td>Имейл и, ако го изберете, вход с Microsoft акаунт</td></tr>
   </tbody>
 </table>
@@ -117,7 +118,7 @@
 </table>
 
 <h2>9. Как защитаваме личните данни</h2>
-<p>Прилагаме подходящи технически и организационни мерки, включително криптиране на данните при пренос (TLS), логическо разделяне на данните на всеки клиент по организация, достъп според ролята, двуфакторно удостоверяване, дневник на действията и задължение за поверителност за всеки, който има достъп до лични данни. Документите на клиентите се обработват при споразумение за поверителност (NDA).</p>
+<p>Прилагаме подходящи технически и организационни мерки, включително криптиране на данните при пренос (TLS) и на качените файлове и бекъпите при съхранение, логическо разделяне на данните на всеки клиент по организация, достъп според ролята, двуфакторно удостоверяване, дневник на действията и задължение за поверителност за всеки, който има достъп до лични данни. Документите на клиентите се обработват при споразумение за поверителност (NDA).</p>
 
 <h2>10. Вашите права</h2>
 <p>При условията на ОРЗД имате право на:</p>
@@ -228,6 +229,7 @@ Email: <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a></p
   <thead><tr><th>Recipient</th><th>Service</th></tr></thead>
   <tbody>
     <tr><td>{{ site.hosting }}</td><td>Website and platform hosting</td></tr>
+    {% if site.backup_provider %}<tr><td>{{ site.backup_provider }}</td><td>Storage of encrypted backups</td></tr>{% endif %}
     <tr><td>Microsoft</td><td>Email and, where you choose it, Microsoft account sign-in</td></tr>
   </tbody>
 </table>
@@ -256,7 +258,7 @@ Email: <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a></p
 </table>
 
 <h2>9. How we protect personal data</h2>
-<p>We apply appropriate technical and organisational measures, including encryption of data in transit (TLS), logical separation of each client’s data by organisation, role-based access control, two-factor authentication, audit logging, and confidentiality obligations for everyone who has access to personal data. Client documents are handled under a non-disclosure agreement.</p>
+<p>We apply appropriate technical and organisational measures, including encryption of data in transit (TLS) and of uploaded files and backups at rest, logical separation of each client’s data by organisation, role-based access control, two-factor authentication, audit logging, and confidentiality obligations for everyone who has access to personal data. Client documents are handled under a non-disclosure agreement.</p>
 
 <h2>10. Your rights</h2>
 <p>Subject to the conditions set out in the GDPR, you have the right to:</p>

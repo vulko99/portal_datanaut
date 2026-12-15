@@ -4,7 +4,7 @@
 {% block content %}
 <div class="dn-phero">
   <div class="dn-shell">
-    <div class="dn-eyebrow">{% trans "Legal" %}</div>
+    <div class="dn-eyebrow">{% block legal_eyebrow %}{% trans "Legal" %}{% endblock %}</div>
     <h1>{% block legal_title %}{% endblock %}</h1>
     <p class="dn-small" style="margin-top:12px">{% block legal_updated %}{% endblock %}</p>
   </div>
@@ -16,6 +16,7 @@
         <a href="{% url 'privacy' %}"{% if request.resolver_match.url_name == 'privacy' %} class="on"{% endif %}>{% trans "Privacy policy" %}</a>
         <a href="{% url 'terms' %}"{% if request.resolver_match.url_name == 'terms' %} class="on"{% endif %}>{% trans "Terms of use" %}</a>
         <a href="{% url 'dpa' %}"{% if request.resolver_match.url_name == 'dpa' %} class="on"{% endif %}>{% trans "Data processing" %}</a>
+        <a href="{% url 'security_overview' %}"{% if request.resolver_match.url_name == 'security_overview' %} class="on"{% endif %}>{% trans "Security" %}</a>
       </nav>
       <article class="lg">
         {% block legal_body %}{% endblock %}

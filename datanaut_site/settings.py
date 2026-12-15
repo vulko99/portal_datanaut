@@ -177,6 +177,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 12},
     },
     {
         "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
@@ -269,6 +270,8 @@ COMPANY_LEGAL_NAME = os.environ.get("COMPANY_LEGAL_NAME", "DataNaut")
 COMPANY_REG_NUMBER = os.environ.get("COMPANY_REG_NUMBER", "")  # ЕИК
 COMPANY_ADDRESS = os.environ.get("COMPANY_ADDRESS", "Sofia, Bulgaria")
 HOSTING_PROVIDER = os.environ.get("HOSTING_PROVIDER", "PythonAnywhere")
+DATA_REGION = os.environ.get("DATA_REGION", "")          # e.g. "EU – Frankfurt, Germany"
+BACKUP_PROVIDER = os.environ.get("BACKUP_PROVIDER", "")  # default: worked out from BACKUP_S3_ENDPOINT
 FOUNDER_NAME = os.environ.get("FOUNDER_NAME", "")
 FOUNDER_LINKEDIN_URL = os.environ.get("FOUNDER_LINKEDIN_URL", "")
 
