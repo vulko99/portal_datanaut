@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 10:44+0000\n"
+"POT-Creation-Date: 2026-12-15 10:48+0000\n"
 "PO-Revision-Date: 2025-11-30 17:30+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: German <LL@li.org>\n"
@@ -227,7 +227,7 @@ msgstr ""
 "englische Fassung."
 
 #: landing/templates/landing/_legal_base.html:17
-#: landing/templates/landing/about.html:90
+#: landing/templates/landing/about.html:89
 #: landing/templates/landing/base.html:461
 #: landing/templates/landing/privacy.html:5
 msgid "Privacy policy"
@@ -240,7 +240,7 @@ msgid "Terms of use"
 msgstr "Nutzungsbedingungen"
 
 #: landing/templates/landing/_legal_base.html:19
-#: landing/templates/landing/about.html:90
+#: landing/templates/landing/about.html:89
 #: landing/templates/landing/base.html:463
 #: landing/templates/landing/dpa.html:5
 msgid "Data processing"
@@ -357,16 +357,15 @@ msgstr "Gründer"
 
 #: landing/templates/landing/about.html:64
 msgid ""
-"Background in payments and risk at Paysafe and myPOS, and in energy trading "
-"at Axpo – work where checking what was contracted against what was actually "
-"delivered is a daily task, not an annual exercise."
+"Background in payments, risk and energy trading – work where checking what "
+"was contracted against what was actually delivered is a daily task, not an "
+"annual exercise."
 msgstr ""
-"Erfahrung in Zahlungsverkehr und Risikomanagement bei Paysafe und myPOS "
-"sowie im Energiehandel bei Axpo – Bereiche, in denen der Abgleich zwischen "
-"Vereinbartem und tatsächlich Geliefertem tägliche Arbeit ist und keine "
-"jährliche Übung."
+"Erfahrung in Zahlungsverkehr, Risikomanagement und Energiehandel – Bereiche,"
+" in denen der Abgleich zwischen Vereinbartem und tatsächlich Geliefertem "
+"tägliche Arbeit ist und keine jährliche Übung."
 
-#: landing/templates/landing/about.html:71
+#: landing/templates/landing/about.html:70
 msgid ""
 "You work directly with the founder, from the first call to the final report."
 " No account managers in between."
@@ -374,15 +373,15 @@ msgstr ""
 "Sie arbeiten direkt mit dem Gründer zusammen, vom ersten Gespräch bis zum "
 "Abschlussbericht. Keine Account Manager dazwischen."
 
-#: landing/templates/landing/about.html:77
+#: landing/templates/landing/about.html:76
 msgid "LinkedIn profile"
 msgstr "LinkedIn-Profil"
 
-#: landing/templates/landing/about.html:83
+#: landing/templates/landing/about.html:82
 msgid "On client data"
 msgstr "Zu Kundendaten"
 
-#: landing/templates/landing/about.html:85
+#: landing/templates/landing/about.html:84
 msgid ""
 "Client files are handled under NDA and a data processing agreement, only for"
 " the scope of the engagement. They are returned or destroyed at the end, at "
@@ -392,7 +391,7 @@ msgstr ""
 "behandelt, ausschließlich im Rahmen des Auftrags. Am Ende werden sie nach "
 "Ihrer Wahl zurückgegeben oder vernichtet."
 
-#: landing/templates/landing/about.html:88
+#: landing/templates/landing/about.html:87
 msgid ""
 "We do not aggregate client contract terms into a benchmark product. Your "
 "negotiated pricing is not going to become someone else's leverage."
@@ -401,11 +400,11 @@ msgstr ""
 "zusammen. Ihre verhandelten Preise werden nicht zum Hebel für jemand "
 "anderen."
 
-#: landing/templates/landing/about.html:98
+#: landing/templates/landing/about.html:97
 msgid "Talk to us about DataNaut"
 msgstr "Sprechen Sie mit uns über DataNaut"
 
-#: landing/templates/landing/about.html:100
+#: landing/templates/landing/about.html:99
 msgid ""
 "Name one vendor and one problem. That is enough to start a useful "
 "conversation."
@@ -413,12 +412,12 @@ msgstr ""
 "Nennen Sie einen Anbieter und ein Problem. Das reicht für ein sinnvolles "
 "Gespräch."
 
-#: landing/templates/landing/about.html:103
+#: landing/templates/landing/about.html:102
 #: landing/templates/landing/for_investors.html:117
 msgid "Get in touch"
 msgstr "Kontakt aufnehmen"
 
-#: landing/templates/landing/about.html:104
+#: landing/templates/landing/about.html:103
 msgid "See how it works"
 msgstr "So funktioniert es"
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 10:44+0000\n"
+"POT-Creation-Date: 2026-12-15 10:48+0000\n"
 "PO-Revision-Date: 2025-11-30 17:30+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Bulgarian <LL@li.org>\n"
@@ -221,7 +221,7 @@ msgstr ""
 "обвързваща."
 
 #: landing/templates/landing/_legal_base.html:17
-#: landing/templates/landing/about.html:90
+#: landing/templates/landing/about.html:89
 #: landing/templates/landing/base.html:461
 #: landing/templates/landing/privacy.html:5
 msgid "Privacy policy"
@@ -234,7 +234,7 @@ msgid "Terms of use"
 msgstr "Условия за ползване"
 
 #: landing/templates/landing/_legal_base.html:19
-#: landing/templates/landing/about.html:90
+#: landing/templates/landing/about.html:89
 #: landing/templates/landing/base.html:463
 #: landing/templates/landing/dpa.html:5
 msgid "Data processing"
@@ -350,15 +350,15 @@ msgstr "Основател"
 
 #: landing/templates/landing/about.html:64
 msgid ""
-"Background in payments and risk at Paysafe and myPOS, and in energy trading "
-"at Axpo – work where checking what was contracted against what was actually "
-"delivered is a daily task, not an annual exercise."
+"Background in payments, risk and energy trading – work where checking what "
+"was contracted against what was actually delivered is a daily task, not an "
+"annual exercise."
 msgstr ""
-"Опит в плащанията и риска в Paysafe и myPOS и в търговията с енергия в Axpo "
-"– работа, при която сверката на договореното с реално доставеното е "
-"ежедневна задача, а не годишно упражнение."
+"Опит в плащанията, управлението на риска и търговията с енергия – работа, "
+"при която сверката между договореното и реално доставеното е ежедневна "
+"задача, а не годишно упражнение."
 
-#: landing/templates/landing/about.html:71
+#: landing/templates/landing/about.html:70
 msgid ""
 "You work directly with the founder, from the first call to the final report."
 " No account managers in between."
@@ -366,15 +366,15 @@ msgstr ""
 "Работите директно с основателя – от първия разговор до финалния доклад. Без "
 "посредници и акаунт мениджъри."
 
-#: landing/templates/landing/about.html:77
+#: landing/templates/landing/about.html:76
 msgid "LinkedIn profile"
 msgstr "Профил в LinkedIn"
 
-#: landing/templates/landing/about.html:83
+#: landing/templates/landing/about.html:82
 msgid "On client data"
 msgstr "За клиентските данни"
 
-#: landing/templates/landing/about.html:85
+#: landing/templates/landing/about.html:84
 msgid ""
 "Client files are handled under NDA and a data processing agreement, only for"
 " the scope of the engagement. They are returned or destroyed at the end, at "
@@ -384,7 +384,7 @@ msgstr ""
 " и договор за обработване на данни, само в рамките на проекта. В края се "
 "връщат или унищожават – по ваш избор."
 
-#: landing/templates/landing/about.html:88
+#: landing/templates/landing/about.html:87
 msgid ""
 "We do not aggregate client contract terms into a benchmark product. Your "
 "negotiated pricing is not going to become someone else's leverage."
@@ -392,11 +392,11 @@ msgstr ""
 "Не обединяваме договорните условия на клиенти в продукт за сравнение. "
 "Договорените от вас цени няма да станат нечий лост за преговори."
 
-#: landing/templates/landing/about.html:98
+#: landing/templates/landing/about.html:97
 msgid "Talk to us about DataNaut"
 msgstr "Свържете се с нас за DataNaut"
 
-#: landing/templates/landing/about.html:100
+#: landing/templates/landing/about.html:99
 msgid ""
 "Name one vendor and one problem. That is enough to start a useful "
 "conversation."
@@ -404,12 +404,12 @@ msgstr ""
 "Назовете един доставчик и един проблем. Това е достатъчно за полезен "
 "разговор."
 
-#: landing/templates/landing/about.html:103
+#: landing/templates/landing/about.html:102
 #: landing/templates/landing/for_investors.html:117
 msgid "Get in touch"
 msgstr "Свържете се с нас"
 
-#: landing/templates/landing/about.html:104
+#: landing/templates/landing/about.html:103
 msgid "See how it works"
 msgstr "Вижте как работи"
 
