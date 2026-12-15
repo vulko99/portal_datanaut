@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 08:34+0000\n"
+"POT-Creation-Date: 2026-12-15 09:20+0000\n"
 "PO-Revision-Date: 2025-11-30 17:30+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: German <LL@li.org>\n"
@@ -17,26 +17,250 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: datanaut_site/settings.py:126
+#: datanaut_site/settings.py:195
 msgid "English"
 msgstr "Englisch"
 
-#: datanaut_site/settings.py:127
+#: datanaut_site/settings.py:196
 msgid "Bulgarian"
 msgstr "Bulgarisch"
 
-#: datanaut_site/settings.py:128
+#: datanaut_site/settings.py:197
 msgid "German"
 msgstr "Deutsch"
+
+#: landing/roi.py:46
+msgid "Software & SaaS licences"
+msgstr "Software- & SaaS-Lizenzen"
+
+#: landing/roi.py:47
+msgid "Market data & information"
+msgstr "Marktdaten & Informationen"
+
+#: landing/roi.py:48
+msgid "Mobile & telecom plans"
+msgstr "Mobilfunk- & Telekom-Verträge"
+
+#: landing/roi.py:49
+msgid "Subscriptions & cloud"
+msgstr "Abonnements & Cloud"
+
+#: landing/roi.py:55
+msgid "No central list"
+msgstr "Keine zentrale Liste"
+
+#: landing/roi.py:56
+msgid "Spreadsheet"
+msgstr "Tabelle"
+
+#: landing/roi.py:57
+msgid "A dedicated tool"
+msgstr "Ein spezielles Tool"
+
+#: landing/roi.py:107 landing/roi.py:181
+#: landing/templates/landing/roi_calculator.html:129
+#: landing/templates/landing/roi_calculator.html:136
+msgid "Your company"
+msgstr "Ihr Unternehmen"
+
+#: landing/roi.py:128 landing/roi.py:163 landing/views.py:62
+#, python-format
+msgid "Unused licences – %(category)s"
+msgstr "Ungenutzte Lizenzen – %(category)s"
+
+#: landing/roi.py:129 landing/roi.py:164
+#: landing/templates/landing/roi_calculator.html:288
+msgid "The same product bought twice"
+msgstr "Dasselbe Produkt doppelt gekauft"
+
+#: landing/roi.py:130 landing/roi.py:165
+#: landing/templates/landing/roi_calculator.html:289
+msgid "Invoices above the contracted price"
+msgstr "Rechnungen über dem vertraglich vereinbarten Preis"
+
+#: landing/roi.py:137
+#, python-format
+msgid "Unused share of spend: %(list)s."
+msgstr "Ungenutzter Anteil der Ausgaben: %(list)s."
+
+#: landing/roi.py:139
+#, python-format
+msgid ""
+"The same product bought twice: %(p)s%% of software, data and subscription "
+"spend."
+msgstr ""
+"Dasselbe Produkt doppelt gekauft: %(p)s%% der Ausgaben für Software, Daten "
+"und Abonnements."
+
+#: landing/roi.py:140
+#, python-format
+msgid "Invoices above the contracted price: %(p)s%% of all spend."
+msgstr ""
+"Rechnungen über dem vertraglich vereinbarten Preis: %(p)s%% aller Ausgaben."
+
+#: landing/roi.py:141
+#, python-format
+msgid "Tracking today: %(m)s, so the rates above are multiplied by %(f)s."
+msgstr ""
+"Heutige Erfassung: %(m)s, daher werden die obigen Sätze mit %(f)s "
+"multipliziert."
+
+#: landing/roi.py:142
+msgid "Recovery scenarios: 50%, 70% and 90% of the exposure."
+msgstr "Einsparszenarien: 50 %, 70 % und 90 % des Risikobetrags."
+
+#: landing/roi.py:143
+msgid ""
+"This is a directional estimate. An assessment of your own contracts, "
+"invoices and user lists gives the real figure."
+msgstr ""
+"Dies ist eine Richtwertschätzung. Den tatsächlichen Betrag ergibt eine "
+"Analyse Ihrer eigenen Verträge, Rechnungen und Nutzerlisten."
+
+#: landing/roi.py:155 landing/roi.py:202
+msgid "DataNaut – savings estimate"
+msgstr "DataNaut – Einsparschätzung"
+
+#: landing/roi.py:156 landing/roi.py:337
+msgid "Savings estimate"
+msgstr "Einsparschätzung"
+
+#: landing/roi.py:157 landing/roi.py:194
+msgid "Estimate"
+msgstr "Schätzung"
+
+#: landing/roi.py:158 landing/roi.py:224 landing/roi.py:358
+msgid "Annual spend"
+msgstr "Jährliche Ausgaben"
+
+#: landing/roi.py:159 landing/roi.py:228 landing/roi.py:362
+msgid "Total"
+msgstr "Summe"
+
+#: landing/roi.py:160 landing/roi.py:229
+#: landing/templates/landing/roi_calculator.html:140
+msgid "Employees"
+msgstr "Mitarbeitende"
+
+#: landing/roi.py:161 landing/roi.py:230
+msgid "Tracking today"
+msgstr "Heutige Erfassung"
+
+#: landing/roi.py:162 landing/roi.py:234 landing/roi.py:364
+msgid "Where the money leaks"
+msgstr "Wo das Geld verloren geht"
+
+#: landing/roi.py:166 landing/roi.py:237 landing/roi.py:367
+msgid "Estimated annual exposure"
+msgstr "Geschätzter jährlicher Risikobetrag"
+
+#: landing/roi.py:167 landing/roi.py:354 landing/views.py:63
+#, python-format
+msgid "Estimated annual exposure %(amount)s – %(share)s of annual spend"
+msgstr ""
+"Geschätzter jährlicher Risikobetrag %(amount)s – %(share)s der jährlichen "
+"Ausgaben"
+
+#: landing/roi.py:168 landing/roi.py:238
+msgid "Share of annual spend"
+msgstr "Anteil an den jährlichen Ausgaben"
+
+#: landing/roi.py:169 landing/roi.py:241 landing/roi.py:369
+msgid "Recoverable in 12 months"
+msgstr "In 12 Monaten realisierbar"
+
+#: landing/roi.py:170 landing/roi.py:347
+#: landing/templates/landing/roi_calculator.html:184
+msgid "Recoverable in 12 months (target)"
+msgstr "In 12 Monaten realisierbar (Zielwert)"
+
+#: landing/roi.py:172 landing/roi.py:242 landing/roi.py:370
+msgid "Conservative (50%)"
+msgstr "Vorsichtig (50 %)"
+
+#: landing/roi.py:173 landing/roi.py:242 landing/roi.py:370
+msgid "Target (70%)"
+msgstr "Zielwert (70 %)"
+
+#: landing/roi.py:174 landing/roi.py:242 landing/roi.py:370
+msgid "Optimistic (90%)"
+msgstr "Optimistisch (90 %)"
+
+#: landing/roi.py:176 landing/roi.py:246 landing/roi.py:374
+msgid "Per employee per year (target)"
+msgstr "Pro Mitarbeitendem und Jahr (Zielwert)"
+
+#: landing/roi.py:177 landing/roi.py:249 landing/roi.py:376
+msgid "Assumptions"
+msgstr "Annahmen"
+
+#: landing/templates/landing/404.html:4
+msgid "Page not found · DataNaut"
+msgstr "Seite nicht gefunden · DataNaut"
+
+#: landing/templates/landing/404.html:10
+msgid "This page does not exist"
+msgstr "Diese Seite existiert nicht"
+
+#: landing/templates/landing/404.html:11
+msgid "The address may be mistyped, or the page has moved."
+msgstr ""
+"Die Adresse ist möglicherweise falsch geschrieben oder die Seite wurde "
+"verschoben."
+
+#: landing/templates/landing/404.html:13
+msgid "Go to the home page"
+msgstr "Zur Startseite"
+
+#: landing/templates/landing/_legal_base.html:7
+#: landing/templates/landing/_legal_base.html:16
+#: landing/templates/landing/base.html:460
+msgid "Legal"
+msgstr "Rechtliches"
+
+#: landing/templates/landing/_legal_base.html:10
+msgid ""
+"This document is currently available in English only. The English version is"
+" binding."
+msgstr ""
+"Dieses Dokument ist derzeit nur auf Englisch verfügbar. Maßgeblich ist die "
+"englische Fassung."
+
+#: landing/templates/landing/_legal_base.html:17
+#: landing/templates/landing/about.html:90
+#: landing/templates/landing/base.html:461
+#: landing/templates/landing/privacy.html:5
+msgid "Privacy policy"
+msgstr "Datenschutzerklärung"
+
+#: landing/templates/landing/_legal_base.html:18
+#: landing/templates/landing/base.html:462
+#: landing/templates/landing/terms.html:5
+msgid "Terms of use"
+msgstr "Nutzungsbedingungen"
+
+#: landing/templates/landing/_legal_base.html:19
+#: landing/templates/landing/about.html:90
+#: landing/templates/landing/base.html:463
+#: landing/templates/landing/dpa.html:5
+msgid "Data processing"
+msgstr "Auftragsverarbeitung"
+
+#: landing/templates/landing/_legal_base.html:20
+#: landing/templates/landing/base.html:464
+#: landing/templates/landing/demo.html:94
+#: landing/templates/landing/security.html:6
+msgid "Security"
+msgstr "Sicherheit"
 
 #: landing/templates/landing/about.html:4
 msgid "About · DataNaut"
 msgstr "Über DataNaut · DataNaut"
 
 #: landing/templates/landing/about.html:10
-#: landing/templates/landing/base.html:355
-#: landing/templates/landing/base.html:390
-#: landing/templates/landing/base.html:432
+#: landing/templates/landing/base.html:363
+#: landing/templates/landing/base.html:404
+#: landing/templates/landing/base.html:452
 msgid "About"
 msgstr "Über DataNaut"
 
@@ -46,13 +270,13 @@ msgstr "Warum es DataNaut gibt"
 
 #: landing/templates/landing/about.html:13
 msgid ""
-"Because the same conversation happens in every trading floor and finance "
-"team: spend is up, nobody can say precisely why, and the vendor knows more "
-"about your usage than you do."
+"Because the same conversation happens in every finance team: licence spend "
+"is up, nobody can say precisely why, and each vendor knows more about your "
+"usage than you do."
 msgstr ""
-"Weil auf jedem Handelsparkett und in jedem Finanzteam dasselbe Gespräch "
-"stattfindet: Die Kosten steigen, niemand kann genau sagen warum, und der "
-"Anbieter weiß mehr über Ihre Nutzung als Sie selbst."
+"Weil in jedem Finanzteam dasselbe Gespräch geführt wird: Die Lizenzausgaben "
+"steigen, niemand kann genau sagen, warum, und jeder Anbieter weiß mehr über "
+"Ihre Nutzung als Sie selbst."
 
 #: landing/templates/landing/about.html:26
 msgid "The problem"
@@ -60,23 +284,23 @@ msgstr "Das Problem"
 
 #: landing/templates/landing/about.html:29
 msgid ""
-"Market data and technology contracts are negotiated by procurement, paid by "
-"finance, and used by desks — and none of those three hold the whole record."
+"Software, data and mobile contracts are negotiated by procurement, paid by "
+"finance and used by the business – and none of the three holds the whole "
+"record."
 msgstr ""
-"Marktdaten- und Technologieverträge werden vom Einkauf verhandelt, von der "
-"Finanzabteilung bezahlt und von den Desks genutzt — und keine dieser drei "
-"Stellen hat den vollständigen Überblick."
+"Software-, Daten- und Mobilfunkverträge werden vom Einkauf verhandelt, von "
+"der Finanzabteilung bezahlt und vom Fachbereich genutzt – und keiner der "
+"drei hat den vollständigen Überblick."
 
 #: landing/templates/landing/about.html:32
 msgid ""
-"The result is predictable: duplicated coverage across entities, licences "
-"nobody has opened in a year, and renewals negotiated against a spreadsheet "
-"somebody rebuilt from a partial export."
+"The result is predictable: the same product bought twice, licences nobody "
+"has opened in a year, and renewals negotiated against a spreadsheet rebuilt "
+"from a partial export."
 msgstr ""
-"Das Ergebnis ist absehbar: doppelte Abdeckung über Gesellschaften hinweg, "
-"Lizenzen, die seit einem Jahr niemand geöffnet hat, und Verlängerungen, "
-"verhandelt auf Basis einer Tabelle, die jemand aus einem unvollständigen "
-"Export zusammengebaut hat."
+"Das Ergebnis ist absehbar: dasselbe Produkt doppelt gekauft, Lizenzen, die "
+"seit einem Jahr niemand geöffnet hat, und Verlängerungen, die auf Basis "
+"einer Tabelle aus einem unvollständigen Export verhandelt werden."
 
 #: landing/templates/landing/about.html:35
 msgid ""
@@ -92,161 +316,83 @@ msgstr "Unser Ansatz"
 
 #: landing/templates/landing/about.html:43
 msgid ""
-"Contracts first. Everything else — usage, invoices, entitlements — is mapped"
-" back to the commercial terms that created the obligation."
+"Contracts first. Usage, invoices and user lists are mapped back to the "
+"commercial terms that created the obligation."
 msgstr ""
-"Verträge zuerst. Alles andere — Nutzung, Rechnungen, Berechtigungen — wird "
-"auf die kommerziellen Bedingungen zurückgeführt, die die Verpflichtung "
-"begründet haben."
+"Zuerst die Verträge. Nutzung, Rechnungen und Nutzerlisten werden den "
+"kommerziellen Bedingungen zugeordnet, aus denen die Verpflichtung entstanden"
+" ist."
 
 #: landing/templates/landing/about.html:46
 msgid ""
-"We do not resell data and we hold no commercial relationship with the "
-"vendors whose contracts we analyse. There is no version of this where we "
-"benefit from you buying more."
+"We do not resell software or data and hold no commercial relationship with "
+"the vendors whose contracts we analyse. There is no version of this where we"
+" benefit from you buying more."
 msgstr ""
-"Wir verkaufen keine Daten weiter und haben keine Geschäftsbeziehung zu den "
-"Anbietern, deren Verträge wir analysieren. Es gibt kein Szenario, in dem wir"
-" davon profitieren, dass Sie mehr kaufen."
+"Wir verkaufen weder Software noch Daten weiter und haben keine "
+"Geschäftsbeziehung zu den Anbietern, deren Verträge wir analysieren. Es gibt"
+" kein Szenario, in dem wir davon profitieren, dass Sie mehr kaufen."
 
 #: landing/templates/landing/about.html:49
 msgid ""
-"And we start small: a fixed-scope assessment on two vendors, so the method "
-"proves itself before anyone commits to a platform."
+"And we start small: a fixed-fee assessment of your three largest vendors, "
+"completed in six weeks, so the method proves itself before anyone commits to"
+" a platform."
 msgstr ""
-"Und wir fangen klein an: ein Assessment mit festem Umfang für zwei Anbieter,"
-" damit sich die Methode bewährt, bevor sich jemand auf eine Plattform "
-"festlegt."
+"Und wir fangen klein an: eine Analyse Ihrer drei größten Anbieter zum "
+"Festpreis, abgeschlossen in sechs Wochen – damit sich die Methode bewährt, "
+"bevor sich jemand für eine Plattform entscheidet."
 
-#: landing/templates/landing/about.html:56
-#: landing/templates/landing/for_investors.html:47
-msgid "Product roadmap"
-msgstr "Produkt-Roadmap"
-
-#: landing/templates/landing/about.html:57
-msgid "Three phases, each earning the next"
-msgstr "Drei Phasen, jede verdient sich die nächste"
-
-#: landing/templates/landing/about.html:62
-#| msgid "PHASE 1 – MVP"
-msgid "Phase 1 — MVP"
-msgstr "Phase 1 — MVP"
-
-#: landing/templates/landing/about.html:63
-#: landing/templates/landing/for_investors.html:61
-msgid "Contract & spend visibility"
-msgstr "Transparenz über Verträge und Ausgaben"
-
-#: landing/templates/landing/about.html:65
-#| msgid "Import contracts, invoices and entitlement files."
-msgid "Import contracts, invoices and entitlement files"
-msgstr "Import von Verträgen, Rechnungen und Berechtigungsdateien"
-
-#: landing/templates/landing/about.html:66
-#| msgid "Normalised mapping by vendor, desk, user and entity."
-msgid "Normalised mapping by vendor, desk, user and entity"
-msgstr "Normalisierte Zuordnung nach Anbieter, Desk, Nutzer und Gesellschaft"
-
-#: landing/templates/landing/about.html:67
-#| msgid "Basic dashboards with spend visibility and quick wins."
-msgid "Dashboards with spend visibility and quick wins"
-msgstr "Dashboards mit Kostentransparenz und schnellen Erfolgen"
-
-#: landing/templates/landing/about.html:68
-#| msgid "Exports for finance and compliance (Excel / PDF)."
-msgid "Exports for finance and compliance (Excel / PDF)"
-msgstr "Exporte für Finanzen und Compliance (Excel / PDF)"
-
-#: landing/templates/landing/about.html:72
-msgid "Phase 2"
-msgstr "Phase 2"
-
-#: landing/templates/landing/about.html:73
-#: landing/templates/landing/for_investors.html:66
-msgid "Usage & entitlement analytics"
-msgstr "Analysen zu Nutzung und Entitlements"
-
-#: landing/templates/landing/about.html:75
-#| msgid "Deeper duplicate / underuse detection across vendors."
-msgid "Deeper duplicate and dormancy detection across vendors"
-msgstr ""
-"Tiefere Erkennung von Dubletten und ungenutzten Lizenzen über Anbieter "
-"hinweg"
-
-#: landing/templates/landing/about.html:76
-#| msgid "What-if scenarios for consolidation and renegotiation."
-msgid "What-if scenarios for consolidation and renegotiation"
-msgstr "Was-wäre-wenn-Szenarien für Konsolidierung und Neuverhandlung"
-
-#: landing/templates/landing/about.html:77
-#| msgid "APIs for integrating with internal BI tools."
-msgid "APIs for integrating with internal BI tools"
-msgstr "APIs zur Integration in interne BI-Tools"
-
-#: landing/templates/landing/about.html:78
-#| msgid "Governance-ready reporting for risk and compliance."
-msgid "Governance-ready reporting for risk and compliance"
-msgstr "Berichte, bereit für Risikomanagement und Compliance"
-
-#: landing/templates/landing/about.html:82
-msgid "Phase 3"
-msgstr "Phase 3"
-
-#: landing/templates/landing/about.html:83
-#: landing/templates/landing/for_investors.html:71
-msgid "Optimisation engine"
-msgstr "Optimierungs-Engine"
-
-#: landing/templates/landing/about.html:85
-#| msgid "Data-driven recommendations at each renewal."
-msgid "Data-driven recommendations at each renewal"
-msgstr "Datenbasierte Empfehlungen bei jeder Verlängerung"
-
-#: landing/templates/landing/about.html:86
-#| msgid "Automated alerts for compliance and licence breaches."
-msgid "Automated alerts for compliance and licence breaches"
-msgstr "Automatische Warnungen bei Compliance- und Lizenzverstößen"
-
-#: landing/templates/landing/about.html:87
-#| msgid "Playbooks for vendor negotiations."
-msgid "Playbooks for vendor negotiations"
-msgstr "Leitfäden für Anbieterverhandlungen"
-
-#: landing/templates/landing/about.html:93
+#: landing/templates/landing/about.html:60
 msgid "Who builds it"
 msgstr "Wer es entwickelt"
 
-#: landing/templates/landing/about.html:94
-msgid "People who have reconciled contracts for a living"
-msgstr "Menschen, die beruflich Verträge abgeglichen haben"
+#: landing/templates/landing/about.html:61
+msgid "The founder"
+msgstr "Der Gründer"
 
-#: landing/templates/landing/about.html:96
+#: landing/templates/landing/about.html:62
+msgid "Founder"
+msgstr "Gründer"
+
+#: landing/templates/landing/about.html:64
 msgid ""
-"A small team with a background in payments operations, risk and energy price"
-" analytics — sectors where checking what was contracted against what was "
-"actually delivered is the daily work rather than an annual exercise. "
-"Engagements are run directly, not through a layer of account managers."
+"Background in payments and risk at Paysafe and myPOS, and in energy trading "
+"at Axpo – work where checking what was contracted against what was actually "
+"delivered is a daily task, not an annual exercise."
 msgstr ""
-"Ein kleines Team mit Hintergrund in Zahlungsverkehr, Risikomanagement und "
-"Energiepreisanalyse — Bereiche, in denen der Abgleich von Vereinbartem und "
-"tatsächlich Geliefertem tägliche Arbeit ist und keine jährliche Übung. "
-"Projekte werden direkt geführt, ohne eine Schicht von Account Managern."
+"Erfahrung in Zahlungsverkehr und Risikomanagement bei Paysafe und myPOS "
+"sowie im Energiehandel bei Axpo – Bereiche, in denen der Abgleich zwischen "
+"Vereinbartem und tatsächlich Geliefertem tägliche Arbeit ist und keine "
+"jährliche Übung."
 
-#: landing/templates/landing/about.html:106
+#: landing/templates/landing/about.html:71
+msgid ""
+"You work directly with the founder, from the first call to the final report."
+" No account managers in between."
+msgstr ""
+"Sie arbeiten direkt mit dem Gründer zusammen, vom ersten Gespräch bis zum "
+"Abschlussbericht. Keine Account Manager dazwischen."
+
+#: landing/templates/landing/about.html:77
+msgid "LinkedIn profile"
+msgstr "LinkedIn-Profil"
+
+#: landing/templates/landing/about.html:83
 msgid "On client data"
 msgstr "Zu Kundendaten"
 
-#: landing/templates/landing/about.html:108
+#: landing/templates/landing/about.html:85
 msgid ""
-"Client files are handled under NDA, on infrastructure agreed with you, and "
-"only for the scope of the engagement. They are returned or destroyed at the "
-"end, at your choice."
+"Client files are handled under NDA and a data processing agreement, only for"
+" the scope of the engagement. They are returned or destroyed at the end, at "
+"your choice."
 msgstr ""
-"Kundendateien werden unter NDA, auf mit Ihnen vereinbarter Infrastruktur und"
-" nur im Rahmen des Projekts verarbeitet. Am Ende werden sie zurückgegeben "
-"oder vernichtet — nach Ihrer Wahl."
+"Kundendateien werden unter NDA und einem Auftragsverarbeitungsvertrag "
+"behandelt, ausschließlich im Rahmen des Auftrags. Am Ende werden sie nach "
+"Ihrer Wahl zurückgegeben oder vernichtet."
 
-#: landing/templates/landing/about.html:111
+#: landing/templates/landing/about.html:88
 msgid ""
 "We do not aggregate client contract terms into a benchmark product. Your "
 "negotiated pricing is not going to become someone else's leverage."
@@ -255,11 +401,11 @@ msgstr ""
 "zusammen. Ihre verhandelten Preise werden nicht zum Hebel für jemand "
 "anderen."
 
-#: landing/templates/landing/about.html:120
+#: landing/templates/landing/about.html:98
 msgid "Talk to us about DataNaut"
 msgstr "Sprechen Sie mit uns über DataNaut"
 
-#: landing/templates/landing/about.html:122
+#: landing/templates/landing/about.html:100
 msgid ""
 "Name one vendor and one problem. That is enough to start a useful "
 "conversation."
@@ -267,149 +413,144 @@ msgstr ""
 "Nennen Sie einen Anbieter und ein Problem. Das reicht für ein sinnvolles "
 "Gespräch."
 
-#: landing/templates/landing/about.html:125
-#: landing/templates/landing/for_investors.html:116
+#: landing/templates/landing/about.html:103
+#: landing/templates/landing/for_investors.html:117
 msgid "Get in touch"
 msgstr "Kontakt aufnehmen"
 
-#: landing/templates/landing/about.html:126
-#| msgid "How it works"
+#: landing/templates/landing/about.html:104
 msgid "See how it works"
 msgstr "So funktioniert es"
 
 #: landing/templates/landing/base.html:8
 #: landing/templates/landing/base.html:13
 #: landing/templates/landing/home.html:4
-#| msgid "Contract & Market Data Cost Optimization Platform."
-msgid "DataNaut — Contract & market data cost platform"
-msgstr "DataNaut — Plattform für Vertrags- und Marktdatenkosten"
+msgid "DataNaut — Contract &amp; licence cost platform"
+msgstr "DataNaut — Plattform für Vertrags- &amp; Lizenzkosten"
 
 #: landing/templates/landing/base.html:10
 msgid ""
-"DataNaut reconciles contracts, invoices and entitlements into one ledger, so"
-" trading and finance can see who uses what — and cut market data spend "
-"without breaking a desk."
+"DataNaut reconciles contracts, invoices and licences into one ledger – "
+"software, market data and information, mobile plans, subscriptions and cloud"
+" – so you see who uses what and stop paying for what nobody uses."
 msgstr ""
-"DataNaut gleicht Verträge, Rechnungen und Berechtigungen in einem Register "
-"ab, damit Handel und Finanzen sehen, wer was nutzt — und Marktdatenkosten "
-"senken, ohne einen Desk lahmzulegen."
+"DataNaut führt Verträge, Rechnungen und Lizenzen in einem Verzeichnis "
+"zusammen – Software, Marktdaten und Informationen, Mobilfunkverträge, "
+"Abonnements und Cloud –, damit Sie sehen, wer was nutzt, und nicht mehr für "
+"das bezahlen, was niemand nutzt."
 
 #: landing/templates/landing/base.html:14
-#| msgid "Contracts, invoices & entitlement files"
+#: portal/templates/portal/login.html:62
 msgid "Contracts, invoices and entitlements reconciled into one ledger."
 msgstr ""
 "Verträge, Rechnungen und Berechtigungen in einem Register abgeglichen."
 
-#: landing/templates/landing/base.html:343
-#: landing/templates/landing/base.html:381
-#: landing/templates/landing/base.html:419
+#: landing/templates/landing/base.html:351
+#: landing/templates/landing/base.html:395
+#: landing/templates/landing/base.html:439
 #: landing/templates/landing/home.html:199
 msgid "How it works"
 msgstr "Wie es funktioniert"
 
-#: landing/templates/landing/base.html:344
-#: landing/templates/landing/base.html:382
-#: landing/templates/landing/base.html:420
-#| msgid "Platform phase"
+#: landing/templates/landing/base.html:352
+#: landing/templates/landing/base.html:396
+#: landing/templates/landing/base.html:440
 msgid "Platform"
 msgstr "Plattform"
 
-#: landing/templates/landing/base.html:346
-#: landing/templates/landing/base.html:383
-#: landing/templates/landing/base.html:425
+#: landing/templates/landing/base.html:354
+#: landing/templates/landing/base.html:397
+#: landing/templates/landing/base.html:445
 #: landing/templates/landing/for_cfo.html:10
-#: landing/templates/landing/for_investors.html:10
+#: landing/templates/landing/for_investors.html:11
 #: landing/templates/landing/for_trading_desks.html:10
 #: landing/templates/landing/home.html:283
-#| msgid "Who it’s for"
+#: landing/templates/landing/industries.html:11
 msgid "Who it's for"
 msgstr "Für wen"
 
-#: landing/templates/landing/base.html:348
-#: landing/templates/landing/base.html:384
-#| msgid "Trading & dealing desks"
+#: landing/templates/landing/base.html:356
+#: landing/templates/landing/base.html:398
+#: landing/templates/landing/base.html:446
+#: landing/templates/landing/industries.html:69
+msgid "Industries"
+msgstr "Branchen"
+
+#: landing/templates/landing/base.html:357
+#: landing/templates/landing/base.html:399
+#: landing/templates/landing/home.html:327
 msgid "Trading &amp; dealing desks"
 msgstr "Handels- und Dealing-Desks"
 
-#: landing/templates/landing/base.html:349
-#: landing/templates/landing/base.html:385
-#: landing/templates/landing/base.html:427
-#: landing/templates/landing/home.html:307
-#| msgid "CFO & finance"
+#: landing/templates/landing/base.html:358
+#: landing/templates/landing/base.html:400
+#: landing/templates/landing/base.html:448
+#: landing/templates/landing/home.html:326
 msgid "CFO &amp; finance"
 msgstr "CFO &amp; Finanzen"
 
-#: landing/templates/landing/base.html:350
-#: landing/templates/landing/base.html:386
-#: landing/templates/landing/base.html:428
-#: landing/templates/landing/home.html:317
-#| msgid "Investors & board"
-msgid "Investors &amp; board"
-msgstr "Investoren &amp; Vorstand"
-
-#: landing/templates/landing/base.html:353
-#: landing/templates/landing/base.html:388
-#: landing/templates/landing/base.html:421
+#: landing/templates/landing/base.html:361
+#: landing/templates/landing/base.html:402
+#: landing/templates/landing/base.html:441
 msgid "ROI calculator"
 msgstr "ROI-Rechner"
 
-#: landing/templates/landing/base.html:354
-#: landing/templates/landing/base.html:389
-#: landing/templates/landing/base.html:422
+#: landing/templates/landing/base.html:362
+#: landing/templates/landing/base.html:403
+#: landing/templates/landing/base.html:442
 #: landing/templates/landing/pricing.html:10
 msgid "Pricing"
 msgstr "Preise"
 
-#: landing/templates/landing/base.html:375
-#: landing/templates/landing/base.html:391
-#| msgid "Book a free assessment"
+#: landing/templates/landing/base.html:389
+#: landing/templates/landing/base.html:405
 msgid "Book assessment"
 msgstr "Assessment buchen"
 
-#: landing/templates/landing/base.html:376
+#: landing/templates/landing/base.html:390
 msgid "Menu"
 msgstr "Menü"
 
-#: landing/templates/landing/base.html:387
+#: landing/templates/landing/base.html:401
 msgid "More"
 msgstr "Mehr"
 
-#: landing/templates/landing/base.html:415
-#| msgid "Contract & Market Data Cost Optimization Platform."
+#: landing/templates/landing/base.html:435
 msgid ""
-"Contract and market data cost optimisation for trading and finance teams."
+"Control of software, data, mobile and cloud costs for companies with 150 to "
+"2,000 employees."
 msgstr ""
-"Kostenoptimierung für Verträge und Marktdaten für Handels- und Finanzteams."
+"Kontrolle der Kosten für Software, Daten, Mobilfunk und Cloud für "
+"Unternehmen mit 150 bis 2.000 Mitarbeitenden."
 
-#: landing/templates/landing/base.html:418
-#| msgid "Product roadmap"
+#: landing/templates/landing/base.html:438
 msgid "Product"
 msgstr "Produkt"
 
-#: landing/templates/landing/base.html:426
+#: landing/templates/landing/base.html:447
 msgid "Trading desks"
 msgstr "Trading-Desks"
 
-#: landing/templates/landing/base.html:431
-#: landing/templates/landing/contact.html:54
+#: landing/templates/landing/base.html:451
+#: landing/templates/landing/contact.html:62
 msgid "Company"
 msgstr "Unternehmen"
 
-#: landing/templates/landing/base.html:433
+#: landing/templates/landing/base.html:453
 #: landing/templates/landing/contact.html:10
 msgid "Contact"
 msgstr "Kontakt"
 
-#: landing/templates/landing/base.html:435
+#: landing/templates/landing/base.html:455
+#: portal/templates/portal/login.html:65 portal/templates/portal/login.html:72
 msgid "Client portal"
 msgstr "Kundenportal"
 
-#: landing/templates/landing/base.html:439
+#: landing/templates/landing/base.html:459
 msgid "All rights reserved."
 msgstr "Alle Rechte vorbehalten."
 
-#: landing/templates/landing/base.html:440
-#| msgid "Bulgarian"
+#: landing/templates/landing/base.html:466
 msgid "Sofia, Bulgaria"
 msgstr "Sofia, Bulgarien"
 
@@ -418,8 +559,6 @@ msgid "Contact · DataNaut"
 msgstr "Kontakt · DataNaut"
 
 #: landing/templates/landing/contact.html:11
-#: landing/templates/landing/home.html:27
-#| msgid "Book a free Data Cost Assessment"
 msgid "Book a data cost assessment"
 msgstr "Datenkosten-Assessment buchen"
 
@@ -434,7 +573,6 @@ msgstr ""
 "wie die Arbeit schrittweise um Ihre Teams herum organisiert wird."
 
 #: landing/templates/landing/contact.html:27
-#| msgid "Request a demo / assessment"
 msgid "Request a demo or assessment"
 msgstr "Demo oder Assessment anfragen"
 
@@ -443,7 +581,6 @@ msgid "Reply within one business day"
 msgstr "Antwort innerhalb eines Werktags"
 
 #: landing/templates/landing/contact.html:34
-#| msgid "Request demo"
 msgid "Request received"
 msgstr "Anfrage erhalten"
 
@@ -456,79 +593,124 @@ msgstr ""
 " schreiben Sie uns direkt eine E-Mail, dann sind wir schneller."
 
 #: landing/templates/landing/contact.html:38
+#: landing/templates/landing/contact.html:40
 msgid "Please check the highlighted fields."
 msgstr "Bitte prüfen Sie die markierten Felder."
 
-#: landing/templates/landing/contact.html:48
+#: landing/templates/landing/contact.html:41
+#, python-format
+msgid ""
+"The request could not be sent. Please try again or email us at %(email)s."
+msgstr ""
+"Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut oder"
+" schreiben Sie uns an %(email)s."
+
+#: landing/templates/landing/contact.html:56
 msgid "Name"
 msgstr "Name"
 
-#: landing/templates/landing/contact.html:60
+#: landing/templates/landing/contact.html:68
 msgid "Role"
 msgstr "Funktion"
 
-#: landing/templates/landing/contact.html:62
-msgid "CFO, procurement, market data manager…"
-msgstr "CFO, Einkauf, Marktdaten-Manager…"
+#: landing/templates/landing/contact.html:70
+msgid "CFO, IT director, procurement…"
+msgstr "CFO, IT-Leitung, Einkauf…"
 
-#: landing/templates/landing/contact.html:66
+#: landing/templates/landing/contact.html:74
 msgid "Work email"
 msgstr "Geschäftliche E-Mail"
 
-#: landing/templates/landing/contact.html:72
+#: landing/templates/landing/contact.html:80
 msgid "Which best describes you?"
 msgstr "Was beschreibt Sie am besten?"
 
-#: landing/templates/landing/contact.html:81
+#: landing/templates/landing/contact.html:89
 msgid "What is the situation?"
 msgstr "Wie ist die Situation?"
 
-#: landing/templates/landing/contact.html:83
+#: landing/templates/landing/contact.html:91
 msgid "Renewal coming up, audit question, board asking about cost growth…"
 msgstr ""
 "Verlängerung steht an, Frage aus dem Audit, der Vorstand fragt nach dem "
 "Kostenanstieg…"
 
-#: landing/templates/landing/contact.html:84
+#: landing/templates/landing/contact.html:92
 msgid ""
 "Naming one vendor and one problem makes the first reply far more useful."
 msgstr ""
 "Wenn Sie einen Anbieter und ein Problem nennen, ist unsere erste Antwort "
 "deutlich nützlicher."
 
-#: landing/templates/landing/contact.html:88
+#: landing/templates/landing/contact.html:97
+#: landing/templates/landing/roi_calculator.html:217
+#, python-format
+msgid ""
+"I have read the <a href=\"%(privacy_url)s\" target=\"_blank\" "
+"rel=\"noopener\">Privacy Policy</a> and understand that DataNaut will "
+"process the details I submit in order to respond to my request."
+msgstr ""
+"Ich habe die <a href=\"%(privacy_url)s\" target=\"_blank\" "
+"rel=\"noopener\">Datenschutzerklärung</a> gelesen und verstehe, dass "
+"DataNaut die von mir übermittelten Angaben verarbeitet, um meine Anfrage zu "
+"beantworten."
+
+#: landing/templates/landing/contact.html:97
+#: landing/templates/landing/roi_calculator.html:217
+msgid "required"
+msgstr "erforderlich"
+
+#: landing/templates/landing/contact.html:102
+msgid ""
+"I would like to receive occasional product updates from DataNaut by email. I"
+" can unsubscribe at any time."
+msgstr ""
+"Ich möchte gelegentlich Produktneuigkeiten von DataNaut per E-Mail erhalten."
+" Ich kann mich jederzeit abmelden."
+
+#: landing/templates/landing/contact.html:106
 msgid "Send request"
 msgstr "Anfrage senden"
 
-#: landing/templates/landing/contact.html:98
+#: landing/templates/landing/contact.html:108
+msgid ""
+"We use your details only to reply to your request and prepare a proposal. We"
+" do not share them with any vendor. Reply within one business day."
+msgstr ""
+"Wir verwenden Ihre Angaben nur, um Ihre Anfrage zu beantworten und ein "
+"Angebot zu erstellen. Wir geben sie an keinen Anbieter weiter. Antwort "
+"innerhalb eines Werktags."
+
+#: landing/templates/landing/contact.html:117
 msgid "Direct"
 msgstr "Direkt"
 
-#: landing/templates/landing/contact.html:100
+#: landing/templates/landing/contact.html:119
 msgid "Email"
 msgstr "E-Mail"
 
-#: landing/templates/landing/contact.html:104
+#: landing/templates/landing/contact.html:123
 msgid "Based in"
 msgstr "Standort"
 
-#: landing/templates/landing/contact.html:105
+#: landing/templates/landing/contact.html:124
 msgid "Sofia, Bulgaria — working across EU time zones."
 msgstr "Sofia, Bulgarien — tätig in allen EU-Zeitzonen."
 
-#: landing/templates/landing/contact.html:110
+#: landing/templates/landing/contact.html:129
 msgid "What happens next"
 msgstr "Wie es weitergeht"
 
-#: landing/templates/landing/contact.html:114
+#: landing/templates/landing/contact.html:133
+#: landing/templates/landing/roi_calculator.html:239
 msgid "Step 1"
 msgstr "Schritt 1"
 
-#: landing/templates/landing/contact.html:115
+#: landing/templates/landing/contact.html:134
 msgid "A short reply from a person"
 msgstr "Eine kurze Antwort von einem Menschen"
 
-#: landing/templates/landing/contact.html:116
+#: landing/templates/landing/contact.html:135
 msgid ""
 "Not a sequence. We ask two or three questions about your estate to work out "
 "whether an assessment makes sense at all."
@@ -536,15 +718,16 @@ msgstr ""
 "Keine automatische Sequenz. Wir stellen zwei, drei Fragen zu Ihrer Umgebung,"
 " um zu klären, ob ein Assessment überhaupt sinnvoll ist."
 
-#: landing/templates/landing/contact.html:119
+#: landing/templates/landing/contact.html:138
+#: landing/templates/landing/roi_calculator.html:244
 msgid "Step 2"
 msgstr "Schritt 2"
 
-#: landing/templates/landing/contact.html:120
+#: landing/templates/landing/contact.html:139
 msgid "A walkthrough, if useful"
 msgstr "Eine Vorführung, wenn hilfreich"
 
-#: landing/templates/landing/contact.html:121
+#: landing/templates/landing/contact.html:140
 msgid ""
 "Half an hour on the platform against sample data, so you can see the "
 "structure before deciding anything."
@@ -552,90 +735,123 @@ msgstr ""
 "Eine halbe Stunde auf der Plattform mit Beispieldaten, damit Sie die "
 "Struktur sehen, bevor Sie etwas entscheiden."
 
-#: landing/templates/landing/contact.html:124
+#: landing/templates/landing/contact.html:143
+#: landing/templates/landing/roi_calculator.html:249
 msgid "Step 3"
 msgstr "Schritt 3"
 
-#: landing/templates/landing/contact.html:125
+#: landing/templates/landing/contact.html:144
 msgid "A scoped proposal"
 msgstr "Ein Angebot mit klarem Umfang"
 
-#: landing/templates/landing/contact.html:126
+#: landing/templates/landing/contact.html:145
 msgid ""
-"Fixed fee, fixed scope, named vendors. No obligation beyond the assessment "
-"itself."
+"Fixed fee, your three largest vendors, six weeks. No obligation beyond the "
+"assessment itself."
 msgstr ""
-"Festpreis, fester Umfang, benannte Anbieter. Keine Verpflichtung über das "
-"Assessment hinaus."
+"Festpreis, Ihre drei größten Anbieter, sechs Wochen. Keine Verpflichtung "
+"über die Analyse hinaus."
 
-#: landing/templates/landing/contact.html:133
-#| msgid "Your name"
+#: landing/templates/landing/contact.html:152
 msgid "Your files"
 msgstr "Ihre Dateien"
 
-#: landing/templates/landing/contact.html:134
+#: landing/templates/landing/contact.html:153
 msgid ""
-"Everything under NDA, used only for the scope of the engagement, returned or"
-" destroyed at the end. Nothing is shared with vendors, ever."
+"Files you send are handled under NDA and processed only to perform the "
+"assessment you requested. Where they contain personal data, such as names on"
+" user lists, we act as your processor under a data processing agreement. "
+"Files are returned or destroyed at your choice when the engagement ends."
 msgstr ""
-"Alles unter NDA, nur im Rahmen des Projekts genutzt und am Ende "
-"zurückgegeben oder vernichtet. Nichts wird jemals mit Anbietern geteilt."
+"Dateien, die Sie uns senden, werden unter NDA behandelt und nur zur "
+"Durchführung der von Ihnen beauftragten Analyse verarbeitet. Enthalten sie "
+"personenbezogene Daten, etwa Namen in Nutzerlisten, handeln wir als Ihr "
+"Auftragsverarbeiter auf Grundlage eines Auftragsverarbeitungsvertrags. Am "
+"Ende des Auftrags werden die Dateien nach Ihrer Wahl zurückgegeben oder "
+"vernichtet."
+
+#: landing/templates/landing/contact.html:172 landing/views.py:90
+msgid "Please enter your name."
+msgstr "Bitte geben Sie Ihren Namen ein."
+
+#: landing/templates/landing/contact.html:173 landing/views.py:92
+msgid "Please enter your company."
+msgstr "Bitte geben Sie Ihr Unternehmen ein."
+
+#: landing/templates/landing/contact.html:174
+#: landing/templates/landing/roi_calculator.html:292 landing/views.py:96
+msgid "Please enter a valid work email."
+msgstr "Bitte geben Sie eine gültige geschäftliche E-Mail-Adresse ein."
+
+#: landing/templates/landing/contact.html:175
+#: landing/templates/landing/roi_calculator.html:293 landing/views.py:98
+msgid "Please confirm that you have read the Privacy Policy."
+msgstr ""
+"Bitte bestätigen Sie, dass Sie die Datenschutzerklärung gelesen haben."
 
 #: landing/templates/landing/demo.html:4
-msgid "DataNaut demo dashboard · DataNaut"
-msgstr "DataNaut Demo-Dashboard · DataNaut"
+msgid "The platform · DataNaut"
+msgstr "Die Plattform · DataNaut"
 
 #: landing/templates/landing/demo.html:12
 #: landing/templates/landing/home.html:253
-#| msgid "The problem"
 msgid "The platform"
 msgstr "Die Plattform"
 
 #: landing/templates/landing/demo.html:13
-msgid "DataNaut demo dashboard"
-msgstr "DataNaut Demo-Dashboard"
+msgid "Every licence, contract and invoice in one place"
+msgstr "Jede Lizenz, jeder Vertrag und jede Rechnung an einem Ort"
 
 #: landing/templates/landing/demo.html:15
 msgid ""
-"Preview of how DataNaut can look as an internal platform: contracts, "
-"invoices and entitlements combined into a single cost & usage cockpit."
+"DataNaut shows who uses each licence you pay for – software, market data and"
+" information, mobile plans, subscriptions and cloud – checks every invoice "
+"against its contract and warns you before every notice date."
 msgstr ""
-"Vorschau darauf, wie DataNaut als interne Plattform aussehen kann: Verträge,"
-" Rechnungen und Entitlements in einem einzigen Kosten- und Nutzungscockpit "
-"kombiniert."
+"DataNaut zeigt, wer jede bezahlte Lizenz nutzt – Software, Marktdaten und "
+"Informationen, Mobilfunkverträge, Abonnements und Cloud –, prüft jede "
+"Rechnung gegen ihren Vertrag und warnt Sie vor jeder Kündigungsfrist."
 
 #: landing/templates/landing/demo.html:21
 msgid ""
-"Numbers and entities below are illustrative, but the structure reflects what"
-" a real deployment looks like – by vendor, entity, desk and user."
+"The screenshot below uses demonstration data. The structure is the same as "
+"in a real deployment: by vendor, legal entity, department and user."
 msgstr ""
-"Die unten gezeigten Zahlen und Einheiten sind illustrativ, die Struktur "
-"entspricht jedoch einem realen Deployment – nach Anbieter, Einheit, Desk und"
-" Nutzer."
+"Der folgende Screenshot verwendet Demodaten. Die Struktur ist dieselbe wie "
+"im echten Einsatz: nach Anbieter, Gesellschaft, Abteilung und Nutzer."
 
 #: landing/templates/landing/demo.html:28
-msgid "Typical deployment:"
-msgstr "Typische Implementierung:"
+msgid "Typical client:"
+msgstr "Typischer Kunde:"
 
 #: landing/templates/landing/demo.html:30
-msgid "12+ vendors, 5–10 entities, 30+ desks."
-msgstr "12+ Anbieter, 5–10 Einheiten, 30+ Desks."
+msgid "150 to 2,000 employees, one or more legal entities."
+msgstr "150 bis 2.000 Mitarbeitende, eine oder mehrere Gesellschaften."
 
 #: landing/templates/landing/demo.html:31
-msgid "Direct feeds from contracts, invoices and entitlement files."
-msgstr "Direkte Feeds aus Verträgen, Rechnungen und Entitlement-Dateien."
+msgid ""
+"10 to 50 vendors across software, data, mobile, subscriptions and cloud."
+msgstr ""
+"10 bis 50 Anbieter für Software, Daten, Mobilfunk, Abonnements und Cloud."
 
 #: landing/templates/landing/demo.html:32
-msgid "Optional export into PowerBI / internal data warehouse."
-msgstr "Optionale Exporte nach PowerBI / in das interne Data Warehouse."
+msgid ""
+"Starts with a six-week, fixed-fee assessment of the three largest vendors."
+msgstr ""
+"Beginnt mit einer sechswöchigen Analyse der drei größten Anbieter zum "
+"Festpreis."
 
 #: landing/templates/landing/demo.html:35
 msgid "Book a live demo"
 msgstr "Live-Demo buchen"
 
 #: landing/templates/landing/demo.html:36
-msgid "Back to homepage"
-msgstr "Zurück zur Startseite"
+#: landing/templates/landing/home.html:152
+#: landing/templates/landing/home.html:344
+#: landing/templates/landing/industries.html:236
+#: landing/templates/landing/pricing.html:141
+msgid "Estimate your savings"
+msgstr "Einsparungen schätzen"
 
 #: landing/templates/landing/demo.html:46
 #: landing/templates/landing/home.html:273
@@ -644,7 +860,6 @@ msgstr "DataNaut-Portal — Kosten- und Nutzungsübersicht"
 
 #: landing/templates/landing/demo.html:47
 #: landing/templates/landing/home.html:274
-#| msgid "DataNaut demo dashboard"
 msgid "DataNaut portal dashboard"
 msgstr "Dashboard des DataNaut-Portals"
 
@@ -660,63 +875,168 @@ msgstr ""
 "Der Screenshot konnte nicht geladen werden. Buchen Sie eine Live-Vorführung,"
 " dann zeigen wir Ihnen das Portal mit echten Daten."
 
-#: landing/templates/landing/demo.html:64
-msgid "Ready to plug in your own contracts & invoices?"
-msgstr "Bereit, Ihre eigenen Verträge und Rechnungen anzubinden?"
+#: landing/templates/landing/demo.html:65
+msgid "What is inside"
+msgstr "Was enthalten ist"
 
 #: landing/templates/landing/demo.html:66
-msgid ""
-"Start with a focused Data Cost Assessment on a subset of vendors – typically"
-" 4–6 weeks from data ingestion to first savings."
-msgstr ""
-"Starten Sie mit einem fokussierten Data Cost Assessment auf einem Ausschnitt"
-" Ihrer Anbieter – typischerweise 4–6 Wochen von der Datenaufnahme bis zu den"
-" ersten Einsparungen."
+msgid "One platform for finance, IT and procurement"
+msgstr "Eine Plattform für Finanzen, IT und Einkauf"
 
-#: landing/templates/landing/demo.html:72
-msgid "Book a free assessment"
-msgstr "Kostenlose Bewertung Ihrer Datenkosten buchen"
+#: landing/templates/landing/demo.html:70
+msgid "Vendors, contracts and invoices"
+msgstr "Anbieter, Verträge und Rechnungen"
+
+#: landing/templates/landing/demo.html:71
+msgid ""
+"One register per legal entity and department, with contract files, renewal "
+"dates and notice periods."
+msgstr ""
+"Ein Verzeichnis pro Gesellschaft und Abteilung, mit Vertragsdateien, "
+"Verlängerungsterminen und Kündigungsfristen."
+
+#: landing/templates/landing/demo.html:74
+#: landing/templates/landing/roi_calculator.html:263
+msgid "Unused licences"
+msgstr "Ungenutzte Lizenzen"
+
+#: landing/templates/landing/demo.html:75
+msgid ""
+"Upload the vendor's usage export (for example Microsoft 365) and see every "
+"unused seat with its annual cost in EUR."
+msgstr ""
+"Laden Sie den Nutzungsexport des Anbieters hoch (zum Beispiel Microsoft 365)"
+" und sehen Sie jeden ungenutzten Platz mit seinen jährlichen Kosten in EUR."
+
+#: landing/templates/landing/demo.html:78
+msgid "Invoice checks"
+msgstr "Rechnungsprüfung"
+
+#: landing/templates/landing/demo.html:79
+msgid ""
+"Every invoice is checked against its contract: price increases, duplicates, "
+"licences billed for people who left."
+msgstr ""
+"Jede Rechnung wird gegen ihren Vertrag geprüft: Preiserhöhungen, "
+"Doppelberechnungen, Lizenzen für ausgeschiedene Mitarbeitende."
+
+#: landing/templates/landing/demo.html:82
+msgid "Renewal reminders"
+msgstr "Erinnerungen an Verlängerungen"
+
+#: landing/templates/landing/demo.html:83
+msgid ""
+"E-mails to the contract owner 90, 60, 30, 14 and 7 days before the notice "
+"date."
+msgstr ""
+"E-Mails an den Vertragsverantwortlichen 90, 60, 30, 14 und 7 Tage vor Ablauf"
+" der Kündigungsfrist."
+
+#: landing/templates/landing/demo.html:86
+msgid "Access requests"
+msgstr "Zugriffsanfragen"
+
+#: landing/templates/landing/demo.html:87
+msgid ""
+"Employees request a licence, the line manager approves, then IT or "
+"procurement grants it."
+msgstr ""
+"Mitarbeitende beantragen eine Lizenz, die Führungskraft genehmigt, danach "
+"vergibt sie die IT oder der Einkauf."
+
+#: landing/templates/landing/demo.html:90
+msgid "Reports and cost allocation"
+msgstr "Berichte und Kostenverteilung"
+
+#: landing/templates/landing/demo.html:91
+msgid ""
+"Cost by department in EUR, exported to Excel. Each department head sees only"
+" their own department."
+msgstr ""
+"Kosten pro Abteilung in EUR, als Excel exportierbar. Jede Abteilungsleitung "
+"sieht nur die eigene Abteilung."
+
+#: landing/templates/landing/demo.html:95
+msgid ""
+"Each client's data is kept separate. Two-factor sign-in or sign-in with your"
+" Microsoft account."
+msgstr ""
+"Die Daten jedes Kunden werden getrennt gehalten. Anmeldung mit zwei Faktoren"
+" oder mit Ihrem Microsoft-Konto."
+
+#: landing/templates/landing/demo.html:98
+msgid "For trading firms"
+msgstr "Für Handelsunternehmen"
+
+#: landing/templates/landing/demo.html:99
+msgid ""
+"Monthly exchange declarations prepared from your user list. Switched off for"
+" other clients."
+msgstr ""
+"Monatliche Börsenmeldungen, erstellt aus Ihrer Nutzerliste. Für andere "
+"Kunden deaktiviert."
+
+#: landing/templates/landing/demo.html:107
+#: landing/templates/landing/industries.html:230
+msgid "Start with your three largest vendors"
+msgstr "Beginnen Sie mit Ihren drei größten Anbietern"
+
+#: landing/templates/landing/demo.html:109
+#: landing/templates/landing/industries.html:232
+msgid ""
+"Send us the contracts, last invoices and user lists for your three largest "
+"vendors. Within six weeks, for a fixed fee, we come back with what you could"
+" stop paying for."
+msgstr ""
+"Senden Sie uns die Verträge, die letzten Rechnungen und die Nutzerlisten "
+"Ihrer drei größten Anbieter. Innerhalb von sechs Wochen zeigen wir Ihnen zum"
+" Festpreis, wofür Sie nicht mehr bezahlen müssten."
+
+#: landing/templates/landing/demo.html:112
+#: landing/templates/landing/for_cfo.html:20
+#: landing/templates/landing/home.html:27
+#: landing/templates/landing/industries.html:21
+msgid "Book a cost assessment"
+msgstr "Kostenanalyse buchen"
+
+#: landing/templates/landing/dpa.html:4
+msgid "Data processing · DataNaut"
+msgstr "Auftragsverarbeitung · DataNaut"
+
+#: landing/templates/landing/dpa.html:6 landing/templates/landing/terms.html:6
+msgid "Last updated: 14 December 2026"
+msgstr "Zuletzt aktualisiert: 14. Dezember 2026"
 
 #: landing/templates/landing/for_cfo.html:4
 msgid "For CFO & finance · DataNaut"
 msgstr "Für CFO & Finanzen · DataNaut"
 
 #: landing/templates/landing/for_cfo.html:11
-#| msgid "Turn opaque spend into a managed asset class."
 msgid "Turn opaque spend into a managed asset"
 msgstr "Machen Sie aus intransparenten Kosten ein gesteuertes Asset"
 
 #: landing/templates/landing/for_cfo.html:13
 msgid ""
-"Market data is one of the largest lines you cannot currently explain to the "
-"board. Not because anyone is careless — because the record of what was "
-"bought, billed and used sits in three systems that were never designed to "
-"agree."
+"Software, data and mobile spend is one of the largest lines you cannot "
+"currently explain to the board. Not because anyone is careless — because the"
+" record of what was bought, billed and used sits in three systems that were "
+"never designed to agree."
 msgstr ""
-"Marktdaten sind einer der größten Posten, die Sie dem Vorstand derzeit nicht"
-" erklären können. Nicht weil jemand nachlässig ist, sondern weil die Daten "
-"zu Gekauftem, Abgerechnetem und Genutztem in drei Systemen liegen, die nie "
-"dafür gebaut wurden, übereinzustimmen."
-
-#: landing/templates/landing/for_cfo.html:20
-#: landing/templates/landing/home.html:152
-#: landing/templates/landing/home.html:341
-#: landing/templates/landing/pricing.html:141
-#| msgid "Est. saving"
-msgid "Estimate your savings"
-msgstr "Einsparungen schätzen"
+"Die Ausgaben für Software, Daten und Mobilfunk gehören zu den größten "
+"Posten, die Sie dem Aufsichtsrat derzeit nicht erklären können. Nicht weil "
+"jemand nachlässig ist – sondern weil die Aufzeichnungen darüber, was "
+"gekauft, abgerechnet und genutzt wurde, in drei Systemen liegen, die nie für"
+" einen Abgleich gedacht waren."
 
 #: landing/templates/landing/for_cfo.html:21
-msgid "Talk to us about ROI"
-msgstr "Sprechen Sie mit uns über ROI"
+msgid "See a first estimate"
+msgstr "Erste Schätzung ansehen"
 
 #: landing/templates/landing/for_cfo.html:32
 msgid "Spend transparency"
 msgstr "Ausgabentransparenz"
 
 #: landing/templates/landing/for_cfo.html:33
-#| msgid ""
-#| "Contract-level view of spend by vendor, entity, desk and user."
 msgid ""
 "Contract-level view of spend by vendor, entity, desk and user — reconciled "
 "against what was actually invoiced."
@@ -745,7 +1065,6 @@ msgstr ""
 " Sie sie im Budget festschreiben."
 
 #: landing/templates/landing/for_cfo.html:44
-#| msgid "Usage & entitlement analytics"
 msgid "Usage and entitlement data behind every assumption"
 msgstr "Nutzungs- und Berechtigungsdaten hinter jeder Annahme"
 
@@ -758,8 +1077,6 @@ msgid "Governance & reporting"
 msgstr "Governance & Reporting"
 
 #: landing/templates/landing/for_cfo.html:51
-#| msgid ""
-#| "Audit-ready narrative for boards, regulators and internal control."
 msgid ""
 "An audit-ready narrative for boards, regulators and internal control — "
 "assembled once rather than rebuilt each time."
@@ -798,7 +1115,6 @@ msgid "Typical composition"
 msgstr "Typische Zusammensetzung"
 
 #: landing/templates/landing/for_cfo.html:74
-#| msgid "Illustrative values · USD m"
 msgid "Illustrative"
 msgstr "Beispielhaft"
 
@@ -820,7 +1136,6 @@ msgid "Over-tiered packages"
 msgstr "Überdimensionierte Pakete"
 
 #: landing/templates/landing/for_cfo.html:87
-#| msgid "Renewal"
 msgid "at renewal"
 msgstr "bei Verlängerung"
 
@@ -846,13 +1161,13 @@ msgstr "Warum es sich summiert"
 
 #: landing/templates/landing/for_cfo.html:105
 msgid ""
-"Market data contracts renew automatically. A licence added for a three-month"
-" project four years ago is still billing today unless someone actively "
-"removed it."
+"Software and data contracts renew automatically. A licence added for a "
+"three-month project four years ago is still billing today unless someone "
+"actively removed it."
 msgstr ""
-"Marktdatenverträge verlängern sich automatisch. Eine Lizenz, die vor vier "
-"Jahren für ein dreimonatiges Projekt hinzugefügt wurde, wird heute noch "
-"abgerechnet, wenn sie niemand aktiv entfernt hat."
+"Software- und Datenverträge verlängern sich automatisch. Eine Lizenz, die "
+"vor vier Jahren für ein dreimonatiges Projekt hinzugefügt wurde, wird heute "
+"noch abgerechnet, sofern sie niemand aktiv entfernt hat."
 
 #: landing/templates/landing/for_cfo.html:108
 msgid ""
@@ -877,14 +1192,13 @@ msgstr "Zu den Zahlen"
 
 #: landing/templates/landing/for_cfo.html:120
 msgid ""
-"Savings ranges are indicative and depend on your contracts, your structure "
-"and how much of the recommendation you act on. The assessment exists "
-"precisely because the real number cannot be known from a slider."
+"The calculator gives a first range from typical rates. The real number comes"
+" from your own contracts, invoices and user lists – that is what the six-"
+"week assessment produces."
 msgstr ""
-"Einsparspannen sind Richtwerte und hängen von Ihren Verträgen, Ihrer "
-"Struktur und davon ab, wie viel der Empfehlungen Sie umsetzen. Das "
-"Assessment gibt es genau deshalb, weil sich die echte Zahl nicht mit einem "
-"Schieberegler ermitteln lässt."
+"Der Rechner liefert eine erste Spanne auf Basis typischer Sätze. Die "
+"tatsächliche Zahl ergibt sich aus Ihren eigenen Verträgen, Rechnungen und "
+"Nutzerlisten – genau das liefert die sechswöchige Analyse."
 
 #: landing/templates/landing/for_cfo.html:129
 msgid "Get a number you can take to the board"
@@ -900,15 +1214,14 @@ msgstr ""
 
 #: landing/templates/landing/for_cfo.html:134
 #: landing/templates/landing/for_trading_desks.html:118
-#: landing/templates/landing/home.html:340
+#: landing/templates/landing/home.html:343
 #: landing/templates/landing/how_it_works.html:186
-#| msgid "Book a free assessment"
+#: landing/templates/landing/industries.html:235
 msgid "Book an assessment"
 msgstr "Assessment buchen"
 
 #: landing/templates/landing/for_cfo.html:135
 #: landing/templates/landing/how_it_works.html:187
-#| msgid "Pricing"
 msgid "See pricing"
 msgstr "Preise ansehen"
 
@@ -916,12 +1229,11 @@ msgstr "Preise ansehen"
 msgid "For investors & board · DataNaut"
 msgstr "Für Investoren & Boards · DataNaut"
 
-#: landing/templates/landing/for_investors.html:11
-#| msgid "A focused platform with clear ROI levers."
+#: landing/templates/landing/for_investors.html:12
 msgid "A focused platform with clear ROI levers"
 msgstr "Eine fokussierte Plattform mit klaren ROI-Hebeln"
 
-#: landing/templates/landing/for_investors.html:13
+#: landing/templates/landing/for_investors.html:14
 msgid ""
 "Control you can demonstrate rather than assert. The value story is "
 "arithmetic: a subscription priced as a fraction of the savings it makes "
@@ -931,22 +1243,22 @@ msgstr ""
 "reine Arithmetik: ein Abonnement, das einen Bruchteil der Einsparungen "
 "kostet, die es sichtbar macht."
 
-#: landing/templates/landing/for_investors.html:19
+#: landing/templates/landing/for_investors.html:20
 #: landing/templates/landing/for_trading_desks.html:19
 #: landing/templates/landing/home.html:269
+#: landing/templates/landing/industries.html:22
 msgid "View the platform"
 msgstr "Plattform ansehen"
 
-#: landing/templates/landing/for_investors.html:20
+#: landing/templates/landing/for_investors.html:21
 msgid "Discuss investor use cases"
 msgstr "Investor-Use-Cases besprechen"
 
-#: landing/templates/landing/for_investors.html:31
-#| msgid "Contracted"
+#: landing/templates/landing/for_investors.html:32
 msgid "Contracts-first"
 msgstr "Verträge zuerst"
 
-#: landing/templates/landing/for_investors.html:32
+#: landing/templates/landing/for_investors.html:33
 msgid ""
 "No dependence on reselling data. We have no commercial relationship with the"
 " vendors whose contracts we analyse — which is what makes the analysis "
@@ -956,11 +1268,11 @@ msgstr ""
 "Geschäftsbeziehung zu den Anbietern, deren Verträge wir analysieren — genau "
 "das macht die Analyse belastbar."
 
-#: landing/templates/landing/for_investors.html:36
+#: landing/templates/landing/for_investors.html:37
 msgid "Legible value story"
 msgstr "Nachvollziehbarer Nutzen"
 
-#: landing/templates/landing/for_investors.html:37
+#: landing/templates/landing/for_investors.html:38
 msgid ""
 "The subscription is a fraction of realised savings. If an assessment cannot "
 "show that, we say so — which keeps the pipeline honest and the churn low."
@@ -969,11 +1281,11 @@ msgstr ""
 "Assessment das nicht zeigen, sagen wir es — das hält den Vertrieb ehrlich "
 "und die Abwanderung niedrig."
 
-#: landing/templates/landing/for_investors.html:41
+#: landing/templates/landing/for_investors.html:42
 msgid "Expandable roadmap"
 msgstr "Erweiterbare Roadmap"
 
-#: landing/templates/landing/for_investors.html:42
+#: landing/templates/landing/for_investors.html:43
 msgid ""
 "From cost visibility, to usage analytics, to an optimisation engine — each "
 "phase built on data the previous one already collects."
@@ -982,10 +1294,14 @@ msgstr ""
 "jede Phase baut auf Daten auf, die die vorherige bereits erfasst."
 
 #: landing/templates/landing/for_investors.html:48
+msgid "Product roadmap"
+msgstr "Produkt-Roadmap"
+
+#: landing/templates/landing/for_investors.html:49
 msgid "From initial assessment to long-term optimisation"
 msgstr "Vom ersten Assessment zur langfristigen Optimierung"
 
-#: landing/templates/landing/for_investors.html:50
+#: landing/templates/landing/for_investors.html:51
 msgid ""
 "Each phase earns the right to the next. The wedge is narrow on purpose: "
 "contract and spend visibility is a problem every firm recognises and few "
@@ -995,12 +1311,15 @@ msgstr ""
 " schmal: Transparenz über Verträge und Kosten ist ein Problem, das jedes "
 "Unternehmen kennt und nur wenige gelöst haben."
 
-#: landing/templates/landing/for_investors.html:60
-#| msgid "Initial wedge"
+#: landing/templates/landing/for_investors.html:61
 msgid "Phase 1 — initial wedge"
 msgstr "Phase 1 — Einstieg"
 
 #: landing/templates/landing/for_investors.html:62
+msgid "Contract & spend visibility"
+msgstr "Transparenz über Verträge und Ausgaben"
+
+#: landing/templates/landing/for_investors.html:63
 msgid ""
 "Import contracts, invoices and entitlement files. Normalised mapping by "
 "vendor, desk, user and entity, with exports for finance and compliance."
@@ -1009,11 +1328,15 @@ msgstr ""
 "Zuordnung nach Anbieter, Desk, Nutzer und Gesellschaft, mit Exporten für "
 "Finanzen und Compliance."
 
-#: landing/templates/landing/for_investors.html:65
+#: landing/templates/landing/for_investors.html:66
 msgid "Phase 2 — platform"
 msgstr "Phase 2 — Plattform"
 
 #: landing/templates/landing/for_investors.html:67
+msgid "Usage & entitlement analytics"
+msgstr "Analysen zu Nutzung und Entitlements"
+
+#: landing/templates/landing/for_investors.html:68
 msgid ""
 "Deeper duplicate and dormancy detection across vendors, what-if scenarios "
 "for consolidation, and APIs into internal BI tooling."
@@ -1021,11 +1344,15 @@ msgstr ""
 "Tiefere Erkennung von Dubletten und ungenutzten Lizenzen, Szenarien für "
 "Konsolidierung und APIs in interne BI-Tools."
 
-#: landing/templates/landing/for_investors.html:70
+#: landing/templates/landing/for_investors.html:71
 msgid "Phase 3 — upside"
 msgstr "Phase 3 — Potenzial"
 
 #: landing/templates/landing/for_investors.html:72
+msgid "Optimisation engine"
+msgstr "Optimierungs-Engine"
+
+#: landing/templates/landing/for_investors.html:73
 msgid ""
 "Data-driven recommendations at each renewal, automated alerts for licence "
 "breaches, and negotiation playbooks built from accumulated evidence."
@@ -1033,11 +1360,11 @@ msgstr ""
 "Datenbasierte Empfehlungen bei jeder Verlängerung, automatische Warnungen "
 "bei Lizenzverstößen und Verhandlungsleitfäden aus gesammelten Belegen."
 
-#: landing/templates/landing/for_investors.html:78
+#: landing/templates/landing/for_investors.html:79
 msgid "Why the wedge holds"
 msgstr "Warum der Einstieg trägt"
 
-#: landing/templates/landing/for_investors.html:81
+#: landing/templates/landing/for_investors.html:82
 msgid ""
 "Once contract, invoice and entitlement history lives in one place, that "
 "record becomes the reference for procurement, finance and audit alike."
@@ -1045,7 +1372,7 @@ msgstr ""
 "Sobald die Historie von Verträgen, Rechnungen und Berechtigungen an einem "
 "Ort liegt, wird sie zur Referenz für Einkauf, Finanzen und Audit."
 
-#: landing/templates/landing/for_investors.html:84
+#: landing/templates/landing/for_investors.html:85
 msgid ""
 "The switching cost is not the software. It is the reconciled history, which "
 "cannot be rebuilt retroactively by a competitor."
@@ -1053,7 +1380,7 @@ msgstr ""
 "Die Wechselkosten liegen nicht in der Software, sondern in der abgeglichenen"
 " Historie, die ein Wettbewerber nicht rückwirkend nachbauen kann."
 
-#: landing/templates/landing/for_investors.html:87
+#: landing/templates/landing/for_investors.html:88
 msgid ""
 "Renewals recur annually, which makes the value recurring rather than a one-"
 "off cleanup."
@@ -1061,11 +1388,11 @@ msgstr ""
 "Verlängerungen kommen jedes Jahr wieder, daher ist der Nutzen wiederkehrend "
 "und kein einmaliges Aufräumen."
 
-#: landing/templates/landing/for_investors.html:93
+#: landing/templates/landing/for_investors.html:94
 msgid "Honest constraints"
 msgstr "Ehrliche Einschränkungen"
 
-#: landing/templates/landing/for_investors.html:96
+#: landing/templates/landing/for_investors.html:97
 msgid ""
 "Procurement cycles in banks are slow, and the first sale in any institution "
 "is measured in quarters rather than weeks."
@@ -1073,7 +1400,7 @@ msgstr ""
 "Beschaffungsprozesse in Banken sind langsam, und der erste Verkauf in einem "
 "Institut wird in Quartalen gemessen, nicht in Wochen."
 
-#: landing/templates/landing/for_investors.html:99
+#: landing/templates/landing/for_investors.html:100
 msgid ""
 "We would rather state that up front than model a pipeline that assumes "
 "otherwise."
@@ -1081,11 +1408,11 @@ msgstr ""
 "Das sagen wir lieber offen, als eine Pipeline zu modellieren, die etwas "
 "anderes annimmt."
 
-#: landing/templates/landing/for_investors.html:111
+#: landing/templates/landing/for_investors.html:112
 msgid "Want the detail behind the model?"
 msgstr "Möchten Sie die Details hinter dem Modell?"
 
-#: landing/templates/landing/for_investors.html:113
+#: landing/templates/landing/for_investors.html:114
 msgid ""
 "We are happy to walk through the assumptions, the pipeline and where the "
 "numbers are soft rather than firm."
@@ -1093,8 +1420,7 @@ msgstr ""
 "Gern gehen wir die Annahmen, die Pipeline und die Stellen durch, an denen "
 "die Zahlen weich statt fest sind."
 
-#: landing/templates/landing/for_investors.html:117
-#| msgid "About · DataNaut"
+#: landing/templates/landing/for_investors.html:118
 msgid "About DataNaut"
 msgstr "Über DataNaut"
 
@@ -1107,9 +1433,6 @@ msgid "Less admin. More trading."
 msgstr "Weniger Administration. Mehr Trading."
 
 #: landing/templates/landing/for_trading_desks.html:13
-#| msgid ""
-#| "Give every desk a clear view of the market data and tech feeds they rely on,"
-#| " without getting stuck in spreadsheets and entitlement files."
 msgid ""
 "Give every desk a clear view of the market data and tech feeds it relies on,"
 " without getting stuck in spreadsheets and email threads with procurement."
@@ -1127,7 +1450,6 @@ msgid "The fear, named"
 msgstr "Die Sorge, beim Namen genannt"
 
 #: landing/templates/landing/for_trading_desks.html:30
-#: landing/templates/landing/home.html:298
 msgid "Nothing goes dark unannounced."
 msgstr "Nichts wird ohne Vorwarnung abgeschaltet."
 
@@ -1147,9 +1469,6 @@ msgid "Desk-level visibility"
 msgstr "Transparenz auf Desk-Ebene"
 
 #: landing/templates/landing/for_trading_desks.html:44
-#| msgid ""
-#| "See exactly which feeds each desk is using, how licences map to users and "
-#| "which packages are actually critical to day-to-day trading."
 msgid ""
 "See exactly which feeds each desk uses, how licences map to individual "
 "traders, and which packages are genuinely critical to the day."
@@ -1163,9 +1482,6 @@ msgid "Renewal control"
 msgstr "Kontrolle bei Verlängerungen"
 
 #: landing/templates/landing/for_trading_desks.html:49
-#| msgid ""
-#| "Flag underused and duplicate licences before renewal dates. Feed structured "
-#| "recommendations into vendor negotiations and budgeting."
 msgid ""
 "Underused and duplicate licences flagged before renewal dates, with "
 "structured recommendations that feed straight into vendor negotiations."
@@ -1179,9 +1495,6 @@ msgid "Faster onboarding"
 msgstr "Schnelleres Onboarding"
 
 #: landing/templates/landing/for_trading_desks.html:54
-#| msgid ""
-#| "Standardised entitlement workflows help new desks, traders and strategies "
-#| "get the right access on day one – without weeks of email back-and-forth."
 msgid ""
 "Standardised entitlement workflows so new desks, traders and strategies get "
 "the right access on day one, without a week of chasing."
@@ -1195,7 +1508,6 @@ msgid "Entitlement drill-down"
 msgstr "Berechtigungen im Detail"
 
 #: landing/templates/landing/for_trading_desks.html:62
-#| msgid "Illustrative values · USD m"
 msgid "Illustrative structure"
 msgstr "Beispielhafte Struktur"
 
@@ -1272,8 +1584,6 @@ msgid "What desks get out of it"
 msgstr "Was Desks davon haben"
 
 #: landing/templates/landing/for_trading_desks.html:95
-#| msgid ""
-#| "Single view of feeds and licences by desk, trader, strategy and venue."
 msgid ""
 "A single view of feeds and licences by desk, trader, strategy and venue"
 msgstr ""
@@ -1281,21 +1591,16 @@ msgstr ""
 "Handelsplatz"
 
 #: landing/templates/landing/for_trading_desks.html:96
-#| msgid ""
-#| "Spot overlapping feeds and unused licences before renewals hit."
 msgid "Overlapping feeds and unused licences spotted before renewals hit"
 msgstr ""
 "Überlappende Feeds und ungenutzte Lizenzen, erkannt vor der Verlängerung"
 
 #: landing/templates/landing/for_trading_desks.html:97
-#| msgid "Entitlement checks so every desk has exactly what they need."
 msgid "Entitlement checks so each desk holds exactly what it needs"
 msgstr ""
 "Berechtigungsprüfungen, damit jeder Desk genau das hat, was er braucht"
 
 #: landing/templates/landing/for_trading_desks.html:98
-#| msgid ""
-#| "Export-ready reports for regulators, internal audit and control teams."
 msgid "Export-ready reports for regulators, internal audit and control teams"
 msgstr "Exportfertige Berichte für Aufsicht, interne Revision und Kontrolle"
 
@@ -1312,26 +1617,35 @@ msgstr ""
 "Der Desk behält das Vetorecht. Die Plattform liefert die Belege für das "
 "Gespräch, nicht die Entscheidung."
 
+#: landing/templates/landing/for_trading_desks.html:102
+msgid ""
+"Savings come from licences the desk agrees to release after seeing the "
+"evidence, and from invoices that do not match the contract – those need no "
+"one's consent to correct."
+msgstr ""
+"Einsparungen entstehen durch Lizenzen, die der Handelstisch nach Prüfung der"
+" Nachweise freigibt, und durch Rechnungen, die nicht dem Vertrag entsprechen"
+" – deren Korrektur braucht niemandes Zustimmung."
+
 #: landing/templates/landing/for_trading_desks.html:113
 msgid "Start with the desks that argue most"
 msgstr "Beginnen Sie mit den Desks, die am meisten diskutieren"
 
 #: landing/templates/landing/for_trading_desks.html:115
 msgid ""
-"Pick the two vendors that cause the most friction between trading and "
-"procurement. That is usually where the evidence is most useful."
+"Pick the three vendors that cause the most friction between trading and "
+"procurement. The assessment takes six weeks, for a fixed fee."
 msgstr ""
-"Wählen Sie die zwei Anbieter, die zwischen Handel und Einkauf die meisten "
-"Reibungen verursachen. Dort sind die Belege meist am nützlichsten."
+"Wählen Sie die drei Anbieter, die zwischen Handel und Einkauf die meisten "
+"Reibungen verursachen. Die Analyse dauert sechs Wochen, zum Festpreis."
 
 #: landing/templates/landing/for_trading_desks.html:119
 msgid "See the method"
 msgstr "Methode ansehen"
 
 #: landing/templates/landing/home.html:13
-#| msgid "Contract & Market Data Cost Optimization Platform."
-msgid "Contract &amp; market data cost platform"
-msgstr "Plattform für Vertrags- und Marktdatenkosten"
+msgid "Contract &amp; licence cost platform"
+msgstr "Plattform für Vertrags- &amp; Lizenzkosten"
 
 #: landing/templates/landing/home.html:15
 msgid "Three systems say"
@@ -1347,32 +1661,31 @@ msgstr "Keines stimmt überein."
 
 #: landing/templates/landing/home.html:20
 msgid ""
-"Contracts sit with legal. Invoices sit with finance. Entitlements sit with "
-"the vendor. DataNaut reconciles all three into one ledger — so you can see "
-"who actually uses what, and cut market data spend without taking a feed off "
-"a desk that needs it."
+"Contracts sit with legal. Invoices sit with finance. Who has access sits "
+"with each vendor. DataNaut reconciles all three into one ledger – software, "
+"market data and information, mobile plans, subscriptions and cloud – so you "
+"see who actually uses what, and stop paying for what nobody uses."
 msgstr ""
-"Verträge liegen bei der Rechtsabteilung. Rechnungen bei den Finanzen. "
-"Berechtigungen beim Anbieter. DataNaut gleicht alle drei in einem Register "
-"ab — so sehen Sie, wer was tatsächlich nutzt, und senken Marktdatenkosten, "
-"ohne einem Desk einen Feed zu nehmen, den er braucht."
+"Die Verträge liegen bei der Rechtsabteilung. Die Rechnungen bei der "
+"Finanzabteilung. Wer Zugriff hat, weiß jeder Anbieter selbst. DataNaut führt"
+" alle drei in einem Verzeichnis zusammen – Software, Marktdaten und "
+"Informationen, Mobilfunkverträge, Abonnements und Cloud –, damit Sie sehen, "
+"wer was tatsächlich nutzt, und nicht mehr für das bezahlen, was niemand "
+"nutzt."
 
 #: landing/templates/landing/home.html:28
 msgid "See the platform"
 msgstr "Plattform ansehen"
 
 #: landing/templates/landing/home.html:31
-#| msgid ""
-#| "We typically start with a focused assessment on a subset of contracts and "
-#| "invoices to estimate savings, then move to a broader rollout if the fit is "
-#| "right."
 msgid ""
-"Engagements start with a focused assessment on a subset of vendors and "
-"desks. You get a quantified savings range before committing to a platform."
+"Engagements start with a fixed-fee assessment of your three largest vendors,"
+" completed in six weeks. You get a quantified savings range before "
+"committing to a platform."
 msgstr ""
-"Projekte beginnen mit einem fokussierten Assessment für einen Teil der "
-"Anbieter und Desks. Sie erhalten eine quantifizierte Einsparspanne, bevor "
-"Sie sich auf eine Plattform festlegen."
+"Jeder Auftrag beginnt mit einer Analyse Ihrer drei größten Anbieter zum "
+"Festpreis, abgeschlossen in sechs Wochen. Sie erhalten eine bezifferte "
+"Einsparspanne, bevor Sie sich für eine Plattform entscheiden."
 
 #: landing/templates/landing/home.html:39
 msgid "Illustrative reconciliation report"
@@ -1400,7 +1713,6 @@ msgid "After"
 msgstr "Nachher"
 
 #: landing/templates/landing/home.html:51
-#| msgid "Contact"
 msgid "Contract"
 msgstr "Vertrag"
 
@@ -1409,28 +1721,29 @@ msgid "Invoice"
 msgstr "Rechnung"
 
 #: landing/templates/landing/home.html:51
-msgid "Entitlement"
-msgstr "Berechtigung"
+#: landing/templates/landing/home.html:134
+msgid "Users"
+msgstr "Nutzer"
 
 #: landing/templates/landing/home.html:54
 msgid "Line item"
 msgstr "Position"
 
 #: landing/templates/landing/home.html:54
-msgid "Billed, k / yr"
-msgstr "Abgerechnet, Tsd. / J."
+msgid "Billed, k€ / yr"
+msgstr "Abgerechnet, Tsd. € / Jahr"
 
 #: landing/templates/landing/home.html:54
 msgid "Finding"
 msgstr "Befund"
 
 #: landing/templates/landing/home.html:57
-msgid "Terminal licences"
-msgstr "Terminal-Lizenzen"
+msgid "Office suite licences"
+msgstr "Office-Lizenzen"
 
 #: landing/templates/landing/home.html:57
-msgid "52 seats, 38 in use"
-msgstr "52 Plätze, 38 genutzt"
+msgid "420 seats, 361 in use"
+msgstr "420 Plätze, 361 genutzt"
 
 #: landing/templates/landing/home.html:59
 #: landing/templates/landing/home.html:64
@@ -1442,13 +1755,12 @@ msgid "Unreconciled"
 msgstr "Nicht abgeglichen"
 
 #: landing/templates/landing/home.html:59
-msgid "14 dormant seats"
-msgstr "14 ungenutzte Plätze"
+msgid "59 unused seats"
+msgstr "59 ungenutzte Plätze"
 
 #: landing/templates/landing/home.html:62
-#| msgid "ICE data feeds"
-msgid "Reference data feed"
-msgstr "Referenzdaten-Feed"
+msgid "CRM platform"
+msgstr "CRM-Plattform"
 
 #: landing/templates/landing/home.html:62
 msgid "Entity A and Entity B"
@@ -1459,14 +1771,12 @@ msgid "Bought twice"
 msgstr "Doppelt gekauft"
 
 #: landing/templates/landing/home.html:67
-#| msgid "Pricing"
-msgid "Pricing feed"
-msgstr "Preisdaten-Feed"
+msgid "Market data terminals"
+msgstr "Marktdaten-Terminals"
 
 #: landing/templates/landing/home.html:67
-#| msgid "34 desks"
-msgid "3 desks"
-msgstr "3 Desks"
+msgid "12 seats, 12 in use"
+msgstr "12 Plätze, 12 genutzt"
 
 #: landing/templates/landing/home.html:69
 #: landing/templates/landing/home.html:79
@@ -1474,29 +1784,28 @@ msgid "Matched"
 msgstr "Abgeglichen"
 
 #: landing/templates/landing/home.html:72
-msgid "Index data"
-msgstr "Indexdaten"
+msgid "Mobile plans"
+msgstr "Mobilfunkverträge"
 
 #: landing/templates/landing/home.html:72
-msgid "contract 262, billed 286"
-msgstr "Vertrag 262, abgerechnet 286"
+msgid "contract 58, billed 71"
+msgstr "Vertrag 58, abgerechnet 71"
 
 #: landing/templates/landing/home.html:74
 msgid "Billed above contract"
 msgstr "Über Vertrag abgerechnet"
 
 #: landing/templates/landing/home.html:77
-msgid "Risk analytics"
-msgstr "Risikoanalyse"
+msgid "Design software"
+msgstr "Design-Software"
 
 #: landing/templates/landing/home.html:77
-#| msgid "All entities"
 msgid "2 entities"
 msgstr "2 Gesellschaften"
 
 #: landing/templates/landing/home.html:82
-msgid "News &amp; research"
-msgstr "News &amp; Research"
+msgid "Legal &amp; research databases"
+msgstr "Rechts- &amp; Recherchedatenbanken"
 
 #: landing/templates/landing/home.html:82
 msgid "renews in 41 days"
@@ -1523,12 +1832,12 @@ msgid "Sources reconciled"
 msgstr "Abgeglichene Quellen"
 
 #: landing/templates/landing/home.html:99
-msgid "Vendors per deployment"
-msgstr "Anbieter pro Einführung"
+msgid "Kinds of recurring spend"
+msgstr "Arten wiederkehrender Ausgaben"
 
 #: landing/templates/landing/home.html:100
-msgid "Desks in scope"
-msgstr "Desks im Umfang"
+msgid "Industries we work with"
+msgstr "Branchen, mit denen wir arbeiten"
 
 #: landing/templates/landing/home.html:101
 msgid "wks"
@@ -1557,7 +1866,6 @@ msgstr ""
 "wurden, übereinzustimmen. Alles Weitere folgt daraus."
 
 #: landing/templates/landing/home.html:124
-#| msgid "Contact"
 msgid "Contracts"
 msgstr "Verträge"
 
@@ -1571,6 +1879,7 @@ msgstr ""
 "erneut liest."
 
 #: landing/templates/landing/home.html:129
+#: landing/templates/landing/roi_calculator.html:264
 msgid "Invoices"
 msgstr "Rechnungen"
 
@@ -1582,17 +1891,14 @@ msgstr ""
 "Positionen in Anbieterformaten, die sich ohne Ankündigung ändern, von Hand "
 "in eine Tabelle auf dem Laufwerk einer einzelnen Person übertragen."
 
-#: landing/templates/landing/home.html:134
-msgid "Entitlements"
-msgstr "Berechtigungen"
-
 #: landing/templates/landing/home.html:135
 msgid ""
-"Who can open what, controlled by the vendor, exported in a format designed "
-"for their systems rather than yours."
+"Who holds which licence, controlled by each vendor's admin console, exported"
+" in a format designed for their systems rather than yours."
 msgstr ""
-"Wer was öffnen darf — vom Anbieter gesteuert und in einem Format exportiert,"
-" das für seine Systeme gemacht ist, nicht für Ihre."
+"Wer welche Lizenz hat, wird in der Verwaltungskonsole des jeweiligen "
+"Anbieters gesteuert und in einem Format exportiert, das für dessen Systeme "
+"gedacht ist, nicht für Ihre."
 
 #: landing/templates/landing/home.html:141
 msgid "one ledger"
@@ -1607,18 +1913,18 @@ msgid "Five symptoms, one root cause"
 msgstr "Fünf Symptome, eine Ursache"
 
 #: landing/templates/landing/home.html:158
-msgid "The same feed, bought twice"
-msgstr "Derselbe Feed, zweimal gekauft"
+msgid "The same product, bought twice"
+msgstr "Dasselbe Produkt, doppelt gekauft"
 
 #: landing/templates/landing/home.html:159
 msgid ""
-"Two entities licence the same data under separate paper. Nothing in either "
-"contract reveals the other exists, and both invoices look correct in "
-"isolation."
+"Two entities or teams buy the same software or data under separate "
+"contracts. Nothing in either contract reveals the other exists, and both "
+"invoices look correct in isolation."
 msgstr ""
-"Zwei Gesellschaften lizenzieren dieselben Daten über getrennte Verträge. "
-"Nichts in einem der Verträge verrät, dass der andere existiert, und beide "
-"Rechnungen sehen für sich korrekt aus."
+"Zwei Gesellschaften oder Teams kaufen dieselbe Software oder dieselben Daten"
+" über getrennte Verträge. Keiner der Verträge verrät, dass es den anderen "
+"gibt, und beide Rechnungen sehen für sich genommen korrekt aus."
 
 #: landing/templates/landing/home.html:161
 msgid "Pure duplication"
@@ -1630,20 +1936,18 @@ msgstr "Lizenzen, die niemand öffnet"
 
 #: landing/templates/landing/home.html:166
 msgid ""
-"A trader moves desks, leaves, or changes strategy. The entitlement stays "
-"live and stays billed until someone notices — usually at renewal, sometimes "
-"years later."
+"Someone changes team or leaves the company. The licence stays live and stays"
+" billed until someone notices – usually at renewal, sometimes years later."
 msgstr ""
-"Ein Händler wechselt den Desk, geht oder ändert die Strategie. Die "
-"Berechtigung bleibt aktiv und wird abgerechnet, bis es jemand bemerkt — "
-"meist bei der Verlängerung, manchmal Jahre später."
+"Jemand wechselt das Team oder verlässt das Unternehmen. Die Lizenz bleibt "
+"aktiv und wird weiter abgerechnet, bis es jemandem auffällt – meist bei der "
+"Verlängerung, manchmal erst Jahre später."
 
 #: landing/templates/landing/home.html:168
 msgid "Silent recurring cost"
 msgstr "Stille wiederkehrende Kosten"
 
 #: landing/templates/landing/home.html:172
-#| msgid "In negotiation"
 msgid "Renewals negotiated blind"
 msgstr "Verlängerungen im Blindflug"
 
@@ -1667,11 +1971,11 @@ msgstr "Audit von Hand beantwortet"
 
 #: landing/templates/landing/home.html:180
 msgid ""
-"Every entitlement question becomes a week of manual work across desks, "
-"procurement and finance — repeated in full the next time it is asked."
+"Every licence audit becomes a week of manual work across teams, procurement "
+"and finance – repeated in full the next time it is asked."
 msgstr ""
-"Jede Frage zu Berechtigungen wird zu einer Woche Handarbeit zwischen Desks, "
-"Einkauf und Finanzen — und beim nächsten Mal komplett wiederholt."
+"Jedes Lizenzaudit wird zu einer Woche Handarbeit für Fachbereiche, Einkauf "
+"und Finanzen – und muss beim nächsten Mal komplett wiederholt werden."
 
 #: landing/templates/landing/home.html:182
 msgid "Recurring effort"
@@ -1683,12 +1987,13 @@ msgstr "Keine Erklärung für den Vorstand"
 
 #: landing/templates/landing/home.html:187
 msgid ""
-"Spend grows, and the available explanation is that data got more expensive. "
-"Nobody can show what was added, by whom, or whether it is still used."
+"Spend grows, and the available explanation is that software got more "
+"expensive. Nobody can show what was added, by whom, or whether it is still "
+"used."
 msgstr ""
-"Die Kosten steigen, und die einzige Erklärung ist, dass Daten teurer "
-"geworden sind. Niemand kann zeigen, was hinzukam, von wem und ob es noch "
-"genutzt wird."
+"Die Ausgaben steigen, und die einzige Erklärung lautet, dass Software teurer"
+" geworden ist. Niemand kann zeigen, was hinzugekommen ist, von wem und ob es"
+" noch genutzt wird."
 
 #: landing/templates/landing/home.html:189
 msgid "Unexplained growth"
@@ -1701,12 +2006,12 @@ msgstr "Erfassen, zuordnen, handeln — in dieser Reihenfolge"
 #: landing/templates/landing/home.html:202
 msgid ""
 "Savings come last on purpose. You cannot renegotiate a contract you cannot "
-"trace to a person, and you cannot cut a licence without knowing whose screen"
-" goes dark."
+"trace to a person, and you cannot cut a licence without knowing who loses "
+"access."
 msgstr ""
-"Einsparungen kommen bewusst zuletzt. Sie können keinen Vertrag neu "
-"verhandeln, den Sie keiner Person zuordnen können, und keine Lizenz "
-"kündigen, ohne zu wissen, wessen Bildschirm dunkel wird."
+"Einsparungen kommen bewusst zuletzt. Sie können keinen Vertrag "
+"nachverhandeln, den Sie keiner Person zuordnen können, und keine Lizenz "
+"kündigen, ohne zu wissen, wer den Zugriff verliert."
 
 #: landing/templates/landing/home.html:211
 #: landing/templates/landing/how_it_works.html:26
@@ -1715,18 +2020,13 @@ msgstr "Stufe 01"
 
 #: landing/templates/landing/home.html:212
 #: landing/templates/landing/how_it_works.html:27
-#| msgid "1. Ingest"
 msgid "Ingest"
 msgstr "Erfassen"
 
 #: landing/templates/landing/home.html:213
-#: landing/templates/landing/how_it_works.html:28
-#| msgid "Contracts, invoices & entitlement files"
-msgid ""
-"Contracts, invoices and entitlement files, in whatever shape they arrive."
+msgid "Contracts, invoices and user lists, in whatever shape they arrive."
 msgstr ""
-"Verträge, Rechnungen und Berechtigungsdateien, in welcher Form auch immer "
-"sie ankommen."
+"Verträge, Rechnungen und Nutzerlisten, in welcher Form sie auch ankommen."
 
 #: landing/templates/landing/home.html:215
 #: landing/templates/landing/how_it_works.html:31
@@ -1734,8 +2034,9 @@ msgid "Vendor exports, internal feeds, APIs and SFTP drops"
 msgstr "Anbieterexporte, interne Feeds, APIs und SFTP"
 
 #: landing/templates/landing/home.html:216
-msgid "Entities, desks and cost centres normalised to one model"
-msgstr "Gesellschaften, Desks und Kostenstellen in einem Modell normalisiert"
+msgid "Entities, departments and cost centres normalised to one model"
+msgstr ""
+"Gesellschaften, Abteilungen und Kostenstellen in einem einheitlichen Modell"
 
 #: landing/templates/landing/home.html:217
 #: landing/templates/landing/how_it_works.html:33
@@ -1753,13 +2054,14 @@ msgid "Map"
 msgstr "Zuordnen"
 
 #: landing/templates/landing/home.html:223
-msgid "From a clause in a contract to the person who opens the terminal."
-msgstr "Von der Vertragsklausel bis zur Person, die das Terminal öffnet."
+msgid "From a clause in a contract to the person who uses the licence."
+msgstr "Von der Vertragsklausel bis zur Person, die die Lizenz nutzt."
 
 #: landing/templates/landing/home.html:225
-#: landing/templates/landing/how_it_works.html:42
-msgid "Every line of spend tied to a desk, team and function"
-msgstr "Jede Kostenzeile einem Desk, Team und einer Funktion zugeordnet"
+msgid "Every line of spend tied to a department, team and person"
+msgstr ""
+"Jede Ausgabenposition einer Abteilung, einem Team und einer Person "
+"zugeordnet"
 
 #: landing/templates/landing/home.html:226
 msgid "Overlaps and dormant licences surfaced with evidence"
@@ -1789,9 +2091,10 @@ msgid "Negotiation packs built from your own usage data"
 msgstr "Verhandlungsunterlagen aus Ihren eigenen Nutzungsdaten"
 
 #: landing/templates/landing/home.html:236
-msgid "One view trading, finance and the board all accept"
+msgid "One view the business, finance and the board all accept"
 msgstr ""
-"Eine Sicht, die Handel, Finanzen und Vorstand gleichermaßen akzeptieren"
+"Eine Sicht, die Fachbereich, Finanzen und Aufsichtsrat gleichermaßen "
+"akzeptieren"
 
 #: landing/templates/landing/home.html:237
 msgid "Regulatory and audit reporting without a rebuild"
@@ -1807,19 +2110,18 @@ msgstr "Ein Cockpit statt elf Tabellen."
 
 #: landing/templates/landing/home.html:256
 msgid ""
-"Contracts, invoices and entitlements stay in sync in one place, rather than "
+"Contracts, invoices and licences stay in sync in one place, rather than "
 "being reassembled by hand each quarter by whoever has the most recent "
 "export."
 msgstr ""
-"Verträge, Rechnungen und Berechtigungen bleiben an einem Ort synchron, statt"
-" jedes Quartal von Hand von demjenigen zusammengesetzt zu werden, der den "
-"neuesten Export hat."
+"Verträge, Rechnungen und Lizenzen bleiben an einem Ort synchron, statt jedes"
+" Quartal von demjenigen mit dem neuesten Export von Hand neu zusammengesetzt"
+" zu werden."
 
 #: landing/templates/landing/home.html:264
-#| msgid ""
-#| "Contract-level view of spend by vendor, entity, desk and user."
-msgid "Spend and usage by vendor, entity, desk and user"
-msgstr "Kosten und Nutzung nach Anbieter, Gesellschaft, Desk und Nutzer"
+msgid "Spend and usage by vendor, entity, department and user"
+msgstr ""
+"Ausgaben und Nutzung nach Anbieter, Gesellschaft, Abteilung und Nutzer"
 
 #: landing/templates/landing/home.html:265
 msgid "Dormant licence and duplicate coverage exposure, quantified"
@@ -1831,108 +2133,130 @@ msgid "Renewals surfaced ahead of the notice window"
 msgstr "Verlängerungen vor Ablauf der Kündigungsfrist angezeigt"
 
 #: landing/templates/landing/home.html:267
-#| msgid "Dashboards for trading desks, finance and procurement."
-msgid "Exports for trading, finance, procurement and audit"
-msgstr "Exporte für Handel, Finanzen, Einkauf und Audit"
+msgid "Excel exports for finance, procurement and audit"
+msgstr "Excel-Exporte für Finanzen, Einkauf und Prüfung"
 
 #: landing/templates/landing/home.html:284
-msgid "One dataset, three conversations that rarely agree."
-msgstr "Ein Datensatz, drei Gespräche, die selten übereinstimmen."
+msgid "Any company that pays for licences it cannot see."
+msgstr "Jedes Unternehmen, das für Lizenzen bezahlt, die es nicht sieht."
 
 #: landing/templates/landing/home.html:286
 msgid ""
-"Trading fears losing a feed mid-quarter. Finance needs the spend to "
-"reconcile. The board wants to know it is controlled. Arguments happen "
-"because each side arrives with different numbers."
+"The vendors differ by industry. The leak is the same: licences, seats and "
+"subscriptions that nobody checks against who still uses them."
 msgstr ""
-"Der Handel fürchtet, mitten im Quartal einen Feed zu verlieren. Die Finanzen"
-" brauchen abgeglichene Kosten. Der Vorstand will wissen, dass alles unter "
-"Kontrolle ist. Streit entsteht, weil jede Seite mit anderen Zahlen kommt."
+"Die Anbieter unterscheiden sich je nach Branche. Das Leck ist dasselbe: "
+"Lizenzen, Plätze und Abonnements, die niemand mit den tatsächlichen Nutzern "
+"abgleicht."
+
+#: landing/templates/landing/home.html:294
+#: landing/templates/landing/industries.html:77
+msgid "Energy"
+msgstr "Energie"
+
+#: landing/templates/landing/home.html:295
+#: landing/templates/landing/industries.html:78
+msgid "Energy &amp; commodity trading"
+msgstr "Energie- &amp; Rohstoffhandel"
 
 #: landing/templates/landing/home.html:296
-#| msgid "Desk"
-msgid "Desks"
-msgstr "Desks"
+msgid "Terminals, price reporting, exchange fees and monthly declarations."
+msgstr "Terminals, Preisberichte, Börsengebühren und monatliche Meldungen."
 
-#: landing/templates/landing/home.html:297
-#| msgid "Trading & dealing desks"
-msgid "Trading &amp; dealing"
-msgstr "Handel &amp; Dealing"
+#: landing/templates/landing/home.html:299
+#: landing/templates/landing/industries.html:98
+msgid "Financial services"
+msgstr "Finanzdienstleistungen"
 
 #: landing/templates/landing/home.html:300
-#| msgid ""
-#| "Single view of all market data feeds per desk, trader and strategy."
-msgid "Every feed per desk, trader and strategy"
-msgstr "Jeder Feed nach Desk, Händler und Strategie"
+#: landing/templates/landing/industries.html:99
+msgid "Banks, insurers &amp; investment firms"
+msgstr "Banken, Versicherer &amp; Investmentgesellschaften"
 
 #: landing/templates/landing/home.html:301
-msgid "Overlaps flagged before renewal"
-msgstr "Überschneidungen vor der Verlängerung markiert"
+msgid "Market data, ratings, research and core software seats."
+msgstr "Marktdaten, Ratings, Research und Lizenzen für Kernsoftware."
 
-#: landing/templates/landing/home.html:302
-msgid "Evidence ready for audit and regulators"
-msgstr "Belege bereit für Audit und Aufsicht"
+#: landing/templates/landing/home.html:304
+#: landing/templates/landing/industries.html:119
+msgid "Technology"
+msgstr "Technologie"
+
+#: landing/templates/landing/home.html:305
+#: landing/templates/landing/industries.html:120
+msgid "IT, software &amp; outsourcing companies"
+msgstr "IT-, Software- &amp; Outsourcing-Unternehmen"
 
 #: landing/templates/landing/home.html:306
-#| msgid "CFO & finance"
-msgid "Finance"
-msgstr "Finanzen"
+msgid ""
+"Dozens of per-seat tools for every engineer, with constant joiners and "
+"leavers."
+msgstr ""
+"Dutzende Tools pro Platz für jeden Entwickler, mit ständigen Zu- und "
+"Abgängen."
 
-#: landing/templates/landing/home.html:308
-#| msgid "Turn opaque spend into a managed asset class."
-msgid "An opaque line becomes a managed asset."
-msgstr "Ein intransparenter Posten wird zum gesteuerten Asset."
+#: landing/templates/landing/home.html:309
+#: landing/templates/landing/industries.html:140
+msgid "Industry"
+msgstr "Industrie"
 
 #: landing/templates/landing/home.html:310
-#| msgid "Normalised mapping by vendor, desk, user and entity."
-msgid "Spend by vendor, desk, user and entity"
-msgstr "Kosten nach Anbieter, Desk, Nutzer und Gesellschaft"
+#: landing/templates/landing/industries.html:141
+msgid "Manufacturing, logistics &amp; retail groups"
+msgstr "Fertigungs-, Logistik- &amp; Handelsgruppen"
 
 #: landing/templates/landing/home.html:311
-#| msgid ""
-#| "Usage & entitlement analytics to support renewals and re-pricing."
-msgid "Usage analytics that support repricing"
-msgstr "Nutzungsanalysen als Basis für Neuverhandlungen"
+msgid "ERP and CRM seats, mobile plans, several entities buying separately."
+msgstr ""
+"ERP- und CRM-Plätze, Mobilfunkverträge, mehrere Gesellschaften, die getrennt"
+" einkaufen."
 
-#: landing/templates/landing/home.html:312
-msgid "A cost narrative that survives challenge"
-msgstr "Eine Kostenerklärung, die Prüfungen standhält"
+#: landing/templates/landing/home.html:314
+#: landing/templates/landing/industries.html:161
+msgid "Services"
+msgstr "Dienstleistungen"
+
+#: landing/templates/landing/home.html:315
+#: landing/templates/landing/industries.html:162
+msgid "Law, audit &amp; consulting firms"
+msgstr "Kanzleien, Wirtschaftsprüfung &amp; Beratung"
 
 #: landing/templates/landing/home.html:316
-msgid "Board"
-msgstr "Vorstand"
+msgid "Legal and research databases, document tools, office software."
+msgstr "Rechts- und Recherchedatenbanken, Dokumenten-Tools, Office-Software."
 
-#: landing/templates/landing/home.html:318
-msgid "Control you can demonstrate, not assert."
-msgstr "Kontrolle, die Sie nachweisen statt behaupten können."
+#: landing/templates/landing/home.html:319
+#: landing/templates/landing/industries.html:182
+msgid "Institutions"
+msgstr "Institutionen"
 
 #: landing/templates/landing/home.html:320
-msgid "Evidence that data spend is governed"
-msgstr "Nachweis, dass Datenkosten gesteuert werden"
+#: landing/templates/landing/industries.html:183
+msgid "Universities, hospitals &amp; healthcare groups"
+msgstr "Universitäten, Kliniken &amp; Gesundheitsgruppen"
 
 #: landing/templates/landing/home.html:321
-#| msgid ""
-#| "Governance trail from contracts through to desks and entities."
-msgid "Traceability from contract to desk"
-msgstr "Nachvollziehbarkeit vom Vertrag bis zum Desk"
+msgid "Databases and specialist software bought department by department."
+msgstr "Datenbanken und Spezialsoftware, Abteilung für Abteilung eingekauft."
 
-#: landing/templates/landing/home.html:322
-#| msgid "Scalable operating model that won’t break as volumes grow."
-msgid "An operating model that holds as you grow"
-msgstr "Ein Betriebsmodell, das mit Ihrem Wachstum trägt"
+#: landing/templates/landing/home.html:325
+msgid "Looking at it by role?"
+msgstr "Lieber nach Rolle?"
 
-#: landing/templates/landing/home.html:332
-msgid "Start with two vendors and one argument."
-msgstr "Beginnen Sie mit zwei Anbietern und einer Streitfrage."
+#: landing/templates/landing/home.html:335
+msgid "Start with your three largest vendors."
+msgstr "Beginnen Sie mit Ihren drei größten Anbietern."
 
-#: landing/templates/landing/home.html:334
+#: landing/templates/landing/home.html:337
 msgid ""
-"Tell us which vendor causes the most internal disagreement. We come back "
-"with a savings range and a way to phase the work around your teams."
+"Send us the contracts, last invoices and user lists for your three largest "
+"vendors. Within six weeks, for a fixed fee, we come back with a savings "
+"range and a way to phase the work around your teams."
 msgstr ""
-"Sagen Sie uns, welcher Anbieter intern die meisten Diskussionen auslöst. Wir"
-" melden uns mit einer Einsparspanne und einem Weg, die Arbeit schrittweise "
-"um Ihre Teams herum zu organisieren."
+"Senden Sie uns die Verträge, die letzten Rechnungen und die Nutzerlisten "
+"Ihrer drei größten Anbieter. Innerhalb von sechs Wochen erhalten Sie zum "
+"Festpreis eine Einsparspanne und einen Vorschlag, wie die Arbeit mit Ihren "
+"Teams gestaffelt werden kann."
 
 #: landing/templates/landing/how_it_works.html:4
 msgid "How it works · DataNaut"
@@ -1956,8 +2280,14 @@ msgstr ""
 "neu verhandeln, den Sie keiner Person zuordnen können, und keine Lizenz "
 "kündigen, ohne zu wissen, wessen Bildschirm dunkel wird."
 
+#: landing/templates/landing/how_it_works.html:28
+msgid ""
+"Contracts, invoices and entitlement files, in whatever shape they arrive."
+msgstr ""
+"Verträge, Rechnungen und Berechtigungsdateien, in welcher Form auch immer "
+"sie ankommen."
+
 #: landing/templates/landing/how_it_works.html:30
-#| msgid "Total market data & tech spend"
 msgid "Core market data and technology vendors"
 msgstr "Zentrale Marktdaten- und Technologieanbieter"
 
@@ -1966,12 +2296,10 @@ msgid "PDFs, CSVs and spreadsheets, parsed rather than retyped"
 msgstr "PDFs, CSVs und Tabellen — ausgelesen statt abgetippt"
 
 #: landing/templates/landing/how_it_works.html:38
-#| msgid "2. Normalise"
 msgid "Normalise"
 msgstr "Normalisieren"
 
 #: landing/templates/landing/how_it_works.html:39
-#| msgid "Normalised mapping by vendor, desk, user and entity."
 msgid "One cost and usage model, by vendor, desk, user and legal entity."
 msgstr ""
 "Ein Kosten- und Nutzungsmodell nach Anbieter, Desk, Nutzer und Gesellschaft."
@@ -1980,12 +2308,15 @@ msgstr ""
 msgid "Entities, desks and cost centres mapped to a common structure"
 msgstr "Gesellschaften, Desks und Kostenstellen in einer gemeinsamen Struktur"
 
+#: landing/templates/landing/how_it_works.html:42
+msgid "Every line of spend tied to a desk, team and function"
+msgstr "Jede Kostenzeile einem Desk, Team und einer Funktion zugeordnet"
+
 #: landing/templates/landing/how_it_works.html:43
 msgid "Currencies and billing periods reconciled to one basis"
 msgstr "Währungen und Abrechnungszeiträume auf eine Basis gebracht"
 
 #: landing/templates/landing/how_it_works.html:49
-#| msgid "3. Optimise"
 msgid "Optimise"
 msgstr "Optimieren"
 
@@ -2065,7 +2396,6 @@ msgstr ""
 "schließt, nicht danach."
 
 #: landing/templates/landing/how_it_works.html:95
-#| msgid "Renewal control"
 msgid "Renewal calendar"
 msgstr "Verlängerungskalender"
 
@@ -2121,11 +2451,11 @@ msgstr "Erfassen und normalisieren"
 
 #: landing/templates/landing/how_it_works.html:126
 msgid ""
-"Selected contracts, invoices and entitlement files loaded and mapped to your"
-" entity and desk structure."
+"Contracts, invoices and user lists of your three largest vendors, mapped to "
+"your legal entities and departments."
 msgstr ""
-"Ausgewählte Verträge, Rechnungen und Berechtigungsdateien geladen und Ihrer "
-"Gesellschafts- und Desk-Struktur zugeordnet."
+"Verträge, Rechnungen und Nutzerlisten Ihrer drei größten Anbieter, Ihren "
+"Gesellschaften und Abteilungen zugeordnet."
 
 #: landing/templates/landing/how_it_works.html:129
 msgid "Weeks 3–4"
@@ -2186,12 +2516,12 @@ msgid "Twelve months of invoices, in any format"
 msgstr "Zwölf Monate Rechnungen, in beliebigem Format"
 
 #: landing/templates/landing/how_it_works.html:152
-msgid "A current entitlement export from each vendor"
-msgstr "Ein aktueller Berechtigungsexport jedes Anbieters"
+msgid "A current user list or usage export from each vendor"
+msgstr "Eine aktuelle Nutzerliste oder ein Nutzungsexport jedes Anbieters"
 
 #: landing/templates/landing/how_it_works.html:153
-msgid "Your desk and legal entity structure"
-msgstr "Ihre Desk- und Gesellschaftsstruktur"
+msgid "Your department and legal entity structure"
+msgstr "Ihre Abteilungs- und Gesellschaftsstruktur"
 
 #: landing/templates/landing/how_it_works.html:154
 msgid "An hour with someone who knows the history"
@@ -2211,11 +2541,12 @@ msgstr "Was wir nicht tun"
 
 #: landing/templates/landing/how_it_works.html:166
 msgid ""
-"We are not a market data vendor or reseller, and we have no commercial "
-"relationship with the vendors whose contracts we help you analyse."
+"We are not a software or data vendor or a reseller, and we have no "
+"commercial relationship with the vendors whose contracts we help you "
+"analyse."
 msgstr ""
-"Wir sind kein Marktdatenanbieter oder Wiederverkäufer und haben keine "
-"Geschäftsbeziehung zu den Anbietern, deren Verträge wir mit Ihnen "
+"Wir sind weder Software- oder Datenanbieter noch Wiederverkäufer und haben "
+"keine Geschäftsbeziehung zu den Anbietern, deren Verträge wir mit Ihnen "
 "analysieren."
 
 #: landing/templates/landing/how_it_works.html:169
@@ -2227,20 +2558,316 @@ msgstr ""
 "in dem wir davon profitieren, dass Sie mehr kaufen."
 
 #: landing/templates/landing/how_it_works.html:181
-#| msgid "Start with a Data Cost Assessment"
-msgid "Start with a data cost assessment"
-msgstr "Mit einem Datenkosten-Assessment beginnen"
+msgid "Start with a cost assessment"
+msgstr "Mit einer Kostenanalyse beginnen"
 
 #: landing/templates/landing/how_it_works.html:183
-#| msgid ""
-#| "Firms that want to validate savings potential before committing to a "
-#| "platform."
 msgid ""
-"Two vendors, a handful of desks, a fixed scope. You get a quantified savings"
-" range before committing to a platform."
+"Your three largest vendors, six weeks, a fixed fee. You get a quantified "
+"savings range before committing to a platform."
 msgstr ""
-"Zwei Anbieter, eine Handvoll Desks, fester Umfang. Sie erhalten eine "
-"quantifizierte Einsparspanne, bevor Sie sich auf eine Plattform festlegen."
+"Ihre drei größten Anbieter, sechs Wochen, ein Festpreis. Sie erhalten eine "
+"bezifferte Einsparspanne, bevor Sie sich für eine Plattform entscheiden."
+
+#: landing/templates/landing/industries.html:4
+msgid "Industries · DataNaut"
+msgstr "Branchen · DataNaut"
+
+#: landing/templates/landing/industries.html:5
+msgid ""
+"DataNaut controls recurring vendor spend – software licences, market data, "
+"information services, mobile plans and subscriptions – for energy traders, "
+"banks, insurers, IT companies, manufacturers, professional services firms "
+"and universities."
+msgstr ""
+"DataNaut kontrolliert wiederkehrende Anbieterkosten – Softwarelizenzen, "
+"Marktdaten, Informationsdienste, Mobilfunkverträge und Abonnements – für "
+"Energiehändler, Banken, Versicherer, IT-Unternehmen, Hersteller, "
+"Beratungsunternehmen und Universitäten."
+
+#: landing/templates/landing/industries.html:12
+msgid "Every company pays for licences. Few know who uses them."
+msgstr "Jedes Unternehmen bezahlt Lizenzen. Nur wenige wissen, wer sie nutzt."
+
+#: landing/templates/landing/industries.html:14
+msgid ""
+"Software seats, data subscriptions, research, mobile plans: recurring costs "
+"that grow every year, sit in many contracts and are rarely checked against "
+"who actually uses them. DataNaut puts them in one ledger, whatever your "
+"industry."
+msgstr ""
+"Softwareplätze, Datenabonnements, Research, Mobilfunkverträge: "
+"wiederkehrende Kosten, die jedes Jahr steigen, auf viele Verträge verteilt "
+"sind und selten mit den tatsächlichen Nutzern abgeglichen werden. DataNaut "
+"führt sie in einem Verzeichnis zusammen, unabhängig von Ihrer Branche."
+
+#: landing/templates/landing/industries.html:31
+msgid "What we cover"
+msgstr "Was wir abdecken"
+
+#: landing/templates/landing/industries.html:32
+msgid "Four kinds of recurring spend, one method."
+msgstr "Vier Arten wiederkehrender Ausgaben, eine Methode."
+
+#: landing/templates/landing/industries.html:34
+msgid ""
+"The vendor changes, the problem does not: a contract, an invoice and a list "
+"of people with access that nobody keeps in sync."
+msgstr ""
+"Der Anbieter wechselt, das Problem bleibt: ein Vertrag, eine Rechnung und "
+"eine Liste der Personen mit Zugriff, die niemand abgleicht."
+
+#: landing/templates/landing/industries.html:43
+msgid "Software &amp; SaaS licences"
+msgstr "Software- &amp; SaaS-Lizenzen"
+
+#: landing/templates/landing/industries.html:44
+msgid ""
+"Microsoft 365, Adobe, Salesforce, Atlassian, ERP and CRM seats – paid per "
+"person, renewed every year."
+msgstr ""
+"Microsoft 365, Adobe, Salesforce, Atlassian, ERP- und CRM-Plätze – pro "
+"Person bezahlt, jedes Jahr verlängert."
+
+#: landing/templates/landing/industries.html:48
+msgid "Market data &amp; information"
+msgstr "Marktdaten &amp; Informationen"
+
+#: landing/templates/landing/industries.html:49
+msgid ""
+"Terminals, data feeds, price reporting, ratings, legal and research "
+"databases."
+msgstr ""
+"Terminals, Datenfeeds, Preisberichte, Ratings, Rechts- und "
+"Recherchedatenbanken."
+
+#: landing/templates/landing/industries.html:53
+msgid "Mobile &amp; telecom plans"
+msgstr "Mobilfunk- &amp; Telekom-Verträge"
+
+#: landing/templates/landing/industries.html:54
+msgid ""
+"Company phones and data plans per employee, checked against the contract and"
+" the people still with you."
+msgstr ""
+"Firmenhandys und Datentarife pro Mitarbeitendem, abgeglichen mit dem Vertrag"
+" und den Personen, die noch bei Ihnen sind."
+
+#: landing/templates/landing/industries.html:58
+msgid "Subscriptions &amp; cloud"
+msgstr "Abonnements &amp; Cloud"
+
+#: landing/templates/landing/industries.html:59
+msgid ""
+"Company-wide subscriptions, hosting and cloud services with renewal dates "
+"and notice periods."
+msgstr ""
+"Unternehmensweite Abonnements, Hosting und Cloud-Dienste mit "
+"Verlängerungsterminen und Kündigungsfristen."
+
+#: landing/templates/landing/industries.html:70
+msgid "Where the money usually leaks"
+msgstr "Wo das Geld meist verloren geht"
+
+#: landing/templates/landing/industries.html:71
+msgid "Typical findings by industry. Your assessment shows your own numbers."
+msgstr ""
+"Typische Befunde nach Branche. Ihre Analyse zeigt Ihre eigenen Zahlen."
+
+#: landing/templates/landing/industries.html:82
+#: landing/templates/landing/industries.html:103
+#: landing/templates/landing/industries.html:124
+#: landing/templates/landing/industries.html:145
+#: landing/templates/landing/industries.html:166
+#: landing/templates/landing/industries.html:187
+msgid "What you pay for"
+msgstr "Wofür Sie bezahlen"
+
+#: landing/templates/landing/industries.html:83
+msgid ""
+"Trading terminals, price reporting agencies, weather and fundamentals data, "
+"exchange data fees, plus the software every office runs on."
+msgstr ""
+"Handelsterminals, Preisagenturen, Wetter- und Fundamentaldaten, "
+"Börsendatengebühren sowie die Software, die jedes Büro nutzt."
+
+#: landing/templates/landing/industries.html:86
+#: landing/templates/landing/industries.html:107
+#: landing/templates/landing/industries.html:128
+#: landing/templates/landing/industries.html:149
+#: landing/templates/landing/industries.html:170
+#: landing/templates/landing/industries.html:191
+msgid "What we typically find"
+msgstr "Was wir typischerweise finden"
+
+#: landing/templates/landing/industries.html:88
+msgid "Terminals kept for traders who changed desk or left"
+msgstr ""
+"Terminals für Händler, die den Tisch gewechselt oder das Unternehmen "
+"verlassen haben"
+
+#: landing/templates/landing/industries.html:89
+msgid "The same price report bought by two entities"
+msgstr "Derselbe Preisbericht, von zwei Gesellschaften gekauft"
+
+#: landing/templates/landing/industries.html:90
+msgid ""
+"Monthly exchange declarations rebuilt by hand – DataNaut prepares them from "
+"your user list"
+msgstr ""
+"Monatliche Börsenmeldungen, von Hand neu erstellt – DataNaut erstellt sie "
+"aus Ihrer Nutzerliste"
+
+#: landing/templates/landing/industries.html:104
+msgid ""
+"Market and reference data, index licences, ratings, research, core banking "
+"and insurance software seats."
+msgstr ""
+"Markt- und Referenzdaten, Indexlizenzen, Ratings, Research, Lizenzen für "
+"Kernbank- und Versicherungssoftware."
+
+#: landing/templates/landing/industries.html:109
+msgid "Invoices above the contracted price, unnoticed for quarters"
+msgstr "Rechnungen über dem vereinbarten Preis, quartalelang unbemerkt"
+
+#: landing/templates/landing/industries.html:110
+msgid "Renewals that rolled over because the notice date was missed"
+msgstr "Automatische Verlängerungen, weil die Kündigungsfrist verpasst wurde"
+
+#: landing/templates/landing/industries.html:111
+msgid "Audit questions answered by a week of manual work"
+msgstr "Prüfungsfragen, beantwortet mit einer Woche Handarbeit"
+
+#: landing/templates/landing/industries.html:125
+msgid ""
+"Dozens of per-seat tools for every engineer: office suite, code hosting, "
+"IDEs, design, chat, video, cloud accounts."
+msgstr ""
+"Dutzende Tools pro Platz für jeden Entwickler: Office-Paket, Code-Hosting, "
+"IDEs, Design, Chat, Video, Cloud-Konten."
+
+#: landing/templates/landing/industries.html:130
+msgid "Seats still paid for people who left months ago"
+msgstr ""
+"Plätze, die noch für Personen bezahlt werden, die vor Monaten gegangen sind"
+
+#: landing/templates/landing/industries.html:131
+msgid "Three tools doing the same job in three teams"
+msgstr "Drei Tools für dieselbe Aufgabe in drei Teams"
+
+#: landing/templates/landing/industries.html:132
+msgid "Project licences that outlived the project"
+msgstr "Projektlizenzen, die das Projekt überdauert haben"
+
+#: landing/templates/landing/industries.html:146
+msgid ""
+"ERP and CRM seats, design and engineering software, mobile plans for field "
+"staff, several legal entities buying separately."
+msgstr ""
+"ERP- und CRM-Plätze, Design- und Engineering-Software, Mobilfunkverträge für"
+" den Außendienst, mehrere Gesellschaften, die getrennt einkaufen."
+
+#: landing/templates/landing/industries.html:151
+msgid ""
+"The same software bought by each company in the group at different prices"
+msgstr ""
+"Dieselbe Software, von jeder Konzerngesellschaft zu unterschiedlichen "
+"Preisen gekauft"
+
+#: landing/templates/landing/industries.html:152
+msgid "Mobile plans without a current employee"
+msgstr "Mobilfunkverträge ohne aktuellen Mitarbeitenden"
+
+#: landing/templates/landing/industries.html:153
+msgid "No view of cost per department or site"
+msgstr "Kein Überblick über Kosten pro Abteilung oder Standort"
+
+#: landing/templates/landing/industries.html:167
+msgid ""
+"Legal and regulatory databases, research subscriptions, document and "
+"e-signature tools, office software."
+msgstr ""
+"Rechts- und Regulierungsdatenbanken, Research-Abonnements, Dokumenten- und "
+"E-Signatur-Tools, Office-Software."
+
+#: landing/templates/landing/industries.html:172
+msgid "Database logins shared or left unused"
+msgstr "Geteilte oder ungenutzte Datenbankzugänge"
+
+#: landing/templates/landing/industries.html:173
+msgid "Subscriptions that cannot be charged back to clients or practices"
+msgstr ""
+"Abonnements, die nicht an Mandanten oder Bereiche weiterbelastet werden "
+"können"
+
+#: landing/templates/landing/industries.html:174
+msgid "Auto-renewals nobody decided on"
+msgstr "Automatische Verlängerungen, über die niemand entschieden hat"
+
+#: landing/templates/landing/industries.html:188
+msgid ""
+"Scientific and medical databases, specialist software, office licences and "
+"mobile plans across many departments."
+msgstr ""
+"Wissenschaftliche und medizinische Datenbanken, Spezialsoftware, Office-"
+"Lizenzen und Mobilfunkverträge über viele Abteilungen hinweg."
+
+#: landing/templates/landing/industries.html:193
+msgid "Licences bought per department with no central list"
+msgstr "Lizenzen, pro Abteilung gekauft, ohne zentrale Liste"
+
+#: landing/templates/landing/industries.html:194
+msgid "Contract end dates and notice periods tracked nowhere"
+msgstr "Vertragsenden und Kündigungsfristen, nirgends erfasst"
+
+#: landing/templates/landing/industries.html:195
+msgid "Costs that cannot be traced to a department budget"
+msgstr "Kosten, die keinem Abteilungsbudget zugeordnet werden können"
+
+#: landing/templates/landing/industries.html:208
+msgid "The same platform"
+msgstr "Dieselbe Plattform"
+
+#: landing/templates/landing/industries.html:209
+msgid "What every client gets"
+msgstr "Was jeder Kunde erhält"
+
+#: landing/templates/landing/industries.html:213
+msgid "One ledger"
+msgstr "Ein Verzeichnis"
+
+#: landing/templates/landing/industries.html:214
+msgid ""
+"Vendors, contracts, invoices and the people holding each licence – in one "
+"place, per legal entity and department."
+msgstr ""
+"Anbieter, Verträge, Rechnungen und die Inhaber jeder Lizenz – an einem Ort, "
+"pro Gesellschaft und Abteilung."
+
+#: landing/templates/landing/industries.html:217
+msgid "Unused licences, priced"
+msgstr "Ungenutzte Lizenzen, mit Preis"
+
+#: landing/templates/landing/industries.html:218
+msgid ""
+"Upload the vendor's usage export (for example Microsoft 365 or a terminal "
+"vendor's report) and see every unused seat with its annual cost in EUR."
+msgstr ""
+"Laden Sie den Nutzungsexport des Anbieters hoch (zum Beispiel Microsoft 365 "
+"oder den Bericht eines Terminal-Anbieters) und sehen Sie jeden ungenutzten "
+"Platz mit seinen jährlichen Kosten in EUR."
+
+#: landing/templates/landing/industries.html:221
+msgid "Control going forward"
+msgstr "Kontrolle für die Zukunft"
+
+#: landing/templates/landing/industries.html:222
+msgid ""
+"Access requests approved by the line manager, renewal reminders before the "
+"notice date, cost allocation by department for finance."
+msgstr ""
+"Zugriffsanfragen, von der Führungskraft genehmigt, Erinnerungen vor der "
+"Kündigungsfrist, Kostenverteilung nach Abteilung für die Finanzabteilung."
 
 #: landing/templates/landing/pricing.html:4
 msgid "Pricing · DataNaut"
@@ -2252,67 +2879,54 @@ msgstr "Preis nach Struktur, nicht nach Ausgaben"
 
 #: landing/templates/landing/pricing.html:13
 msgid ""
-"Entities, desks and vendors in scope. The cost stays predictable as the "
-"savings grow, and we are not quietly incentivised to leave money on the "
+"Legal entities, vendors and users in scope. The cost stays predictable as "
+"the savings grow, and we are not quietly incentivised to leave money on the "
 "table."
 msgstr ""
-"Gesellschaften, Desks und Anbieter im Umfang. Die Kosten bleiben planbar, "
+"Gesellschaften, Anbieter und Nutzer im Umfang. Die Kosten bleiben planbar, "
 "während die Einsparungen wachsen, und wir haben keinen versteckten Anreiz, "
-"Geld liegen zu lassen."
+"Geld auf dem Tisch liegen zu lassen."
 
 #: landing/templates/landing/pricing.html:26
 msgid "Pilot"
 msgstr "Pilot"
 
 #: landing/templates/landing/pricing.html:27
-#| msgid "Data Cost Assessment"
-msgid "Data cost assessment"
-msgstr "Datenkosten-Assessment"
+msgid "Cost assessment"
+msgstr "Kostenanalyse"
 
 #: landing/templates/landing/pricing.html:29
-#| msgid ""
-#| "4–6 weeks, focused on a subset of your market data / technology stack."
-msgid ""
-"Four to six weeks, focused on a subset of your market data and technology "
-"stack."
-msgstr ""
-"Vier bis sechs Wochen, fokussiert auf einen Teil Ihrer Marktdaten und "
-"Technologie."
+msgid "Six weeks, focused on your three largest vendors."
+msgstr "Sechs Wochen, konzentriert auf Ihre drei größten Anbieter."
 
 #: landing/templates/landing/pricing.html:31
 msgid "Fixed fee"
 msgstr "Festpreis"
 
 #: landing/templates/landing/pricing.html:31
-msgid "quoted on scope"
-msgstr "nach Umfang angeboten"
+msgid "agreed before we start"
+msgstr "vor Beginn vereinbart"
 
 #: landing/templates/landing/pricing.html:33
-#| msgid ""
-#| "Ingestion of selected contracts, invoices & entitlement files."
-msgid "Ingestion of selected contracts, invoices and entitlement files"
-msgstr "Erfassung ausgewählter Verträge, Rechnungen und Berechtigungsdateien"
+msgid "Contracts, invoices and user lists of the selected vendors"
+msgstr "Verträge, Rechnungen und Nutzerlisten der ausgewählten Anbieter"
 
 #: landing/templates/landing/pricing.html:34
-#| msgid "Normalised view of spend by vendor, desk, user and entity."
-msgid "Normalised view of spend by vendor, desk, user and entity"
-msgstr ""
-"Normalisierte Kostensicht nach Anbieter, Desk, Nutzer und Gesellschaft"
+msgid "Spend by vendor, department, user and legal entity"
+msgstr "Ausgaben nach Anbieter, Abteilung, Nutzer und Gesellschaft"
 
 #: landing/templates/landing/pricing.html:35
-#| msgid "Identified saving opportunities & quick wins."
-msgid "Identified saving opportunities and quick wins"
-msgstr "Identifizierte Einsparpotenziale und schnelle Erfolge"
+msgid ""
+"Unused licences, double purchases and overbilling, each with its cost in EUR"
+msgstr ""
+"Ungenutzte Lizenzen, Doppelkäufe und Überberechnungen, jeweils mit ihren "
+"Kosten in EUR"
 
 #: landing/templates/landing/pricing.html:36
-#| msgid "Exportable report for CFO / procurement / desks."
-msgid "Exportable report for CFO, procurement and desks"
-msgstr "Exportierbarer Bericht für CFO, Einkauf und Desks"
+msgid "Report in Excel for management, finance and procurement"
+msgstr "Bericht in Excel für Geschäftsleitung, Finanzen und Einkauf"
 
 #: landing/templates/landing/pricing.html:39
-#| msgid ""
-#| "Firms that want to validate savings potential before committing to a "
-#| "platform."
 msgid ""
 "For firms that want to validate savings potential before committing to a "
 "platform."
@@ -2337,46 +2951,41 @@ msgid "Platform subscription"
 msgstr "Plattform-Subscription"
 
 #: landing/templates/landing/pricing.html:49
-msgid "Ongoing use of DataNaut across core entities, desks and key vendors."
+msgid ""
+"Ongoing use of DataNaut across your entities, departments and key vendors."
 msgstr ""
-"Laufende Nutzung von DataNaut über Kerneinheiten, Desks und wichtige "
-"Anbieter hinweg."
+"Laufende Nutzung von DataNaut über Ihre Gesellschaften, Abteilungen und "
+"wichtigsten Anbieter."
 
 #: landing/templates/landing/pricing.html:51
 msgid "Annual"
 msgstr "Jährlich"
 
 #: landing/templates/landing/pricing.html:51
-#| msgid "Unlimited entities and desks in scope."
-msgid "by entities, desks and vendors in scope"
-msgstr "nach Gesellschaften, Desks und Anbietern im Umfang"
+msgid "by entities, vendors and users in scope"
+msgstr "nach Gesellschaften, Anbietern und Nutzern im Umfang"
 
 #: landing/templates/landing/pricing.html:53
-#| msgid "All Pilot features, continuously updated."
 msgid "All pilot features, continuously updated"
 msgstr "Alle Pilot-Funktionen, laufend aktualisiert"
 
 #: landing/templates/landing/pricing.html:54
-#| msgid "Full contract & usage repository across in-scope vendors."
-msgid "Full contract and usage repository across in-scope vendors"
-msgstr ""
-"Vollständiges Vertrags- und Nutzungsregister für die Anbieter im Umfang"
+msgid "All contracts, invoices and licences of the vendors in scope"
+msgstr "Alle Verträge, Rechnungen und Lizenzen der Anbieter im Umfang"
 
 #: landing/templates/landing/pricing.html:55
-#| msgid "Dashboards for trading desks, finance and procurement."
-msgid "Dashboards for trading desks, finance and procurement"
-msgstr "Dashboards für Handels-Desks, Finanzen und Einkauf"
+msgid "Reports for department heads, finance and procurement"
+msgstr "Berichte für Abteilungsleitungen, Finanzen und Einkauf"
 
 #: landing/templates/landing/pricing.html:56
-#| msgid "Renewal calendar, duplicate / underuse detection."
-msgid "Renewal calendar with duplicate and dormancy detection"
-msgstr ""
-"Verlängerungskalender mit Erkennung von Dubletten und ungenutzten Lizenzen"
+msgid "Renewal reminders and unused-licence review"
+msgstr "Erinnerungen an Verlängerungen und Prüfung ungenutzter Lizenzen"
 
 #: landing/templates/landing/pricing.html:57
-#| msgid "Email / call support, quarterly optimisation reviews."
-msgid "Support and quarterly optimisation reviews"
-msgstr "Support und vierteljährliche Optimierungsreviews"
+msgid "Access requests with line-manager approval; quarterly reviews"
+msgstr ""
+"Zugriffsanfragen mit Genehmigung durch die Führungskraft; vierteljährliche "
+"Überprüfungen"
 
 #: landing/templates/landing/pricing.html:59
 msgid "Talk to us about pricing"
@@ -2407,26 +3016,22 @@ msgid "scoped with your teams"
 msgstr "mit Ihren Teams festgelegt"
 
 #: landing/templates/landing/pricing.html:70
-#| msgid "Unlimited entities and desks in scope."
-msgid "Unlimited entities and desks in scope"
-msgstr "Unbegrenzte Gesellschaften und Desks im Umfang"
+msgid "Unlimited entities and departments in scope"
+msgstr "Unbegrenzte Anzahl an Gesellschaften und Abteilungen im Umfang"
 
 #: landing/templates/landing/pricing.html:71
-#| msgid "Advanced integration with internal systems & BI tools."
 msgid "Integration with internal systems and BI tooling"
 msgstr "Integration in interne Systeme und BI-Tools"
 
 #: landing/templates/landing/pricing.html:72
-#| msgid "Bespoke reporting for regulators and internal audit."
-msgid "Bespoke reporting for regulators and internal audit"
-msgstr "Individuelle Berichte für Aufsicht und interne Revision"
+msgid "Single sign-on with Microsoft and your own domain"
+msgstr "Single Sign-on mit Microsoft und Ihrer eigenen Domain"
 
 #: landing/templates/landing/pricing.html:73
 msgid "Support through consolidation and transformation work"
 msgstr "Begleitung bei Konsolidierung und Transformation"
 
 #: landing/templates/landing/pricing.html:75
-#| msgid "Schedule conversation"
 msgid "Start a conversation"
 msgstr "Gespräch beginnen"
 
@@ -2457,7 +3062,6 @@ msgstr ""
 "ehrliche Basis — und Sie können sie vorab zählen."
 
 #: landing/templates/landing/pricing.html:98
-#| msgid "All entities"
 msgid "Legal entities"
 msgstr "Gesellschaften"
 
@@ -2472,31 +3076,30 @@ msgstr ""
 "Gesellschaften einander nicht sehen."
 
 #: landing/templates/landing/pricing.html:103
-#| msgid "Vendors monitored"
 msgid "Vendors in scope"
 msgstr "Anbieter im Umfang"
 
 #: landing/templates/landing/pricing.html:104
 msgid ""
-"Every vendor has its own contract structure, invoice format and entitlement "
-"export. Each one added is real ingestion and mapping work."
+"Every vendor has its own contract structure, invoice format and user export."
+" Each one added is real mapping work."
 msgstr ""
-"Jeder Anbieter hat eine eigene Vertragsstruktur, ein eigenes Rechnungsformat"
-" und einen eigenen Berechtigungsexport. Jeder zusätzliche bedeutet echte "
-"Erfassungs- und Zuordnungsarbeit."
+"Jeder Anbieter hat seine eigene Vertragsstruktur, sein eigenes "
+"Rechnungsformat und seinen eigenen Nutzerexport. Jeder weitere bedeutet "
+"echte Zuordnungsarbeit."
 
 #: landing/templates/landing/pricing.html:108
-#| msgid "Desks & teams"
-msgid "Desks and users"
-msgstr "Desks und Nutzer"
+msgid "Departments and users"
+msgstr "Abteilungen und Nutzer"
 
 #: landing/templates/landing/pricing.html:109
 msgid ""
-"The unit that matters for attribution. Mapping usage down to the desk is "
-"what makes any recommendation safe to act on."
+"The unit that matters for attribution. Mapping every licence to a department"
+" and a person is what makes any recommendation safe to act on."
 msgstr ""
-"Die Einheit, die für die Zuordnung zählt. Erst die Zuordnung der Nutzung bis"
-" auf den Desk macht eine Empfehlung sicher umsetzbar."
+"Die Einheit, auf die es bei der Zuordnung ankommt. Erst wenn jede Lizenz "
+"einer Abteilung und einer Person zugeordnet ist, kann man eine Empfehlung "
+"gefahrlos umsetzen."
 
 #: landing/templates/landing/pricing.html:114
 msgid "What this is not"
@@ -2504,15 +3107,15 @@ msgstr "Was es nicht ist"
 
 #: landing/templates/landing/pricing.html:116
 msgid ""
-"DataNaut is a cost and inventory platform. It is not a market data vendor, a"
-" reseller, or a broker of licences — we have no commercial relationship with"
-" the vendors whose contracts we help you analyse, which is what makes the "
-"analysis worth reading."
+"DataNaut is a cost and inventory platform. It is not a software or data "
+"vendor, a reseller, or a broker of licences — we have no commercial "
+"relationship with the vendors whose contracts we help you analyse, which is "
+"what makes the analysis worth reading."
 msgstr ""
-"DataNaut ist eine Kosten- und Inventarplattform. Kein Marktdatenanbieter, "
-"kein Wiederverkäufer und kein Lizenzmakler — wir haben keine "
-"Geschäftsbeziehung zu den Anbietern, deren Verträge wir mit Ihnen "
-"analysieren, und genau das macht die Analyse wertvoll."
+"DataNaut ist eine Plattform für Kosten und Bestand. Wir sind weder Software-"
+" oder Datenanbieter noch Wiederverkäufer oder Lizenzvermittler – wir haben "
+"keine Geschäftsbeziehung zu den Anbietern, deren Verträge wir mit Ihnen "
+"analysieren. Genau das macht die Analyse lesenswert."
 
 #: landing/templates/landing/pricing.html:123
 msgid ""
@@ -2537,743 +3140,410 @@ msgstr ""
 "Beschreiben Sie uns Ihre Umgebung, und wir sagen Ihnen, was sinnvoll ist."
 
 #: landing/templates/landing/pricing.html:140
-#| msgid "Talk to us about ROI"
 msgid "Talk to us"
 msgstr "Sprechen Sie mit uns"
 
-#: landing/views.py:72
-msgid "Please enter your name."
-msgstr "Bitte geben Sie Ihren Namen ein."
+#: landing/templates/landing/privacy.html:4
+msgid "Privacy policy · DataNaut"
+msgstr "Datenschutzerklärung · DataNaut"
 
-#: landing/views.py:74
-msgid "Please enter your company."
-msgstr "Bitte geben Sie Ihr Unternehmen ein."
+#: landing/templates/landing/privacy.html:6
+msgid "Effective date: 14 December 2026 · Last updated: 14 December 2026"
+msgstr ""
+"Gültig ab: 14. Dezember 2026 · Zuletzt aktualisiert: 14. Dezember 2026"
 
-#: landing/views.py:78
-msgid "Please enter a valid work email."
-msgstr "Bitte geben Sie eine gültige geschäftliche E-Mail-Adresse ein."
+#: landing/templates/landing/roi_calculator.html:4
+msgid "Savings calculator · DataNaut"
+msgstr "Einsparrechner · DataNaut"
 
-#: portal/templates/portal/login.html:158
-msgid "Sign in to your account"
-msgstr "Melden Sie sich an"
+#: landing/templates/landing/roi_calculator.html:112
+msgid "INDICATIVE MODEL"
+msgstr "RICHTWERT-MODELL"
 
-#: portal/templates/portal/login.html:160
+#: landing/templates/landing/roi_calculator.html:113
+msgid "How much of your licence spend is recoverable?"
+msgstr "Wie viel Ihrer Lizenzausgaben lässt sich zurückholen?"
+
+#: landing/templates/landing/roi_calculator.html:115
+msgid ""
+"Enter what your company pays per year for software, market data and "
+"information, mobile plans, subscriptions and cloud. You get an estimate of "
+"unused licences, double purchases and overbilling, in EUR."
+msgstr ""
+"Geben Sie ein, was Ihr Unternehmen jährlich für Software, Marktdaten und "
+"Informationen, Mobilfunkverträge, Abonnements und Cloud bezahlt. Sie "
+"erhalten eine Schätzung ungenutzter Lizenzen, Doppelkäufe und "
+"Überberechnungen in EUR."
+
+#: landing/templates/landing/roi_calculator.html:130
+msgid "Example values are filled in. Replace them with your own."
+msgstr ""
+"Beispielwerte sind bereits eingetragen. Ersetzen Sie sie durch Ihre eigenen."
+
+#: landing/templates/landing/roi_calculator.html:135
+msgid "Company name"
+msgstr "Unternehmensname"
+
+#: landing/templates/landing/roi_calculator.html:145
+msgid "Annual spend, EUR"
+msgstr "Jährliche Ausgaben, EUR"
+
+#: landing/templates/landing/roi_calculator.html:157
+msgid ""
+"Software: Microsoft 365, Adobe, ERP, CRM. Data: terminals, feeds, research "
+"and legal databases. Mobile: company phones and data plans. Subscriptions: "
+"hosting, cloud, company-wide services."
+msgstr ""
+"Software: Microsoft 365, Adobe, ERP, CRM. Daten: Terminals, Feeds, Research-"
+" und Rechtsdatenbanken. Mobilfunk: Firmenhandys und Datentarife. "
+"Abonnements: Hosting, Cloud, unternehmensweite Dienste."
+
+#: landing/templates/landing/roi_calculator.html:161
+msgid "How are licences tracked today?"
+msgstr "Wie werden Lizenzen heute erfasst?"
+
+#: landing/templates/landing/roi_calculator.html:168
+msgid "How the estimate works"
+msgstr "So funktioniert die Schätzung"
+
+#: landing/templates/landing/roi_calculator.html:170
+msgid "Unused licences:"
+msgstr "Ungenutzte Lizenzen:"
+
+#: landing/templates/landing/roi_calculator.html:171
+#, python-format
+msgid ""
+"The same product bought twice: 4%% of software, data and subscription spend."
+msgstr ""
+"Dasselbe Produkt doppelt gekauft: 4%% der Ausgaben für Software, Daten und "
+"Abonnements."
+
+#: landing/templates/landing/roi_calculator.html:172
+#, python-format
+msgid "Invoices above the contracted price: 2%% of all spend."
+msgstr ""
+"Rechnungen über dem vertraglich vereinbarten Preis: 2%% aller Ausgaben."
+
+#: landing/templates/landing/roi_calculator.html:173
+#, python-format
+msgid ""
+"With no central list the rates are 30%% higher; with a dedicated tool, 40%% "
+"lower."
+msgstr ""
+"Ohne zentrale Liste sind die Sätze 30%% höher, mit einem speziellen Tool "
+"40%% niedriger."
+
+#: landing/templates/landing/roi_calculator.html:174
+#, python-format
+msgid "Recoverable in 12 months: 50%%, 70%% or 90%% of the exposure."
+msgstr "In 12 Monaten realisierbar: 50%%, 70%% oder 90%% des Risikobetrags."
+
+#: landing/templates/landing/roi_calculator.html:193
+msgid "Per employee per year"
+msgstr "Pro Mitarbeitendem und Jahr"
+
+#: landing/templates/landing/roi_calculator.html:195
+msgid "Target scenario divided by the number of employees"
+msgstr "Zielszenario geteilt durch die Zahl der Mitarbeitenden"
+
+#: landing/templates/landing/roi_calculator.html:200
+msgid "Scenarios"
+msgstr "Szenarien"
+
+#: landing/templates/landing/roi_calculator.html:202
+msgid "Conservative"
+msgstr "Vorsichtig"
+
+#: landing/templates/landing/roi_calculator.html:203
+msgid "Target"
+msgstr "Zielwert"
+
+#: landing/templates/landing/roi_calculator.html:204
+msgid "Optimistic"
+msgstr "Optimistisch"
+
+#: landing/templates/landing/roi_calculator.html:209
+msgid "Want the real figure?"
+msgstr "Sie möchten die echte Zahl?"
+
+#: landing/templates/landing/roi_calculator.html:210
+msgid ""
+"Leave your work e-mail and we will contact you about an assessment of your "
+"three largest vendors."
+msgstr ""
+"Hinterlassen Sie Ihre geschäftliche E-Mail-Adresse, und wir melden uns wegen"
+" einer Analyse Ihrer drei größten Anbieter."
+
+#: landing/templates/landing/roi_calculator.html:212
+msgid "name@company.com"
+msgstr "name@unternehmen.de"
+
+#: landing/templates/landing/roi_calculator.html:213
+msgid "Send"
+msgstr "Senden"
+
+#: landing/templates/landing/roi_calculator.html:219
+msgid ""
+"We will use your email address and the figures shown above only to contact "
+"you about a cost assessment."
+msgstr ""
+"Wir verwenden Ihre E-Mail-Adresse und die oben angezeigten Zahlen nur, um "
+"Sie wegen einer Kostenanalyse zu kontaktieren."
+
+#: landing/templates/landing/roi_calculator.html:219
+msgid "Privacy Policy"
+msgstr "Datenschutzerklärung"
+
+#: landing/templates/landing/roi_calculator.html:222
+msgid "Export to Excel"
+msgstr "Nach Excel exportieren"
+
+#: landing/templates/landing/roi_calculator.html:223
+msgid "Save as PDF"
+msgstr "Als PDF speichern"
+
+#: landing/templates/landing/roi_calculator.html:223
+msgid "Download PDF"
+msgstr "PDF herunterladen"
+
+#: landing/templates/landing/roi_calculator.html:228
+msgid "Directional estimate."
+msgstr "Richtwertschätzung."
+
+#: landing/templates/landing/roi_calculator.html:229
+msgid ""
+"The rates are typical for companies without continuous licence control. Your"
+" own contracts, invoices and user lists decide the real figure."
+msgstr ""
+"Die Sätze sind typisch für Unternehmen ohne laufende Lizenzkontrolle. Den "
+"tatsächlichen Betrag bestimmen Ihre eigenen Verträge, Rechnungen und "
+"Nutzerlisten."
+
+#: landing/templates/landing/roi_calculator.html:236
+msgid "How the money is recovered"
+msgstr "Wie das Geld zurückgeholt wird"
+
+#: landing/templates/landing/roi_calculator.html:240
+msgid "One list"
+msgstr "Eine Liste"
+
+#: landing/templates/landing/roi_calculator.html:241
+msgid ""
+"Contracts, invoices and the people holding each licence, from every vendor, "
+"in one ledger."
+msgstr ""
+"Verträge, Rechnungen und die Inhaber jeder Lizenz, von jedem Anbieter, in "
+"einem Verzeichnis."
+
+#: landing/templates/landing/roi_calculator.html:245
+msgid "Check against usage"
+msgstr "Abgleich mit der Nutzung"
+
+#: landing/templates/landing/roi_calculator.html:246
+msgid ""
+"Usage exports and the staff list show unused seats, leavers and products "
+"bought twice, each with its annual cost."
+msgstr ""
+"Nutzungsexporte und die Mitarbeiterliste zeigen ungenutzte Plätze, "
+"Ausgeschiedene und doppelt gekaufte Produkte, jeweils mit ihren jährlichen "
+"Kosten."
+
+#: landing/templates/landing/roi_calculator.html:250
+msgid "Keep it under control"
+msgstr "Unter Kontrolle halten"
+
+#: landing/templates/landing/roi_calculator.html:251
+msgid ""
+"Access requests approved by the line manager, reminders before every notice "
+"date, invoices checked against the contract."
+msgstr ""
+"Zugriffsanfragen, von der Führungskraft genehmigt, Erinnerungen vor jeder "
+"Kündigungsfrist, Rechnungen gegen den Vertrag geprüft."
+
+#: landing/templates/landing/roi_calculator.html:257
+msgid "Today vs with DataNaut"
+msgstr "Heute vs. mit DataNaut"
+
+#: landing/templates/landing/roi_calculator.html:260
+msgid "Today"
+msgstr "Heute"
+
+#: landing/templates/landing/roi_calculator.html:260
+msgid "With DataNaut"
+msgstr "Mit DataNaut"
+
+#: landing/templates/landing/roi_calculator.html:262
+msgid "Licence review"
+msgstr "Lizenzprüfung"
+
+#: landing/templates/landing/roi_calculator.html:262
+msgid "Any time, from the last usage export"
+msgstr "Jederzeit, aus dem letzten Nutzungsexport"
+
+#: landing/templates/landing/roi_calculator.html:263
+msgid "Found at renewal, if at all"
+msgstr "Bei der Verlängerung entdeckt, wenn überhaupt"
+
+#: landing/templates/landing/roi_calculator.html:263
+msgid "Listed with their annual cost in EUR"
+msgstr "Mit ihren jährlichen Kosten in EUR aufgelistet"
+
+#: landing/templates/landing/roi_calculator.html:264
+msgid "Paid as they arrive"
+msgstr "Bezahlt, wie sie eingehen"
+
+#: landing/templates/landing/roi_calculator.html:264
+msgid "Checked against the contracted price"
+msgstr "Gegen den vertraglich vereinbarten Preis geprüft"
+
+#: landing/templates/landing/roi_calculator.html:265
+msgid "Renewals"
+msgstr "Verlängerungen"
+
+#: landing/templates/landing/roi_calculator.html:265
+msgid "Roll over when the notice date is missed"
+msgstr "Verlängern sich automatisch, wenn die Kündigungsfrist verpasst wird"
+
+#: landing/templates/landing/roi_calculator.html:265
+msgid "Reminder before every notice date"
+msgstr "Erinnerung vor jeder Kündigungsfrist"
+
+#: landing/templates/landing/roi_calculator.html:266
+msgid "Cost by department"
+msgstr "Kosten nach Abteilung"
+
+#: landing/templates/landing/roi_calculator.html:266
+msgid "Rebuilt by hand for the budget"
+msgstr "Für das Budget von Hand neu erstellt"
+
+#: landing/templates/landing/roi_calculator.html:266
+msgid "Allocated automatically, exported to Excel"
+msgstr "Automatisch verteilt, als Excel exportiert"
+
+#: landing/templates/landing/roi_calculator.html:291
+msgid "Rarely or never"
+msgstr "Selten oder nie"
+
+#: landing/templates/landing/roi_calculator.html:291
+msgid "Once a year, by hand in a spreadsheet"
+msgstr "Einmal im Jahr, von Hand in einer Tabelle"
+
+#: landing/templates/landing/roi_calculator.html:291
+msgid "In a tool, per vendor"
+msgstr "In einem Tool, pro Anbieter"
+
+#: landing/templates/landing/roi_calculator.html:294
+msgid "Thank you. We will contact you within one business day."
+msgstr "Vielen Dank. Wir melden uns innerhalb eines Werktags."
+
+#: landing/templates/landing/roi_calculator.html:295
+msgid "Could not send the request. Please use the contact page instead."
+msgstr ""
+"Die Anfrage konnte nicht gesendet werden. Bitte nutzen Sie stattdessen die "
+"Kontaktseite."
+
+#: landing/templates/landing/roi_calculator.html:296
+msgid "The file could not be created. Please try again."
+msgstr ""
+"Die Datei konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
+
+#: landing/templates/landing/security.html:4
+msgid "Security · DataNaut"
+msgstr "Sicherheit · DataNaut"
+
+#: landing/templates/landing/security.html:5
+msgid "Trust"
+msgstr "Vertrauen"
+
+#: landing/templates/landing/security.html:7
+msgid "Last updated: 15 December 2026"
+msgstr "Zuletzt aktualisiert: 15. Dezember 2026"
+
+#: landing/templates/landing/terms.html:4
+msgid "Terms of use · DataNaut"
+msgstr "Nutzungsbedingungen · DataNaut"
+
+#: landing/views.py:28
+msgid "Trading / dealing desks"
+msgstr "Handel / Handelstische"
+
+#: landing/views.py:29
+msgid "CFO / finance"
+msgstr "CFO / Finanzen"
+
+#: landing/views.py:30
+msgid "Investor / board"
+msgstr "Investor / Aufsichtsrat"
+
+#: landing/views.py:31
+msgid "Other / not specified"
+msgstr "Sonstiges / keine Angabe"
+
+#: portal/templates/portal/login.html:8 portal/templates/portal/login.html:99
+msgid "Sign in"
+msgstr "Anmelden"
+
+#: portal/templates/portal/login.html:63
 msgid "Access your contracts, usage and cost optimization insights."
 msgstr ""
 "Zugriff auf Ihre Verträge, Nutzung und Erkenntnisse zur Kostenoptimierung."
 
-#: portal/templates/portal/login.html:175
+#: portal/templates/portal/login.html:71
+msgid "Sign in to your account"
+msgstr "Melden Sie sich an"
+
+#: portal/templates/portal/login.html:86
 msgid "Username or email"
 msgstr "Benutzername oder E-Mail"
 
-#: portal/templates/portal/login.html:189
+#: portal/templates/portal/login.html:93
 msgid "Password"
 msgstr "Passwort"
 
-#: portal/templates/portal/login.html:203
-msgid "Sign in"
-msgstr "Anmelden"
+#: portal/templates/portal/login.html:100
+msgid "Forgot password?"
+msgstr ""
 
-#: portal/templates/portal/login.html:212
-msgid "Or sign in with"
-msgstr "Oder anmelden mit"
+#: portal/templates/portal/login.html:104
+#, fuzzy
+#| msgid "More"
+msgid "or"
+msgstr "Mehr"
 
-#: portal/templates/portal/login.html:226
+#: portal/templates/portal/login.html:108
+msgid "Sign in with Microsoft"
+msgstr ""
+
+#: portal/templates/portal/login.html:114
 msgid "If you don't have an account, contact your DataNaut administrator."
 msgstr ""
 "Wenn Sie kein Konto haben, wenden Sie sich an Ihren DataNaut-Administrator."
 
-#: landing/models.py:11
-msgid "Trading / dealing desks"
-msgstr "Handels- / Dealing-Desks"
+#: portal/templates/portal/login_2fa.html:4
+msgid "Enter your code"
+msgstr ""
 
-#: landing/models.py:11
-msgid "CFO / finance"
-msgstr "CFO / Finanzen"
-
-#: landing/models.py:11
-msgid "Investor / board"
-msgstr "Investor / Vorstand"
-
-#: landing/models.py:11
-msgid "Other / not specified"
-msgstr "Sonstiges / nicht angegeben"
-
-#, fuzzy
-#~ msgid "Benchmarking across clients, anonymised"
-#~ msgstr "Benchmarking über Mandanten hinweg (anonymisiert)."
-
-#~ msgid ""
-#~ "Market data and technology subscriptions are one of the largest – and least "
-#~ "transparent – cost lines in trading and financial firms. DataNaut was "
-#~ "created to bring contract, usage and cost data into a single, trusted view."
-#~ msgstr ""
-#~ "Marktdaten- und Technologie-Abonnements gehören zu den größten – und "
-#~ "zugleich am wenigsten transparenten – Kostenblöcken in Handels- und "
-#~ "Finanzinstituten. DataNaut wurde entwickelt, um Vertrags-, Nutzungs- und "
-#~ "Kostendaten in einer einzigen, vertrauenswürdigen Sicht zusammenzuführen."
-
-#~ msgid ""
-#~ "Our goal is simple: cut waste without slowing down the desks, and give CFOs "
-#~ "and investors a clean story on efficiency and control."
-#~ msgstr ""
-#~ "Unser Ziel ist einfach: Verschwendung reduzieren, ohne die Desks "
-#~ "auszubremsen, und CFOs sowie Investoren eine klare Story zu Effizienz und "
-#~ "Kontrolle liefern."
-
-#~ msgid ""
-#~ "Trading and market data teams rely on dozens of vendors – Bloomberg, ICE, "
-#~ "Refinitiv, EnAppSys and many more – each with their own contracts, "
-#~ "entitlement files and invoices. Overlapping feeds, unused licences and "
-#~ "renewals with little time to analyse options mean spend keeps rising while "
-#~ "transparency lags behind."
-#~ msgstr ""
-#~ "Handels- und Marktdatenteams arbeiten mit Dutzenden von Anbietern – "
-#~ "Bloomberg, ICE, Refinitiv, EnAppSys und vielen weiteren –, jeder mit eigenen"
-#~ " Verträgen, Entitlement-Dateien und Rechnungen. Überlappende Feeds, "
-#~ "ungenutzte Lizenzen und Verlängerungen mit wenig Zeit für eine Analyse der "
-#~ "Optionen führen dazu, dass die Ausgaben steigen, während die Transparenz "
-#~ "hinterherhinkt."
-
-#~ msgid ""
-#~ "DataNaut is <strong>contract-first</strong>, not a data-reselling platform. "
-#~ "We ingest invoices, contracts, entitlement files and usage data into a "
-#~ "single schema, then normalise it into a single cost &amp; usage repository. "
-#~ "Dashboards and alerts sit on top, giving desks, CFOs and procurement a "
-#~ "shared source of truth."
-#~ msgstr ""
-#~ "DataNaut ist eine <strong>contract-first</strong>-Plattform, kein Data-"
-#~ "Reseller. Wir ingestieren Rechnungen, Verträge, Entitlement-Dateien und "
-#~ "Nutzungsdaten in ein einheitliches Schema und normalisieren sie in ein "
-#~ "zentrales Kosten- &amp;-Nutzungs-Repository. Darauf aufbauend liefern "
-#~ "Dashboards und Alerts eine gemeinsame „Single Source of Truth“ für Desks, "
-#~ "CFOs und Procurement."
-
-#~ msgid "Why now"
-#~ msgstr "Warum jetzt"
-
-#~ msgid ""
-#~ "Market data and technology spend keeps growing faster than revenues. At the "
-#~ "same time, regulators and boards expect tighter governance and full "
-#~ "auditability. With cloud adoption and stricter cost discipline, firms need a"
-#~ " dedicated system of record for data contracts and entitlements – not just "
-#~ "another Excel file."
-#~ msgstr ""
-#~ "Ausgaben für Marktdaten und Technologie wachsen schneller als die Erträge. "
-#~ "Gleichzeitig erwarten Aufsichtsbehörden und Gremien strengere Governance und"
-#~ " vollständige Nachvollziehbarkeit. Mit Cloud-Einführung und strengerer "
-#~ "Kostendisziplin benötigen Institute ein dediziertes System of Record für "
-#~ "Datenverträge und Entitlements – nicht nur eine weitere Excel-Datei."
-
-#~ msgid "PHASE 2"
-#~ msgstr "PHASE 2"
-
-#~ msgid "PHASE 3"
-#~ msgstr "PHASE 3"
-
-#~ msgid "DataNaut — Smart Data. Smarter Decisions."
-#~ msgstr "DataNaut – Smarte Daten. Smartere Entscheidungen."
-
-#~ msgid "DataNaut logo"
-#~ msgstr "DataNaut-Logo"
-
-#~ msgid "Demo"
-#~ msgstr "Demo"
-
-#~ msgid "LinkedIn"
-#~ msgstr "LinkedIn"
-
-#~ msgid ""
-#~ "Share a bit about your current market data setup, vendors and pain points "
-#~ "and we’ll follow up with a tailored Data Cost Assessment and live demo."
-#~ msgstr ""
-#~ "Beschreiben Sie kurz Ihr aktuelles Marktdaten-Setup, Ihre Anbieter und Ihre "
-#~ "wichtigsten Pain Points, und wir melden uns mit einem maßgeschneiderten Data"
-#~ " Cost Assessment und einer Live-Demo."
-
-#~ msgid ""
-#~ "Fill in the form below and we’ll get back to you within one business day."
-#~ msgstr ""
-#~ "Füllen Sie das Formular unten aus; wir melden uns innerhalb eines Werktags "
-#~ "bei Ihnen."
-
-#~ msgid "Your company"
-#~ msgstr "Ihr Unternehmen"
-
-#~ msgid "e.g. Head of Trading, CFO"
-#~ msgstr "z. B. Head of Trading, CFO"
-
-#~ msgid "you@firm.com"
-#~ msgstr "you@firm.com"
-
-#~ msgid "Message / Notes"
-#~ msgstr "Nachricht / Notizen"
-
-#~ msgid "Vendors you use today, approximate spend, main challenges…"
-#~ msgstr ""
-#~ "Aktuell genutzte Anbieter, ungefähre Ausgaben, wichtigste Herausforderungen "
-#~ "…"
-
-#~ msgid "Contact details"
-#~ msgstr "Kontaktdaten"
-
-#~ msgid ""
-#~ "For general enquiries, partnership discussions or press, you can also reach "
-#~ "us at:"
-#~ msgstr ""
-#~ "Für allgemeine Anfragen, Partnerschaftsgespräche oder Presse erreichen Sie "
-#~ "uns außerdem unter:"
-
-#~ msgid "Market data & tech spend cockpit"
-#~ msgstr "Cockpit für Marktdaten- & Tech-Ausgaben"
-
-#~ msgid "Last updated: 04 Nov 2025 · Dummy data for illustration"
-#~ msgstr "Letzte Aktualisierung: 04. Nov 2025 · Beispielhafte Dummy-Daten"
-
-#~ msgid "Rolling 12 months"
-#~ msgstr "Rollierende 12 Monate"
-
+#: portal/templates/portal/login_2fa.html:5
 #, python-format
-#~ msgid "+4.1%% vs. previous 12 months"
-#~ msgstr "+4,1%% gegenüber den vorherigen 12 Monaten"
-
-#~ msgid "Identified savings"
-#~ msgstr "Identifizierte Einsparungen"
-
-#~ msgid "27 active initiatives"
-#~ msgstr "27 aktive Initiativen"
-
-#~ msgid "Underused / duplicate licences"
-#~ msgstr "Untergenutzte / doppelte Lizenzen"
-
-#~ msgid "Across 7 entities, 34 desks"
-#~ msgstr "Über 7 Einheiten und 34 Desks hinweg"
-
-#~ msgid "Next 12-month saving potential"
-#~ msgstr "Einsparpotenzial in den nächsten 12 Monaten"
-
-#~ msgid "Pipeline + renewals"
-#~ msgstr "Pipeline + Verlängerungen"
-
-#~ msgid "Spend vs. budget by quarter"
-#~ msgstr "Ausgaben vs. Budget je Quartal"
-
-#~ msgid "Q1 · Actual: 112m"
-#~ msgstr "Q1 · Ist: 112 Mio."
-
-#~ msgid "Q1 · Budget: 110m"
-#~ msgstr "Q1 · Budget: 110 Mio."
-
-#~ msgid "Q2 · Actual: 118m"
-#~ msgstr "Q2 · Ist: 118 Mio."
-
-#~ msgid "Q2 · Budget: 115m"
-#~ msgstr "Q2 · Budget: 115 Mio."
-
-#~ msgid "Q3 · Actual: 109m"
-#~ msgstr "Q3 · Ist: 109 Mio."
-
-#~ msgid "Q3 · Budget: 112m"
-#~ msgstr "Q3 · Budget: 112 Mio."
-
-#~ msgid "Q4 · Actual: 121m"
-#~ msgstr "Q4 · Ist: 121 Mio."
-
-#~ msgid "Q4 · Budget: 118m"
-#~ msgstr "Q4 · Budget: 118 Mio."
-
-#~ msgid "Under budget · –3.2m"
-#~ msgstr "Unter Budget · −3,2 Mio."
-
-#~ msgid "Actual spend"
-#~ msgstr "Tatsächliche Ausgaben"
-
-#~ msgid "Budget"
-#~ msgstr "Budget"
-
-#~ msgid "Target range"
-#~ msgstr "Zielkorridor"
-
-#~ msgid ""
-#~ "The shaded band shows the range where spend is considered “on target”. "
-#~ "Moving outside it (Q2/Q4 above, Q3 below) is a trigger for deeper analysis."
-#~ msgstr ""
-#~ "Das schattierte Band zeigt den Bereich, in dem die Ausgaben als „on target“ "
-#~ "gelten. Ein Verlassen dieses Bereichs (Q2/Q4 darüber, Q3 darunter) ist ein "
-#~ "Signal für eine tiefere Analyse."
-
-#~ msgid "Savings pipeline by stage"
-#~ msgstr "Savings-Pipeline nach Phase"
-
-#~ msgid "Based on current initiatives"
-#~ msgstr "Basierend auf aktuellen Initiativen"
-
-#~ msgid "Identified"
-#~ msgstr "Identifiziert"
-
-#~ msgid ""
-#~ "DataNaut tracks status by vendor × desk × user and can connect to CRM / PM "
-#~ "tools for real pipeline tracking."
-#~ msgstr ""
-#~ "DataNaut verfolgt den Status nach Anbieter × Desk × Nutzer und kann an CRM- "
-#~ "und PM-Tools angebunden werden, um eine echte Pipeline-Verfolgung zu "
-#~ "ermöglichen."
-
-#~ msgid "Underused licences by desk (top 6)"
-#~ msgstr "Untergenutzte Lizenzen nach Desk (Top 6)"
-
-#~ msgid "Dummy data · sorted by saving impact"
-#~ msgstr "Dummy-Daten · nach Einsparwirkung sortiert"
-
-#~ msgid "Vendor"
-#~ msgstr "Anbieter"
-
-#~ msgid "Licences"
-#~ msgstr "Lizenzen"
-
-#~ msgid "Underuse"
-#~ msgstr "Unterausnutzung"
-
-#~ msgid "Power trading"
-#~ msgstr "Stromhandel"
-
-#~ msgid "Macro / rates"
-#~ msgstr "Makro / Zinsen"
-
-#~ msgid "FX & money markets"
-#~ msgstr "FX & Geldmärkte"
-
-#~ msgid "Struct. products"
-#~ msgstr "Strukturierte Produkte"
-
-#~ msgid "Mixed"
-#~ msgstr "Gemischt"
-
-#~ msgid "Equities trading"
-#~ msgstr "Aktienhandel"
-
-#~ msgid "Risk / middle office"
-#~ msgstr "Risiko / Middle Office"
-
-#~ msgid "Various"
-#~ msgstr "Verschiedenes"
-
-#~ msgid "Renewal calendar (next 12 months)"
-#~ msgstr "Verlängerungskalender (nächste 12 Monate)"
-
-#~ msgid "Bloomberg enterprise licence"
-#~ msgstr "Bloomberg Enterprise-Lizenz"
-
-#~ msgid "Entity: London trading · Vendor: Bloomberg"
-#~ msgstr "Einheit: London Trading · Anbieter: Bloomberg"
-
-#~ msgid "Entity: EU power · Vendor: ICE"
-#~ msgstr "Einheit: EU Power · Anbieter: ICE"
-
-#~ msgid "Refinitiv desktop licences"
-#~ msgstr "Refinitiv Desktop-Lizenzen"
-
-#~ msgid "Entity: US commodities · Vendor: Refinitiv"
-#~ msgstr "Einheit: US Commodities · Anbieter: Refinitiv"
-
-#~ msgid ""
-#~ "In a live deployment, DataNaut would allow drill-down into each renewal – "
-#~ "which desks / users are in scope, what optimisation options exist and which "
-#~ "savings are already planned."
-#~ msgstr ""
-#~ "In einem Live-Deployment ermöglicht DataNaut das Drill-down in jede "
-#~ "Verlängerung – welche Desks / Nutzer im Scope sind, welche "
-#~ "Optimierungsoptionen bestehen und welche Einsparungen bereits geplant sind."
-
-#~ msgid "For CFO & finance"
-#~ msgstr "Für CFO & Finanzen"
-
-#~ msgid ""
-#~ "Move market data and tech subscriptions out of the “miscellaneous IT” bucket"
-#~ " and into a transparent, governable asset with clear ROI."
-#~ msgstr ""
-#~ "Führen Sie Marktdaten- und Tech-Abonnements aus dem Sammelposten „sonstige "
-#~ "IT“ heraus und machen Sie daraus einen transparenten, steuerbaren Asset-Typ "
-#~ "mit klarem ROI."
-
-#~ msgid "Normalised usage & entitlement data to support renewal decisions."
-#~ msgstr ""
-#~ "Normalisierte Nutzungs- und Entitlement-Daten zur Unterstützung von "
-#~ "Verlängerungsentscheidungen."
-
-#~ msgid "Scenario tools for budgeting, savings initiatives and stress tests."
-#~ msgstr "Szenario-Tools für Budgetierung, Einsparinitiativen und Stresstests."
-
-#~ msgid "View demo dashboard"
-#~ msgstr "Demo-Dashboard ansehen"
-
-#~ msgid ""
-#~ "Map every invoice line back to vendor, feed, desk, entity and user. "
-#~ "Understand exactly what drives the market data & tech cost line."
-#~ msgstr ""
-#~ "Ordnen Sie jede Rechnungsposition Anbietern, Feeds, Desks, Einheiten und "
-#~ "Nutzern zu. Verstehen Sie genau, was die Kostenlinie für Marktdaten & Tech "
-#~ "treibt."
-
-#~ msgid ""
-#~ "Model savings initiatives, vendor changes and policy tweaks before you "
-#~ "commit. See impact by business line, entity and P&L."
-#~ msgstr ""
-#~ "Simulieren Sie Einsparinitiativen, Anbieterwechsel und Policy-Anpassungen, "
-#~ "bevor Sie sich festlegen. Sehen Sie die Auswirkungen nach Business Line, "
-#~ "Einheit und P&L."
-
-#~ msgid ""
-#~ "Provide boards, regulators and audit with a clear, defensible record of "
-#~ "contracts, entitlements and usage – not just another spreadsheet."
-#~ msgstr ""
-#~ "Stellen Sie Boards, Aufsichtsbehörden und Prüfern eine klare, belastbare "
-#~ "Dokumentation von Verträgen, Entitlements und Nutzung bereit – nicht nur "
-#~ "eine weitere Tabelle."
-
-#~ msgid "For investors & boards"
-#~ msgstr "Für Investoren & Boards"
-
-#~ msgid ""
-#~ "DataNaut is built for institutions where market data and technology "
-#~ "subscriptions are one of the largest – and least transparent – cost lines."
-#~ msgstr ""
-#~ "DataNaut ist für Institute gebaut, in denen Marktdaten- und Tech-Abonnements"
-#~ " zu den größten – und am wenigsten transparenten – Kostenblöcken gehören."
-
-#~ msgid "Contracts-first approach – no dependence on reselling data."
-#~ msgstr ""
-#~ "Contracts-first-Ansatz – keine Abhängigkeit vom Weiterverkauf von Daten."
-
-#~ msgid "Clear value story: subscription as a fraction of realised savings."
-#~ msgstr ""
-#~ "Klare Value Story: Subscription als Bruchteil der realisierten Einsparungen."
-
-#~ msgid ""
-#~ "Expandable product roadmap from cost visibility to optimisation engine."
-#~ msgstr ""
-#~ "Ausbaufähige Produkt-Roadmap von Kostentransparenz bis zur Optimierungs-"
-#~ "Engine."
-
-#~ msgid ""
-#~ "Data Cost Assessment – focused 4–6 week engagement on a subset of vendors, "
-#~ "validating saving potential and building the normalised data model."
-#~ msgstr ""
-#~ "Data Cost Assessment – fokussiertes 4–6-wöchiges Engagement auf einem Auszug"
-#~ " der Anbieter, Validierung des Einsparpotenzials und Aufbau des "
-#~ "normalisierten Datenmodells."
-
-#~ msgid ""
-#~ "Ongoing subscription across entities and desks, with dashboards for trading,"
-#~ " finance and procurement, plus automation of renewal decisions."
-#~ msgstr ""
-#~ "Laufende Subscription über Einheiten und Desks hinweg, mit Dashboards für "
-#~ "Trading, Finance und Procurement sowie automatisierter Unterstützung bei "
-#~ "Verlängerungsentscheidungen."
-
-#~ msgid "Longer-term upside"
-#~ msgstr "Langfristiges Upside"
-
-#~ msgid ""
-#~ "Optimisation engine that can benchmark usage patterns, vendor packages and "
-#~ "internal costs to recommend the most efficient configuration over time."
-#~ msgstr ""
-#~ "Optimierungs-Engine, die Nutzungsmuster, Anbieterpakete und interne Kosten "
-#~ "benchmarkt, um im Zeitverlauf die effizienteste Konfiguration zu empfehlen."
-
-#~ msgid "For trading & dealing desks"
-#~ msgstr "Für Trading- & Dealing-Desks"
-
-#~ msgid ""
-#~ "Entitlement checks so every desk has exactly what they need – nothing more, "
-#~ "nothing less."
-#~ msgstr ""
-#~ "Entitlement-Prüfungen, damit jeder Desk genau das erhält, was er benötigt – "
-#~ "nicht mehr und nicht weniger."
-
-#~ msgid "Smart Data. Smarter"
-#~ msgstr "Smarte Daten. Noch smartere"
-
-#~ msgid "Decisions."
-#~ msgstr "Entscheidungen."
-
-#~ msgid ""
-#~ "DataNaut optimizes your financial and market data spend by analyzing "
-#~ "contracts, invoices and entitlements – so you cut waste, stay compliant and "
-#~ "keep every desk fully empowered."
-#~ msgstr ""
-#~ "DataNaut optimiert Ihre Ausgaben für Finanz- und Marktdaten, indem Verträge,"
-#~ " Rechnungen und Entitlement-Dateien analysiert werden – so reduzieren Sie "
-#~ "Verschwendung, bleiben compliant und stellen sicher, dass jeder Desk optimal"
-#~ " ausgestattet ist."
-
-#, python-format
-#~ msgid "10–30%% reduction in market data & tech spend."
-#~ msgstr "10–30%% weniger Ausgaben für Marktdaten und Technologie."
-
-#~ msgid "Single view of contracts, usage and underused licenses."
-#~ msgstr "Einheitlicher Blick auf Verträge, Nutzung und untergenutzte Lizenzen."
-
-#~ msgid "No code changes. No vendor lock-in. Results in weeks, not months."
-#~ msgstr ""
-#~ "Keine Code-Anpassungen. Kein Vendor Lock-in. Ergebnisse in Wochen, nicht in "
-#~ "Monaten."
-
-#~ msgid "Request a demo"
-#~ msgstr "Demo anfordern"
-
-#~ msgid "Book a free data cost audit"
-#~ msgstr "Kostenlosen Datenkosten-Audit buchen"
-
-#~ msgid ""
-#~ "We’ll run an upfront assessment on a subset of your contracts and invoices "
-#~ "to size the savings before you commit."
-#~ msgstr ""
-#~ "Wir führen vorab eine Analyse auf Basis einer Teilmenge Ihrer Verträge und "
-#~ "Rechnungen durch, um das Einsparpotenzial zu quantifizieren, bevor Sie sich "
-#~ "festlegen."
-
-#~ msgid "Market data spend overview · Illustrative data"
-#~ msgstr "Überblick über Marktdatenkosten · Beispielhafte Daten"
-
-#~ msgid "Last 12 months"
-#~ msgstr "Letzte 12 Monate"
-
-#~ msgid "Total spend"
-#~ msgstr "Gesamtausgaben"
-
-#, python-format
-#~ msgid "Target: -12%%"
-#~ msgstr "Ziel: −12%%"
-
-#~ msgid "Underused licenses"
-#~ msgstr "Untergenutzte Lizenzen"
-
-#~ msgid "High opportunity"
-#~ msgstr "Hohe Chance"
-
-#~ msgid "12 vendors"
-#~ msgstr "12 Anbieter"
-
-#~ msgid "Trusted by teams working with"
-#~ msgstr "Vertraut von Teams, die mit"
-
-#~ msgid "Leading market data & trading platforms"
-#~ msgstr "führenden Marktdaten- und Trading-Plattformen arbeiten"
-
-#~ msgid "Internal feeds"
-#~ msgstr "internen Datenquellen arbeiten"
-
-#~ msgid ""
-#~ "Market data is one of your biggest costs – and one of the least transparent"
-#~ msgstr ""
-#~ "Marktdaten gehören zu Ihren größten Kostenblöcken – und zu den am wenigsten "
-#~ "transparenten."
-
-#~ msgid ""
-#~ "Multiple vendors (Bloomberg, ICE, Refinitiv, EnAppSys, …) with overlapping "
-#~ "feeds."
-#~ msgstr ""
-#~ "Mehrere Anbieter (Bloomberg, ICE, Refinitiv, EnAppSys …) mit sich "
-#~ "überschneidenden Datenfeeds."
-
-#~ msgid "Little visibility into who actually uses which licenses."
-#~ msgstr "Geringe Transparenz darüber, wer welche Lizenzen tatsächlich nutzt."
-
-#~ msgid ""
-#~ "Complex entitlement files and invoices that nobody has time to reconcile."
-#~ msgstr ""
-#~ "Komplexe Entitlement-Dateien und Rechnungen, für deren Abgleich niemand Zeit"
-#~ " hat."
-
-#~ msgid "Regulatory pressure while costs keep growing."
-#~ msgstr "Regulatorischer Druck, während die Kosten weiter steigen."
-
-#~ msgid "Result today"
-#~ msgstr "Ergebnis heute"
-
-#~ msgid "Overspend, compliance risk and endless Excel firefighting."
-#~ msgstr ""
-#~ "Überhöhte Ausgaben, Compliance-Risiken und endloses „Feuerlöschen“ in Excel."
-
-#~ msgid ""
-#~ "DataNaut gives you a clean, contract-first view so you can act with "
-#~ "confidence: rationalise feeds, re-price contracts and redeploy usage where "
-#~ "it matters most."
-#~ msgstr ""
-#~ "DataNaut bietet Ihnen eine klare, contract-first Sicht, damit Sie mit "
-#~ "Sicherheit handeln können: Feeds rationalisieren, Verträge neu bepreisen und"
-#~ " die Nutzung dort neu zuordnen, wo sie den größten Wert stiftet."
-
-#~ msgid "Who DataNaut is for"
-#~ msgstr "Für wen DataNaut ist"
-
-#~ msgid ""
-#~ "Different teams care about different outcomes. Pick the persona that best "
-#~ "matches you, and we’ll tailor the conversation and roadmap."
-#~ msgstr ""
-#~ "Unterschiedliche Teams fokussieren auf unterschiedliche Ergebnisse. Wählen "
-#~ "Sie das Profil, das am besten zu Ihnen passt, und wir passen Gespräch und "
-#~ "Roadmap gezielt an."
-
-#~ msgid "Less admin, more trading."
-#~ msgstr "Weniger Administration, mehr Trading."
-
-#~ msgid "Spot overlapping feeds and unused licenses before renewals."
-#~ msgstr ""
-#~ "Überlappende Feeds und ungenutzte Lizenzen rechtzeitig vor Verlängerungen "
-#~ "erkennen."
-
-#~ msgid "Export-ready reports for regulators and internal audit."
-#~ msgstr "Exportfertige Reports für Aufsichtsbehörden und Internal Audit."
-
-#~ msgid "Contract-level view of spend by vendor, desk, user and entity."
-#~ msgstr ""
-#~ "Vertragsbasierte Sicht auf Ausgaben nach Anbieter, Desk, Nutzer und "
-#~ "juristischer Einheit."
-
-#~ msgid "Forecasting tools to support budgeting and scenario analysis."
-#~ msgstr ""
-#~ "Forecasting-Tools zur Unterstützung von Budgetierung und Szenarioanalysen."
-
-#~ msgid "Clear, defensible narrative for cost optimisation and ROI."
-#~ msgstr ""
-#~ "Klare, belastbare Storyline für Kostenoptimierung und Return on Investment."
-
-#~ msgid "Clear story on efficiency, control and growth."
-#~ msgstr "Klare Story zu Effizienz, Kontrolle und Wachstum."
-
-#~ msgid "Show how market data and tech subscriptions are under control."
-#~ msgstr ""
-#~ "Zeigen Sie, dass Marktdaten- und Technologie-Subscriptions unter Kontrolle "
-#~ "sind."
-
-#~ msgid "Bridge between cost savings agenda and growth initiatives."
-#~ msgstr "Brücke zwischen Kostensparagenda und Wachstumsinitiativen schaffen."
-
-#~ msgid ""
-#~ "Leave your details and we’ll get back to you to estimate your savings "
-#~ "potential based on a sample of your contracts and invoices."
-#~ msgstr ""
-#~ "Hinterlassen Sie Ihre Kontaktdaten und wir melden uns, um Ihr "
-#~ "Einsparpotenzial auf Basis einer Stichprobe Ihrer Verträge und Rechnungen zu"
-#~ " bewerten."
-
-#~ msgid ""
-#~ "Share a bit about your current market data setup, vendors and pain points."
-#~ msgstr ""
-#~ "Beschreiben Sie kurz Ihr aktuelles Marktdaten-Setup, Ihre Anbieter und Ihre "
-#~ "wichtigsten Pain Points."
-
-#~ msgid "Send"
-#~ msgstr "Senden"
-
-#~ msgid "How DataNaut works"
-#~ msgstr "Wie DataNaut funktioniert"
-
-#~ msgid ""
-#~ "A contract-first platform that connects your vendors, contracts, invoices "
-#~ "and entitlement files into a single, actionable view."
-#~ msgstr ""
-#~ "Eine contract-first Plattform, die Anbieter, Verträge, Rechnungen und "
-#~ "Entitlement-Dateien in einer einheitlichen, handlungsorientierten Sicht "
-#~ "zusammenführt."
-
-#~ msgid ""
-#~ "This page expands the “How it works” section from the homepage with more "
-#~ "detail for desks, finance and investors."
-#~ msgstr ""
-#~ "Diese Seite vertieft den Abschnitt „How it works“ der Startseite mit "
-#~ "zusätzlichen Details für Desks, Finance und Investoren."
-
-#~ msgid ""
-#~ "We ingest contracts, invoices and entitlement files from your core market "
-#~ "data and technology vendors – Bloomberg, ICE, Refinitiv, EnAppSys and "
-#~ "internal feeds. No code changes required on your side."
-#~ msgstr ""
-#~ "Wir ingestieren Verträge, Rechnungen und Entitlement-Dateien Ihrer zentralen"
-#~ " Marktdaten- und Technologieanbieter – Bloomberg, ICE, Refinitiv, EnAppSys "
-#~ "sowie interne Feeds. Änderungen an Ihrem Code sind nicht erforderlich."
-
-#~ msgid "Single cost & usage model"
-#~ msgstr "Einheitliches Kosten- & Nutzungsmodell"
-
-#~ msgid ""
-#~ "DataNaut maps everything to a common model by vendor, desk, user and legal "
-#~ "entity – turning PDFs and CSVs into a clean data layer. The result is a "
-#~ "single repository where finance, trading and procurement see the same "
-#~ "numbers."
-#~ msgstr ""
-#~ "DataNaut mappt alle Informationen auf ein gemeinsames Modell nach Anbieter, "
-#~ "Desk, Nutzer und juristischer Einheit und verwandelt PDFs und CSVs in eine "
-#~ "saubere Datenschicht. Das Ergebnis ist ein zentrales Repository, in dem "
-#~ "Finance, Trading und Procurement mit denselben Zahlen arbeiten."
-
-#~ msgid "Dashboards, alerts & savings"
-#~ msgstr "Dashboards, Alerts & Einsparungen"
-
-#~ msgid ""
-#~ "Dashboards highlight duplicate and underused licences, upcoming renewals and"
-#~ " saving opportunities. Exports for CFO, procurement and desks make it easy "
-#~ "to take decisions and document the savings story for investors and "
-#~ "regulators."
-#~ msgstr ""
-#~ "Dashboards zeigen doppelte und untergenutzte Lizenzen, anstehende "
-#~ "Verlängerungen und Einsparmöglichkeiten. Exporte für CFO, Procurement und "
-#~ "Desks erleichtern Entscheidungen und dokumentieren die Einsparstory für "
-#~ "Investoren und Aufsicht."
-
-#~ msgid "Simple pricing, aligned with value"
-#~ msgstr "Einfache Preisstruktur, ausgerichtet am Wert"
-
-#~ msgid ""
-#~ "DataNaut is priced around the number of legal entities, desks and vendors – "
-#~ "so that costs stay predictable while savings grow."
-#~ msgstr ""
-#~ "DataNaut orientiert sich preislich an der Anzahl der juristischen Einheiten,"
-#~ " Desks und Anbieter – so bleiben die Kosten planbar, während die "
-#~ "Einsparungen wachsen."
-
-#~ msgid ""
-#~ "Indicative structure – final pricing depends on scope, number of entities "
-#~ "and vendors. The goal is always to keep <strong>subscription &lt; realised "
-#~ "savings</strong>."
-#~ msgstr ""
-#~ "Indikative Struktur – die endgültige Preisgestaltung hängt von Scope, Anzahl"
-#~ " der Einheiten und Anbieter ab. Das Ziel ist stets, dass die "
-#~ "<strong>Subscription &lt; realisierte Einsparungen</strong> bleibt."
-
-#~ msgid "PILOT"
-#~ msgstr "PILOT"
-
-#~ msgid "Best for"
-#~ msgstr "Am besten geeignet für"
-
-#~ msgid "STANDARD · MOST COMMON"
-#~ msgstr "STANDARD · AM HÄUFIGSTEN"
-
-#~ msgid ""
-#~ "Institutions that treat market data & tech subscriptions as a managed asset "
-#~ "class, not just a cost line."
-#~ msgstr ""
-#~ "Institute, die Marktdaten- & Tech-Subscriptions als gemanagte Assetklasse "
-#~ "und nicht nur als Kostenposition verstehen."
-
-#~ msgid "ENTERPRISE"
-#~ msgstr "ENTERPRISE"
-
-#~ msgid "Support for transformation / consolidation projects."
-#~ msgstr "Unterstützung bei Transformations- und Konsolidierungsprojekten."
-
-#~ msgid ""
-#~ "Groups with significant spend and multiple platforms (Bloomberg, ICE, "
-#~ "Refinitiv, EnAppSys, internal feeds, etc.)."
-#~ msgstr ""
-#~ "Gruppen mit signifikanten Ausgaben und mehreren Plattformen (Bloomberg, ICE,"
-#~ " Refinitiv, EnAppSys, interne Feeds usw.)."
-
-#~ msgid ""
-#~ "Subscription should be a fraction of the savings DataNaut helps you unlock."
-#~ msgstr ""
-#~ "Die Subscription sollte nur ein Bruchteil der Einsparungen sein, die "
-#~ "DataNaut für Sie erschließt."
+msgid ""
+"Open the authenticator app on your phone and enter the 6-digit code for "
+"DataNaut (%(username)s)."
+msgstr ""
+
+#: portal/templates/portal/login_2fa.html:14
+msgid "Code"
+msgstr ""
+
+#: portal/templates/portal/login_2fa.html:17
+msgid "Verify"
+msgstr ""
+
+#: portal/templates/portal/login_2fa.html:21
+msgid ""
+"No phone at hand? Enter one of your recovery codes instead (for example "
+"abcde-fghjk)."
+msgstr ""
+
+#: portal/templates/portal/login_2fa.html:22
+msgid "Back to sign in"
+msgstr ""

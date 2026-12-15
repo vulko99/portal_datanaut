@@ -12,6 +12,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 import logging
 
 from .models import ContactRequest
@@ -20,6 +21,15 @@ from .models import ContactRequest
 CONSENT_VERSION = "privacy-2026-12-14"
 
 logger = logging.getLogger(__name__)
+
+# Labels of ContactRequest.PERSONA_CHOICES, marked here so makemessages picks them up;
+# contact.html translates them with {% trans label %}.
+PERSONA_LABELS = [
+    gettext_noop("Trading / dealing desks"),
+    gettext_noop("CFO / finance"),
+    gettext_noop("Investor / board"),
+    gettext_noop("Other / not specified"),
+]
 
 from . import roi
 
@@ -47,6 +57,7 @@ def roi_calculator(request):
         "factors": roi.METHOD_FACTOR,
         "dup_rate": roi.DUPLICATE_RATE,
         "over_rate": roi.OVERBILLING_RATE,
+        "export_text": roi.export_text(),
         "js_text": {
             "unused": _("Unused licences – %(category)s"),
             "exposure": _("Estimated annual exposure %(amount)s – %(share)s of annual spend"),
@@ -147,19 +158,28 @@ def security_overview(request):
     return render(request, "landing/security.html")
 
 
-def security_txt(request):
-    """RFC 9116 contact file for security researchers: /.well-known/security.txt"""
+def security_txt_body(base: str) -> str:
+    """RFC 9116 contact file; `base` is the public address of the website."""
     from datetime import timedelta
     expires = (timezone.now() + timedelta(days=365)).replace(microsecond=0)
-    base = f"{request.scheme}://{request.get_host()}"
-    body = (
+    return (
         f"Contact: mailto:{settings.PUBLIC_CONTACT_EMAIL}\n"
         f"Expires: {expires.strftime('%Y-%m-%dT%H:%M:%SZ')}\n"
         "Preferred-Languages: en, bg\n"
         f"Policy: {base}/en/security/\n"
         f"Canonical: {base}/.well-known/security.txt\n"
     )
+
+
+def security_txt(request):
+    """RFC 9116 contact file for security researchers: /.well-known/security.txt"""
+    body = security_txt_body(f"{request.scheme}://{request.get_host()}")
     return HttpResponse(body, content_type="text/plain; charset=utf-8")
+
+
+def not_found_static(request):
+    """404 page of the static website (export_static only; not routed in Django)."""
+    return render(request, "landing/404.html", status=404)
 
 
 def industries(request):

@@ -36,8 +36,16 @@
             </div>
           {% else %}
             {% if errors %}<p class="ct-errsum" role="alert">{% trans "Please check the highlighted fields." %}</p>{% endif %}
+            {% if site.static_export %}
+            <p class="ct-errsum" role="alert" id="ctErrFields" hidden>{% trans "Please check the highlighted fields." %}</p>
+            <p class="ct-errsum" role="alert" id="ctErrSend" hidden>{% blocktrans trimmed with email=site.email %}The request could not be sent. Please try again or email us at {{ email }}.{% endblocktrans %}</p>
+            <form method="post" action="/api/contact" novalidate id="contactForm">
+              <input type="hidden" name="lang" value="{{ LANGUAGE_CODE }}">
+              <input type="hidden" name="page" value="{{ request.path }}">
+            {% else %}
             <form method="post" novalidate>
               {% csrf_token %}
+            {% endif %}
 
               <div class="ct-hp" aria-hidden="true">
                 <label for="id_website">Website</label>
@@ -152,6 +160,54 @@
 
 {% endblock %}
 
+
+{% block extra_js %}
+{% if site.static_export and not success %}
+<script>
+(function () {
+  var form = document.getElementById('contactForm');
+  if (!form) return;
+  var f = form.elements;
+  var MSG = {
+    name: "{% trans 'Please enter your name.'|escapejs %}",
+    company: "{% trans 'Please enter your company.'|escapejs %}",
+    email: "{% trans 'Please enter a valid work email.'|escapejs %}",
+    consent: "{% trans 'Please confirm that you have read the Privacy Policy.'|escapejs %}"
+  };
+  var error = new URLSearchParams(location.search).get('error');
+  if (error === 'send') document.getElementById('ctErrSend').hidden = false;
+  if (error === 'fields') document.getElementById('ctErrFields').hidden = false;
+
+  function mark(el, text) {
+    var box = el.closest('.dn-field, .dn-consent');
+    box.classList.add('bad');
+    var span = box.querySelector('.err');
+    if (el.type === 'checkbox') {
+      span = box.querySelector('strong.err');
+      if (!span) { span = document.createElement('strong'); span.className = 'err'; box.querySelector('span').append(document.createElement('br'), span); }
+    } else if (!span) {
+      span = document.createElement('span'); span.className = 'err'; box.appendChild(span);
+    }
+    span.textContent = text;
+  }
+
+  form.addEventListener('submit', function (e) {
+    form.querySelectorAll('.bad').forEach(function (b) { b.classList.remove('bad'); });
+    form.querySelectorAll('.err').forEach(function (x) { if (x.previousSibling && x.previousSibling.nodeName === 'BR') x.previousSibling.remove(); x.remove(); });
+    var bad = false;
+    if (!f['name'].value.trim()) { mark(f['name'], MSG.name); bad = true; }
+    if (!f['company'].value.trim()) { mark(f['company'], MSG.company); bad = true; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f['email'].value.trim())) { mark(f['email'], MSG.email); bad = true; }
+    if (!f['consent'].checked) { mark(f['consent'], MSG.consent); bad = true; }
+    document.getElementById('ctErrFields').hidden = !bad;
+    document.getElementById('ctErrSend').hidden = true;
+    if (bad) { e.preventDefault(); return; }
+    form.querySelector('button[type=submit]').disabled = true;
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}
 
 {% block extra_head %}
 <style>

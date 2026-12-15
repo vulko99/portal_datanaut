@@ -1,5 +1,5 @@
 {% extends "landing/base.html" %}
-{% load i18n l10n %}
+{% load static i18n l10n %}
 
 {% block title %}{% trans "Savings calculator · DataNaut" %}{% endblock %}
 
@@ -130,7 +130,7 @@
           <p class="calculator-card-subtitle">{% trans "Example values are filled in. Replace them with your own." %}</p>
 
           <form id="roiForm" novalidate>
-            {% csrf_token %}
+            {% if not site.static_export %}{% csrf_token %}{% endif %}
             <div class="calc-input-group">
               <label class="calc-label" for="companyInput"><span class="calc-label-text">{% trans "Company name" %}</span></label>
               <input type="text" class="calc-text-input" id="companyInput" placeholder="{% trans 'Your company' %}" maxlength="120">
@@ -220,7 +220,7 @@
             <p id="leadMsg" class="lead-msg" role="status"></p>
             <div class="export-actions">
               <button type="button" class="lead-button export-button" id="exportExcelBtn">{% trans "Export to Excel" %}</button>
-              <button type="button" class="lead-button pdf-button" id="exportPdfBtn">{% trans "Download PDF" %}</button>
+              <button type="button" class="lead-button pdf-button" id="exportPdfBtn">{% if site.static_export %}{% trans "Save as PDF" %}{% else %}{% trans "Download PDF" %}{% endif %}</button>
             </div>
           </div>
 
@@ -271,16 +271,17 @@
   </div>
 </section>
 
-{{ factors|json_script:"roiFactors" }}
 {{ js_text|json_script:"roiText" }}
+{{ export_text|json_script:"roiExportText" }}
+<script src="{% static 'landing/roi-model.js' %}"></script>
+{% if site.static_export %}<script src="{% static 'landing/roi-export.js' %}"></script>{% endif %}
 <script>
 (function () {
   const RATES = { {% for key, label, rate in categories %}"{{ key }}": {{ rate }}{% if not forloop.last %}, {% endif %}{% endfor %} };
   const LABELS = { {% for key, label, rate in categories %}"{{ key }}": "{{ label|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %} };
-  const DUP_CATS = ["software", "data", "subscriptions"];
-  const DUP_RATE = {{ dup_rate|unlocalize }}, OVER_RATE = {{ over_rate|unlocalize }};
   const TX = JSON.parse(document.getElementById('roiText').textContent);
-  const FACTORS = JSON.parse(document.getElementById('roiFactors').textContent);
+  const XT = JSON.parse(document.getElementById('roiExportText').textContent);
+  const STATIC_SITE = {{ site.static_export|yesno:"true,false" }};
   const EXAMPLE = { software: 180000, data: 60000, mobile: 45000, subscriptions: 40000 };
   const T = {
     unused: TX.unused,
@@ -310,21 +311,12 @@
   }
 
   function calc() {
-    const d = inputs(), f = FACTORS[d.method] || 1;
-    let total = 0, dupBase = 0, exposure = 0;
-    const rows = [];
-    Object.keys(RATES).forEach((k) => {
-      const s = d['spend_' + k]; total += s;
-      if (DUP_CATS.includes(k)) dupBase += s;
-      const v = s * RATES[k] / 100 * f; exposure += v;
-      rows.push([T.unused.replace('%(category)s', LABELS[k]), v]);
-    });
-    const dup = dupBase * DUP_RATE * f, over = total * OVER_RATE * f;
-    exposure += dup + over;
-    rows.push([T.dup, dup], [T.over, over]);
-    const target = exposure * 0.7;
+    const d = inputs(), est = window.DataNautROI.estimate(d, XT.default_company);
+    const exposure = est.exposure, target = est.target;
+    const rows = Object.keys(RATES).map((k) => [T.unused.replace('%(category)s', LABELS[k]), est.unused[k]]);
+    rows.push([T.dup, est.duplicates], [T.over, est.overbilling]);
     $('targetAmount').textContent = eur(target);
-    $('exposureText').textContent = T.exposure.replace('%(amount)s', eur(exposure)).replace('%(share)s', pct(total ? exposure / total : 0));
+    $('exposureText').textContent = T.exposure.replace('%(amount)s', eur(exposure)).replace('%(share)s', pct(est.share));
     $('leakList').innerHTML = '';
     rows.forEach(([label, v]) => {
       const li = document.createElement('li');
@@ -332,12 +324,12 @@
       const b = document.createElement('span'); b.textContent = eur(v);
       li.append(a, b); $('leakList').appendChild(li);
     });
-    $('perEmployee').textContent = eur(d.employees ? target / d.employees : 0);
-    $('sc_conservative').textContent = eur(exposure * 0.5);
+    $('perEmployee').textContent = eur(est.per_employee);
+    $('sc_conservative').textContent = eur(est.scenarios.conservative);
     $('sc_target').textContent = eur(target);
-    $('sc_optimistic').textContent = eur(exposure * 0.9);
-    $('todayReview').textContent = T.review[d.method];
-    return { d, exposure, target };
+    $('sc_optimistic').textContent = eur(est.scenarios.optimistic);
+    $('todayReview').textContent = T.review[est.method];
+    return { d, est, exposure, target };
   }
 
   document.querySelectorAll('[data-num]').forEach((el) => {
@@ -346,17 +338,28 @@
   $('companyInput').addEventListener('input', calc);
   $('methodInput').addEventListener('change', calc);
 
+  const stamp = () => new Date().toISOString().slice(0, 10);
+  function save(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+{% if site.static_export %}
+  $('exportExcelBtn').addEventListener('click', () => {
+    try { save(window.DataNautROIExport.xlsx(calc().est, XT), 'datanaut-savings-' + stamp() + '.xlsx'); }
+    catch (err) { alert(T.exportFailed); }
+  });
+  $('exportPdfBtn').addEventListener('click', () => window.DataNautROIExport.print(calc().est, XT, document.documentElement.lang));
+{% else %}
   const csrf = () => document.querySelector('[name=csrfmiddlewaretoken]').value;
   async function download(url, name) {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf() }, body: JSON.stringify(inputs()) });
     if (!r.ok) { alert(T.exportFailed); return; }
-    const blob = await r.blob(), a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    save(await r.blob(), name);
   }
-  const stamp = () => new Date().toISOString().slice(0, 10);
   $('exportExcelBtn').addEventListener('click', () => download("{% url 'export_report_xlsx' %}", 'datanaut-savings-' + stamp() + '.xlsx'));
   $('exportPdfBtn').addEventListener('click', () => download("{% url 'export_report_pdf' %}", 'datanaut-savings-' + stamp() + '.pdf'));
+{% endif %}
 
   $('leadForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -365,7 +368,11 @@
     if (!$('leadConsent').checked) { msg.textContent = T.needConsent; msg.className = 'lead-msg bad'; return; }
     const { d, exposure, target } = calc();
     const fd = new FormData();
+{% if site.static_export %}
+    fd.append('lang', document.documentElement.lang || 'en'); fd.append('page', location.pathname);
+{% else %}
     fd.append('csrfmiddlewaretoken', csrf());
+{% endif %}
     fd.append('name', email.split('@')[0]);
     fd.append('company', d.company || '-');
     fd.append('email', email);
@@ -377,8 +384,14 @@
     fd.append('message', m);
     btn.disabled = true;
     try {
-      const r = await fetch("{% url 'contact' %}", { method: 'POST', body: fd, credentials: 'same-origin' });
-      if (!(r.ok && r.url.indexOf('sent=1') !== -1)) throw new Error('bad');
+      if (STATIC_SITE) {
+        const r = await fetch('/api/contact', { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+        const j = r.ok ? await r.json() : {};
+        if (!j.ok) throw new Error('bad');
+      } else {
+        const r = await fetch("{% url 'contact' %}", { method: 'POST', body: fd, credentials: 'same-origin' });
+        if (!(r.ok && r.url.indexOf('sent=1') !== -1)) throw new Error('bad');
+      }
       msg.textContent = T.thanks; msg.className = 'lead-msg ok'; e.target.reset();
     } catch (err) {
       msg.textContent = T.failed; msg.className = 'lead-msg bad';

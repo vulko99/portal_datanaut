@@ -7,6 +7,7 @@
     <div class="dn-eyebrow">{% block legal_eyebrow %}{% trans "Legal" %}{% endblock %}</div>
     <h1>{% block legal_title %}{% endblock %}</h1>
     <p class="dn-small" style="margin-top:12px">{% block legal_updated %}{% endblock %}</p>
+    {% if LANGUAGE_CODE == "de" %}<p class="dn-small" style="margin-top:8px"><strong>{% trans "This document is currently available in English only. The English version is binding." %}</strong></p>{% endif %}
   </div>
 </div>
 <section class="dn-section" style="padding-top:clamp(28px,4vw,48px)">

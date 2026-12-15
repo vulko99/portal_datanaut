@@ -150,6 +150,8 @@ p{margin:0 0 1rem}
 #dn-drawer .langs{display:flex;gap:8px;margin-top:24px}
 #dn-drawer .langs button{border:1.5px solid var(--rule-2);background:#fff;min-height:44px;padding:0 16px;border-radius:2px;font-weight:600}
 #dn-drawer .langs button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+#dn-drawer .langs a{display:inline-flex;align-items:center;border:1.5px solid var(--rule-2);background:#fff;min-height:44px;padding:0 16px;border-radius:2px;font-weight:600;font-size:inherit;color:var(--ink);text-decoration:none}
+#dn-drawer .langs a.on{border-color:var(--ink);background:var(--ink);color:#fff}
 
 /* ---------- surfaces ---------- */
 .dn-panel{background:var(--wash);display:flex;flex-direction:column;border-top:3px solid var(--ink)}
@@ -362,6 +364,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink)
       <li class="dn-dd dn-lang">
         <a href="#" onclick="return false;" aria-haspopup="true">{{ LANGUAGE_CODE|upper }}<span class="dn-caret">▼</span></a>
         <ul class="dn-dd-menu">
+          {% if site.static_export %}
+          {% for code, name, url in site.lang_urls %}
+          <li><a href="{{ url }}" hreflang="{{ code }}" lang="{{ code }}">{% if code == "bg" %}Български{% elif code == "de" %}Deutsch{% else %}English{% endif %}</a></li>
+          {% endfor %}
+          {% else %}
           <li><form method="post" action="{% url 'set_language' %}">{% csrf_token %}
             <input type="hidden" name="next" value="{{ request.get_full_path }}">
             <input type="hidden" name="language" value="en">
@@ -374,6 +381,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink)
             <input type="hidden" name="next" value="{{ request.get_full_path }}">
             <input type="hidden" name="language" value="de">
             <button type="submit">Deutsch</button></form></li>
+          {% endif %}
         </ul>
       </li>
     </ul>
@@ -396,6 +404,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink)
   <a href="{% url 'about' %}">{% trans "About" %}</a>
   <a href="{% url 'contact' %}">{% trans "Book assessment" %}</a>
   <div class="langs">
+    {% if site.static_export %}
+    {% for code, name, url in site.lang_urls %}
+    <a href="{{ url }}" hreflang="{{ code }}" class="{% if code == LANGUAGE_CODE %}on{% endif %}">{{ code|upper }}</a>
+    {% endfor %}
+    {% else %}
     {% for code, name in LANGUAGES %}
     <form method="post" action="{% url 'set_language' %}">{% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
@@ -403,6 +416,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink)
       <button type="submit" class="{% if code == LANGUAGE_CODE %}on{% endif %}">{{ code|upper }}</button>
     </form>
     {% endfor %}
+    {% endif %}
   </div>
 </div>
 
@@ -438,7 +452,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink)
         <a href="{% url 'about' %}">{% trans "About" %}</a>
         <a href="{% url 'contact' %}">{% trans "Contact" %}</a>
         <a href="mailto:{{ site.email }}">{{ site.email }}</a>
-        <a href="{% url 'portal_login' %}">{% trans "Client portal" %}</a>
+        <a href="{{ site.portal_login_url }}">{% trans "Client portal" %}</a>
       </div>
     </div>
     <div class="dn-foot-bot">
