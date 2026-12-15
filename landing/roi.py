@@ -144,6 +144,45 @@ def _assumptions(est: Estimate):
     return lines
 
 
+def export_text() -> dict:
+    """Translated labels for the browser-side exports of the static website (roi-export.js)."""
+    labels = category_labels()
+    assumptions = {}
+    for method in METHOD_FACTOR:
+        probe = estimate({"method": method})
+        assumptions[method] = _assumptions(probe)
+    return {
+        "title": _("DataNaut – savings estimate"),
+        "pdf_title": _("Savings estimate"),
+        "sheet": _("Estimate")[:31],
+        "annual_spend": _("Annual spend"),
+        "total": _("Total"),
+        "employees": _("Employees"),
+        "tracking": _("Tracking today"),
+        "leaks": _("Where the money leaks"),
+        "unused": _("Unused licences – %(category)s"),
+        "dup": _("The same product bought twice"),
+        "over": _("Invoices above the contracted price"),
+        "exposure": _("Estimated annual exposure"),
+        "exposure_line": _("Estimated annual exposure %(amount)s – %(share)s of annual spend"),
+        "share": _("Share of annual spend"),
+        "recoverable": _("Recoverable in 12 months"),
+        "recoverable_target": _("Recoverable in 12 months (target)"),
+        "scenarios": {
+            "conservative": _("Conservative (50%)"),
+            "target": _("Target (70%)"),
+            "optimistic": _("Optimistic (90%)"),
+        },
+        "per_employee": _("Per employee per year (target)"),
+        "assumptions_title": _("Assumptions"),
+        "assumptions": assumptions,
+        "categories": labels,
+        "methods": method_labels(),
+        "default_company": _("Your company"),
+        "contact": settings.PUBLIC_CONTACT_EMAIL,
+    }
+
+
 # ---------------------------------------------------------------- Excel
 
 def to_xlsx(est: Estimate) -> bytes:

@@ -275,6 +275,15 @@ BACKUP_PROVIDER = os.environ.get("BACKUP_PROVIDER", "")  # default: worked out f
 FOUNDER_NAME = os.environ.get("FOUNDER_NAME", "")
 FOUNDER_LINKEDIN_URL = os.environ.get("FOUNDER_LINKEDIN_URL", "")
 
+# ---------- STATIC MARKETING SITE (Cloudflare Pages) ----------
+# `python manage.py export_static` writes the public website to ./static_site.
+# Sign-in links on that site point here, where the portal keeps running.
+PORTAL_BASE_URL = os.environ.get("PORTAL_BASE_URL", "https://vulko99.pythonanywhere.com").rstrip("/")
+# Public address of the static site (used in /.well-known/security.txt).
+STATIC_SITE_URL = os.environ.get("STATIC_SITE_URL", "https://datanaut.space").rstrip("/")
+# Set to True only while export_static renders the pages.
+STATIC_EXPORT = False
+
 # ---------- REPORTING CURRENCY ----------
 # EUR per 1 unit of each currency, used to show totals in EUR on the dashboard.
 # Override without a code change: FX_RATES_TO_EUR="USD=0.86,GBP=1.15"

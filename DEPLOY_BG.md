@@ -404,3 +404,66 @@ cd ~/portal_datanaut && /home/vulko99/.virtualenvs/portal_portal/bin/python mana
 - След преместване на **eu.pythonanywhere.com** добави в `.env`: `DATA_REGION=EU – Frankfurt, Germany` и Reload. Тогава страниците „Сигурност“ и „Обработване на данни“ показват местоположението.
 - Когато `BACKUP_S3_*` е попълнен, Backblaze се появява автоматично като подизпълнител в политиката за поверителност и в DPA.
 - Минималната дължина на нова парола вече е 12 знака (старите пароли продължават да работят).
+
+## 22. Публичният сайт в Cloudflare Pages (порталът остава в PythonAnywhere)
+
+Маркетинговият сайт (EN/BG/DE) се качва като статичен сайт в Cloudflare. Порталът, входът, импортът и таблата остават в PythonAnywhere.
+
+### Обновяване на статичния сайт (след всяка промяна по сайта)
+
+На твоя компютър, в папката на проекта:
+
+```bash
+python manage.py export_static
+```
+
+Командата прави папка `static_site/` с всички страници на трите езика. Накрая проверява за счупени линкове, стари адреси и непреведен текст. Ако напише `Check passed`, качи промяната в GitHub (commit + push). Cloudflare публикува сам.
+
+### Еднократно: Zapier (получава запитванията от формите)
+
+1. zapier.com → **Create Zap** → тригер **Webhooks by Zapier → Catch Hook**. Webhooks е платено приложение в Zapier (план Professional).
+2. Копирай адреса, който Zapier показва (`https://hooks.zapier.com/hooks/catch/...`).
+3. Действия в същия Zap, например:
+   - **Email by Zapier** или Outlook → писмо до теб с полетата name, email, company, message;
+   - **Google Sheets → Create Row**, за да се пазят всички запитвания (вместо базата в PythonAnywhere).
+
+Полета, които идват: `name, email, company, message, consent_version, submitted_at, page, lang, role, persona, marketing_opt_in`.
+
+### Еднократно: Cloudflare Pages
+
+1. dash.cloudflare.com → **Workers & Pages → Create → Pages → Connect to Git**. Избери репото `portal_datanaut`, клон `main`.
+2. Настройки на build-а:
+   - Framework preset: **None**
+   - Build command: *(празно)*
+   - Build output directory: `/`
+   - Root directory (Advanced): `static_site`
+3. **Settings → Variables and Secrets → Add** (Production): име `ZAPIER_HOOK_URL`, тип **Secret**, стойност = адресът от Zapier. После **Deployments → Retry deployment**.
+4. Проба: отвори `https://<проект>.pages.dev/bg/contact/`, изпрати запитване. Трябва да видиш страницата „Запитването е получено“ и данните да пристигнат в Zapier.
+5. Собствен домейн: **Custom domains → Set up a domain → datanaut.space**.
+
+Алтернатива без Git: `cd static_site` и после `npx wrangler pages deploy . --project-name datanaut`. Командата трябва да се пусне от папката `static_site`, за да се качи и функцията за формата.
+
+### Какво прави всеки файл в `static_site/`
+
+| Файл | За какво е |
+|---|---|
+| `en/ bg/ de/…/index.html` | страниците (48 бр.) |
+| `static/` | шрифтове, картинки, JS на калкулатора |
+| `functions/api/contact.js` | приема формите и ги праща към Zapier |
+| `_redirects` | `/` → `/en/` |
+| `_headers` | защитни хедъри (HSTS, X-Frame-Options, CSP…) |
+| `404.html` | страница „Не е намерена“ |
+| `.well-known/security.txt` | контакт за доклади за уязвимости |
+
+Не редактирай файловете в `static_site/` на ръка. Командата ги изтрива и създава наново при всяко пускане.
+
+### Настройки в `.env` (по избор)
+
+- `PORTAL_BASE_URL=https://vulko99.pythonanywhere.com`: накъде водят линковете „Client portal“. Смени го, когато порталът мине на собствен адрес (например `https://app.datanaut.space`), и пусни `export_static` отново.
+- `STATIC_SITE_URL=https://datanaut.space`: адресът на сайта в `security.txt`.
+
+### Разлики спрямо сайта в PythonAnywhere
+
+- Запитванията отиват в Zapier, не в Django admin.
+- В ROI калкулатора Excel файлът се прави в браузъра. Бутонът за PDF отваря печат („Запази като PDF“).
+- Правните страници на немски са на английски, с бележка, че английската версия е обвързваща.

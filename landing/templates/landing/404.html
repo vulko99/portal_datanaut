@@ -1,0 +1,19 @@
+{% extends "landing/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Page not found · DataNaut" %}{% endblock %}
+
+{% block content %}
+<div class="dn-phero">
+  <div class="dn-shell">
+    <div class="dn-eyebrow">404</div>
+    <h1>{% trans "This page does not exist" %}</h1>
+    <p class="dn-lede" style="margin-top:16px">{% trans "The address may be mistyped, or the page has moved." %}</p>
+    <p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap">
+      <a class="dn-btn dn-btn-solid" href="/en/">{% trans "Go to the home page" %}</a>
+      <a class="dn-btn" href="/bg/" lang="bg">Към началната страница</a>
+      <a class="dn-btn" href="/de/" lang="de">Zur Startseite</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

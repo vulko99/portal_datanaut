@@ -1,0 +1,5 @@
+Contact: mailto:hello@datanaut.space
+Expires: 2027-12-15T09:24:27Z
+Preferred-Languages: en, bg
+Policy: https://datanaut.space/en/security/
+Canonical: https://datanaut.space/.well-known/security.txt
