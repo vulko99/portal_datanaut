@@ -1,5 +1,5 @@
 Contact: mailto:security@datanauthq.com
-Expires: 2027-12-15T10:48:25Z
+Expires: 2027-12-15T19:10:07Z
 Preferred-Languages: en, bg
 Policy: https://datanauthq.com/en/security/
 Canonical: https://datanauthq.com/.well-known/security.txt
