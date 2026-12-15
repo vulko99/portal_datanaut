@@ -39,6 +39,8 @@ def _mark_sso_session(sender, request, user, **kwargs):
     """Microsoft sign-in counts as two-factor: Microsoft applies the client's own MFA policy."""
     if kwargs.get("sociallogin") is not None:
         request.session[SSO_KEY] = True
+        from . import security_log
+        security_log.mark_microsoft(request)
 
 
 class PortalLoginView(LoginView):
@@ -93,6 +95,9 @@ def two_factor_verify(request):
     if request.method == "POST":
         fail_key = _user_fail_key(user.pk)
         if cache.get(fail_key, 0) >= MAX_CODE_FAILURES_PER_USER:
+            from . import security_log
+            from .models import LoginEvent
+            security_log.record(request, LoginEvent.LOCKED, user=user, method="2fa", reason="Too many wrong codes")
             request.session.pop(PENDING_KEY, None)
             messages.error(request, f"Too many wrong codes. Sign-in is paused for {window // 60} minutes.")
             return redirect("portal_login")
@@ -124,6 +129,9 @@ def two_factor_verify(request):
                 next_url = settings.LOGIN_REDIRECT_URL
             return redirect(next_url)
 
+        from . import security_log
+        from .models import LoginEvent
+        security_log.record(request, LoginEvent.FAILED, user=user, method="2fa", reason="Wrong two-factor code")
         try:
             cache.incr(fail_key)
         except ValueError:

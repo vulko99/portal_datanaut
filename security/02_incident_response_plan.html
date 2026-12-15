@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DataNaut – Incident Response Plan</title>
+<link rel="stylesheet" href="pack.css">
+</head>
+<body>
+<div class="doc">
+<header>
+  <div class="brand">Data<span>N</span>aut</div>
+  <h1>Incident Response Plan</h1>
+  <div class="meta">Version 1.0 · 15 December 2026 · Owner: Founder · Review: yearly and after every major incident · Classification: Confidential – shared under NDA</div>
+</header>
+
+<h2>1. Purpose and scope</h2>
+<p>This plan sets out how DataNaut detects, contains, resolves and reports security incidents and service outages affecting the DataNaut platform, client data held for a cost assessment, and the accounts used to run them (hosting, code repository, backup storage, e-mail).</p>
+<p>An <strong>incident</strong> is any event that compromises, or may compromise, the confidentiality, integrity or availability of client data or of the service. A <strong>personal data breach</strong> is an incident that leads to the accidental or unlawful destruction, loss, alteration, unauthorised disclosure of, or access to, personal data (Art. 4(12) GDPR).</p>
+
+<h2>2. Roles</h2>
+<table>
+  <tr><th>Role</th><th>Who</th><th>Responsibility</th></tr>
+  <tr><td>Incident lead</td><td>Founder</td><td>Decides severity, leads the response, communicates with clients and authorities, closes the incident.</td></tr>
+  <tr><td>Technical support</td><td>Contracted developer under NDA, when engaged</td><td>Investigation and fixes, as instructed by the incident lead.</td></tr>
+  <tr><td>Client contact</td><td>Named in each client's contract</td><td>Receives notices and updates; coordinates the client's own response and reporting.</td></tr>
+</table>
+<p>Contact details of the client contacts, the hosting provider (PythonAnywhere support), the backup provider (Backblaze support) and the Bulgarian Commission for Personal Data Protection (КЗЛД) are kept in the password manager together with the account credentials, so they are available even if e-mail is unavailable.</p>
+
+<h2>3. Detection</h2>
+<ul>
+  <li>Automatic e-mail on every server error (HTTP 500) and on every failed backup.</li>
+  <li>Sign-in history: repeated failed sign-ins and lock-outs, reviewed weekly and whenever an alert or client report points to them.</li>
+  <li>Weekly dependency vulnerability scan and Dependabot alerts.</li>
+  <li>Reports from clients, users, the hosting or storage provider, or security researchers (hello@datanaut.space, security.txt).</li>
+</ul>
+
+<h2>4. Severity</h2>
+<table>
+  <tr><th>Level</th><th>Examples</th><th>Start of response</th></tr>
+  <tr><td><strong>Critical</strong></td><td>Confirmed access to client data by an unauthorised person; data of one client visible to another; ransomware or loss of data; compromise of an administrative account or encryption key; service unavailable for all clients.</td><td>Immediately, 24/7</td></tr>
+  <tr><td><strong>High</strong></td><td>Suspected unauthorised access not yet confirmed; exploitable vulnerability in production; service unavailable for one client or degraded for all for more than 2 hours.</td><td>Within 4 hours</td></tr>
+  <tr><td><strong>Medium</strong></td><td>Vulnerability without known exploitation; failed backup; repeated brute-force attempts blocked by the controls.</td><td>Next business day</td></tr>
+  <tr><td><strong>Low</strong></td><td>Single blocked attempt; minor configuration finding.</td><td>Within 5 business days</td></tr>
+</table>
+
+<h2>5. Response steps</h2>
+<ol>
+  <li><strong>Record.</strong> Open an incident record: time of detection, source, what is known, severity. Every later action is added with a timestamp.</li>
+  <li><strong>Contain.</strong> As appropriate: disable affected user accounts or the whole organization (Organization → inactive); sign everyone out by deleting all sessions (<code>Session.objects.all().delete()</code>); change passwords and MFA of affected administrative accounts; rotate encryption keys (<code>encrypt_files --rotate</code>); block offending IP addresses; take the service offline if data is at risk.</li>
+  <li><strong>Preserve evidence.</strong> Keep copies of server logs, sign-in history and the audit trail before any clean-up. Do not delete backups that may be needed for investigation.</li>
+  <li><strong>Assess.</strong> Which clients, which data, how many data subjects, since when, whether the data was encrypted and whether the key may have been exposed.</li>
+  <li><strong>Notify</strong> (section 6).</li>
+  <li><strong>Eradicate and recover.</strong> Fix the cause; restore from the last clean backup if needed (Business Continuity and Disaster Recovery Plan, section 5); verify integrity; return to service.</li>
+  <li><strong>Close and learn.</strong> Write the final report; record root cause and corrective actions with owners and dates; update this plan where needed.</li>
+</ol>
+
+<h2>6. Notification</h2>
+<table>
+  <tr><th>To whom</th><th>When</th><th>What</th></tr>
+  <tr><td>Affected clients</td><td>Without undue delay; first notice within 24 hours of identifying an incident that affects their data or the service</td><td>What happened, when, data and users affected, measures taken, what the client should do, contact person. Further facts follow as they become known.</td></tr>
+  <tr><td>Affected clients – personal data breach</td><td>In any case within 48 hours of becoming aware (DPA)</td><td>Information required by Art. 33(3) GDPR, so the client as controller can notify its supervisory authority within 72 hours.</td></tr>
+  <tr><td>Affected clients – updates</td><td>At least every 24 hours until resolved; final report within 10 business days of closure</td><td>Progress, root cause, corrective actions.</td></tr>
+  <tr><td>КЗЛД (Bulgarian supervisory authority)</td><td>Within 72 hours, only for breaches where DataNaut itself is controller (website, own business contacts)</td><td>Art. 33 GDPR notification via cpdp.bg.</td></tr>
+  <tr><td>Data subjects</td><td>Decided by the controller (the client) for client data; by DataNaut for its own data, where Art. 34 GDPR applies</td><td>Clear description and advice.</td></tr>
+</table>
+<p>Clients subject to DORA or NIS2 receive the information they need to classify the incident and to meet their own reporting deadlines (DORA Art. 19: initial notification to the competent authority within 4 hours of classification and no later than 24 hours of detection; NIS2 Art. 23: early warning within 24 hours). DataNaut answers such requests as a priority.</p>
+
+<h2>7. Vulnerability disclosure</h2>
+<p>Security researchers can report issues to hello@datanaut.space (see /.well-known/security.txt). We acknowledge within one business day, keep the reporter informed, and take no action against good-faith research that does not access more data than needed to show the issue.</p>
+
+<h2>8. Testing and review</h2>
+<ul>
+  <li>Yearly table-top exercise of one scenario (e.g. compromised administrator account; data visible across clients; loss of the hosting account), with the result recorded.</li>
+  <li>Review of this plan yearly and after every Critical or High incident.</li>
+</ul>
+
+<h2>Annex – incident record template</h2>
+<table>
+  <tr><td class="q">Incident number / title</td><td></td></tr>
+  <tr><td class="q">Detected (date, time, by whom, how)</td><td></td></tr>
+  <tr><td class="q">Severity and reason</td><td></td></tr>
+  <tr><td class="q">Clients and data affected; number of data subjects</td><td></td></tr>
+  <tr><td class="q">Personal data breach? Encrypted? Key exposed?</td><td></td></tr>
+  <tr><td class="q">Containment actions (with times)</td><td></td></tr>
+  <tr><td class="q">Notifications sent (to whom, when)</td><td></td></tr>
+  <tr><td class="q">Root cause</td><td></td></tr>
+  <tr><td class="q">Recovery and verification</td><td></td></tr>
+  <tr><td class="q">Corrective actions (owner, due date)</td><td></td></tr>
+  <tr><td class="q">Closed (date, by whom)</td><td></td></tr>
+</table>
+
+<footer>DataNaut · Incident Response Plan · v1.0 · Confidential</footer>
+</div>
+</body>
+</html>

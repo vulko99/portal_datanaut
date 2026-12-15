@@ -1,0 +1,35 @@
+# On every push and pull request, and every Monday: run the tests, Django's
+# deployment checks and a scan of the Python packages for known
+# vulnerabilities. A red cross on GitHub means something needs a look.
+name: Tests and security checks
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_SECRET_KEY: ci-only-not-secret-0123456789abcdefghijklmnopqrstuvwxyz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt pip-audit
+      - name: Known vulnerabilities in packages
+        run: pip-audit -r requirements.txt --strict
+      - name: Django checks
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+      - name: Tests
+        run: python manage.py test

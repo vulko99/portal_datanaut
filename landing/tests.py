@@ -73,3 +73,18 @@ class LegalAndConsentTests(TestCase):
         self.assertFalse(lead.marketing_opt_in)
         self.client.post(url, {**post, "consent": "on", "marketing": "on", "email": "maria@test.bg"})
         self.assertTrue(ContactRequest.objects.get(email="maria@test.bg").marketing_opt_in)
+
+
+class SecurityPageTests(TestCase):
+    def test_security_page_and_security_txt(self):
+        for lang, phrase in (("en", "Sign-in and access"), ("bg", "Вход и достъп")):
+            with translation.override(lang):
+                url = reverse("security_overview")
+                r = self.client.get(url)
+                home = self.client.get(reverse("home"))
+            self.assertContains(r, phrase)
+            self.assertContains(home, url)
+        r = self.client.get("/.well-known/security.txt")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("Contact: mailto:", r.content.decode())
+        self.assertIn("Expires: ", r.content.decode())

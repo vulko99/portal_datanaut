@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DataNaut – Security and Data Protection Overview</title>
+<link rel="stylesheet" href="pack.css">
+</head>
+<body>
+<div class="doc">
+<header>
+  <div class="brand">Data<span>N</span>aut</div>
+  <h1>Security and Data Protection Overview</h1>
+  <div class="meta">Vendor due diligence answers · Version 1.0 · 15 December 2026 · Classification: Confidential – shared under NDA</div>
+</header>
+
+<p>This document answers the questions most often asked in vendor security and third-party risk assessments. It describes the DataNaut platform (contract, invoice and licence cost management) and the cost assessment service. If your questionnaire asks something not covered here, send it to us and we will answer it in writing.</p>
+
+<h2>1. Company and service</h2>
+<table>
+  <tr><td class="q">Service</td><td>DataNaut: a web platform that reconciles contracts, invoices, licences and usage for software, market data, mobile, subscriptions and cloud; and a fixed-fee cost assessment of a client's largest vendors.</td></tr>
+  <tr><td class="q">Delivery model</td><td>Multi-tenant SaaS, accessed with a web browser. No software is installed at the client.</td></tr>
+  <tr><td class="q">Location of the company</td><td>Sofia, Bulgaria (EU). Governing law: Bulgarian law.</td></tr>
+  <tr><td class="q">Typical classification under DORA</td><td>An ICT service that supports cost control and procurement. In our experience clients classify it as <strong>not</strong> supporting a critical or important function. The contract annex (document 4) covers Art. 30(2) DORA in full and offers the Art. 30(3) elements on request.</td></tr>
+  <tr><td class="q">Security contact</td><td>hello@datanaut.space · /.well-known/security.txt on our website</td></tr>
+</table>
+
+<h2>2. Data processed</h2>
+<table>
+  <tr><td class="q">Categories of data</td><td>Contract terms and documents; invoices; vendor and service catalogue; licence assignments and usage reports; user identifiers (name, work e-mail, username, department, line manager); platform users' sign-in data and activity log.</td></tr>
+  <tr><td class="q">Special categories (Art. 9 GDPR)</td><td>None. Clients are asked not to upload such data.</td></tr>
+  <tr><td class="q">Payment card data</td><td>None. PCI DSS is not in scope.</td></tr>
+  <tr><td class="q">GDPR role</td><td>Processor for client data (Art. 28 GDPR, under a data processing agreement); controller only for our own website and business contacts.</td></tr>
+  <tr><td class="q">Data location</td><td>Application, database and files: PythonAnywhere, EU region (eu.pythonanywhere.com), Amazon Web Services data centre in Frankfurt, Germany. Encrypted backups: Backblaze B2, EU Central region (Amsterdam, the Netherlands). No client data is stored outside the EU.</td></tr>
+  <tr><td class="q">Use of client data</td><td>Only to provide the service to that client. Never sold, shared with the vendors we analyse, aggregated into benchmarks, or used to train models.</td></tr>
+</table>
+
+<h2>3. Sub-processors</h2>
+<table>
+  <tr><th>Sub-processor</th><th>Purpose</th><th>Location</th><th>Data</th></tr>
+  <tr><td>PythonAnywhere LLP (on Amazon Web Services)</td><td>Hosting of the application, database and uploaded files</td><td>EU – Frankfurt, Germany</td><td>All client data</td></tr>
+  <tr><td>Backblaze, Inc.</td><td>Storage of encrypted backups</td><td>EU – Amsterdam, the Netherlands</td><td>Encrypted archives only; Backblaze has no key</td></tr>
+  <tr><td>Microsoft (Exchange Online)</td><td>E-mail notifications from the platform</td><td>EU Data Boundary</td><td>Recipient e-mail, notification text</td></tr>
+</table>
+<p>Clients are notified at least 30 days before a new sub-processor is used and may object.</p>
+
+<h2>4. Tenant isolation</h2>
+<table>
+  <tr><td class="q">How are clients separated?</td><td>Every record belongs to an organization. Data access goes through a database manager that limits every query to the signed-in user's organization; a user without an organization sees nothing. Cross-organization access exists only in the internal administration area, reserved for DataNaut staff with two-factor authentication.</td></tr>
+  <tr><td class="q">Is the isolation tested?</td><td>Yes. The automated test suite includes tests that users of one organization cannot read, change or download another organization's records and files.</td></tr>
+  <tr><td class="q">Dedicated address</td><td>Each client can have its own portal address (e.g. company.datanaut.space). On that address only that client's users can sign in.</td></tr>
+</table>
+
+<h2>5. Identity and access management</h2>
+<table>
+  <tr><td class="q">Single sign-on</td><td>Microsoft Entra ID via OpenID Connect, restricted to the client's tenant. The client's MFA and conditional access policies apply. Password sign-in can be disabled for the organization.</td></tr>
+  <tr><td class="q">Multi-factor authentication</td><td>Authenticator-app codes (TOTP, RFC 6238), one-time use, with hashed recovery codes. The client's administrator can make MFA mandatory for everyone. MFA is mandatory for DataNaut administrators.</td></tr>
+  <tr><td class="q">Password policy</td><td>Minimum 12 characters; rejected if common, numeric only or similar to the user's details. Stored with PBKDF2-SHA256 (Django default work factor).</td></tr>
+  <tr><td class="q">Brute-force protection</td><td>15-minute lock-out after 5 failed attempts for one username or 20 from one IP address; separate limits on wrong MFA codes.</td></tr>
+  <tr><td class="q">Session management</td><td>Secure, HttpOnly, SameSite cookies. Sign-out after inactivity (default 30 minutes, set by the client between 15 minutes and 2 hours); absolute session limit 8 hours; session ends when the browser closes.</td></tr>
+  <tr><td class="q">Authorization</td><td>Roles: Administrator, Editor, Viewer, Requester, Department head. Enforced on the server for every request. Approval of access requests in two steps (line manager, then approving team).</td></tr>
+  <tr><td class="q">User provisioning and removal</td><td>By the client's administrator in the platform. With Microsoft sign-in, a user disabled in Entra ID can no longer sign in.</td></tr>
+</table>
+
+<h2>6. Encryption</h2>
+<table>
+  <tr><td class="q">In transit</td><td>HTTPS only, TLS 1.2 or higher (provider-managed certificates). HSTS for one year. HTTP is redirected to HTTPS.</td></tr>
+  <tr><td class="q">At rest – documents</td><td>Uploaded contracts and invoices are encrypted by the application before they are written to disk: Fernet (AES-128-CBC with HMAC-SHA256, authenticated). Keys are held in server configuration, not in the database or the code repository, and support rotation.</td></tr>
+  <tr><td class="q">At rest – backups</td><td>Each daily backup is encrypted with a separate key before it leaves the server. The backup key is also held offline by DataNaut. The backup storage provider cannot read the backups.</td></tr>
+  <tr><td class="q">At rest – database</td><td>Stored on the hosting provider's infrastructure. Passwords, MFA recovery codes and other secrets are stored only as hashes.</td></tr>
+</table>
+
+<h2>7. Application security</h2>
+<table>
+  <tr><td class="q">Framework</td><td>Django 5.2 (long-term support release) with built-in protection against SQL injection, CSRF, XSS and clickjacking.</td></tr>
+  <tr><td class="q">Browser security headers</td><td>Content-Security-Policy (no third-party sources), Strict-Transport-Security, X-Frame-Options DENY / frame-ancestors 'none', X-Content-Type-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy. Pages with client data are sent with Cache-Control: no-store.</td></tr>
+  <tr><td class="q">Third-party code in the browser</td><td>None. Fonts and libraries are served from our own domain. No analytics, advertising or tracking.</td></tr>
+  <tr><td class="q">File uploads</td><td>Allowed types only (PDF, Office, CSV, text, e-mail, images, ZIP), maximum 20 MB, content checked against the declared type. Files are never served from a public folder: they are streamed after a permission check, with a sandboxing Content-Security-Policy.</td></tr>
+  <tr><td class="q">Secure development</td><td>All code in a private Git repository. Every change runs the automated test suite (120+ tests including tenant isolation, roles, MFA, encryption and backups) and Django's system checks before it is deployed.</td></tr>
+  <tr><td class="q">Vulnerability management</td><td>Dependencies are scanned for known vulnerabilities (pip-audit against the PyPI advisory database) on every change and weekly; Dependabot raises updates automatically. Target fix times from public disclosure: critical 72 hours, high 7 days, medium 30 days.</td></tr>
+  <tr><td class="q">Penetration testing</td><td>No independent penetration test has been performed yet. One is planned before the first production contract with a regulated client, and the summary will be shared under NDA. Clients may run their own test with prior notice.</td></tr>
+</table>
+
+<h2>8. Logging and monitoring</h2>
+<table>
+  <tr><td class="q">Audit trail</td><td>Every creation, change and deletion of business records is logged with user and time.</td></tr>
+  <tr><td class="q">Sign-in history</td><td>Successful and failed sign-ins, lock-outs, sign-outs and inactivity time-outs, with IP address and browser. Visible to the client's administrator for its organization and to every user for their own account. Kept 90 days.</td></tr>
+  <tr><td class="q">Alerting</td><td>Server errors and failed backups are e-mailed to DataNaut immediately.</td></tr>
+</table>
+
+<h2>9. Backup, continuity and recovery</h2>
+<table>
+  <tr><td class="q">Backups</td><td>Daily, encrypted, database and all files. 14 days kept on the server; 35 days in separate EU storage.</td></tr>
+  <tr><td class="q">Restore testing</td><td>Monthly; results recorded.</td></tr>
+  <tr><td class="q">RPO / RTO</td><td>RPO 24 hours. RTO 24 hours. See the Business Continuity and Disaster Recovery Plan (document 3).</td></tr>
+  <tr><td class="q">Availability target</td><td>99.5% per calendar month, excluding announced maintenance outside 08:00–18:00 CET on business days.</td></tr>
+</table>
+
+<h2>10. Incident management</h2>
+<table>
+  <tr><td class="q">Plan</td><td>Documented Incident Response Plan (document 2), reviewed yearly.</td></tr>
+  <tr><td class="q">Client notification</td><td>First notice without undue delay and within 24 hours of identifying an incident that affects the client's data or the service; personal data breaches in any case within 48 hours (DPA). Updates at least every 24 hours until closed; final report within 10 business days.</td></tr>
+  <tr><td class="q">Support for regulatory reporting</td><td>We provide the information the client needs for its own reports (DORA Art. 19, NIS2 Art. 23, GDPR Art. 33).</td></tr>
+</table>
+
+<h2>11. People and organisation</h2>
+<table>
+  <tr><td class="q">Who has access to client data?</td><td>Only the founder. Contractors, if any, only under a written confidentiality agreement and only to the extent needed.</td></tr>
+  <tr><td class="q">Administrative accounts</td><td>Hosting, code repository, backup storage and e-mail accounts are protected by MFA. Passwords and keys are kept in a password manager.</td></tr>
+  <tr><td class="q">Devices</td><td>Work devices have full-disk encryption, screen lock and automatic updates. Client files are not kept on local devices after an assessment.</td></tr>
+  <tr><td class="q">Certifications</td><td>No ISO 27001 certificate or SOC 2 report at present. The hosting and storage providers' data centres hold their own certifications (AWS: ISO 27001, SOC 2). We support client audits with reasonable notice.</td></tr>
+</table>
+
+<h2>12. End of contract</h2>
+<p>On request, all of the client's records and files are exported as a ZIP archive (JSON and original documents). After the client confirms receipt, the data is deleted from the platform within 30 days and the deletion confirmed in writing. Encrypted backups containing the data expire within 35 days.</p>
+
+<footer>DataNaut · Security and Data Protection Overview · v1.0 · Confidential</footer>
+</div>
+</body>
+</html>

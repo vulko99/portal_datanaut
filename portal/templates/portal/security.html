@@ -116,6 +116,17 @@
         </div>
         <noscript><button class="btn btn-ghost btn-sm mt-2" type="submit">Save</button></noscript>
       </form>
+      <form method="post" class="mb-3 d-flex align-items-center gap-2 flex-wrap">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="idle_policy">
+        <label for="idle_timeout_minutes" class="form-label mb-0">Sign out after inactivity</label>
+        <select class="form-select form-select-sm" style="width:auto" id="idle_timeout_minutes" name="idle_timeout_minutes" onchange="this.form.submit()">
+          {% for minutes, label in idle_choices %}
+            <option value="{{ minutes }}"{% if org.idle_timeout_minutes == minutes %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <noscript><button class="btn btn-ghost btn-sm" type="submit">Save</button></noscript>
+      </form>
       <p class="small text-muted">
         Microsoft sign-in:
         {% if org.microsoft_tenant_id %}<strong>connected</strong>{% if org.sso_only %} · password sign-in is switched off{% endif %}.
@@ -147,6 +158,28 @@
       </div>
     </div>
   </div>
+
+  <div class="col-12">
+    <div class="portal-card">
+      <div class="section-header mb-3">
+        <div class="section-eyebrow">Administrator</div>
+        <h2 class="section-title mb-0">Sign-in history – {{ org.name }}</h2>
+      </div>
+      <p class="small text-muted">Last 100 events: sign-ins, failed attempts, blocks, sign-outs. Kept for 90 days.</p>
+      {% include "portal/_login_events.html" with events=org_events show_user=True %}
+    </div>
+  </div>
   {% endif %}
+
+  <div class="col-12">
+    <div class="portal-card">
+      <div class="section-header mb-3">
+        <div class="section-eyebrow">Your account</div>
+        <h2 class="section-title mb-0">Your recent sign-ins</h2>
+      </div>
+      <p class="small text-muted">If you see a sign-in you do not recognise, change your password and tell your administrator.</p>
+      {% include "portal/_login_events.html" with events=my_events show_user=False %}
+    </div>
+  </div>
 </div>
 {% endblock %}

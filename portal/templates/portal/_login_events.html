@@ -1,0 +1,26 @@
+{% if events %}
+<div class="table-responsive">
+  <table class="table table-sm align-middle mb-0">
+    <thead><tr><th>When</th>{% if show_user %}<th>User</th>{% endif %}<th>Event</th><th>How</th><th>IP address</th><th>Browser</th></tr></thead>
+    <tbody>
+    {% for e in events %}
+      <tr>
+        <td class="text-nowrap">{{ e.occurred_at|date:"d M Y H:i" }}</td>
+        {% if show_user %}<td>{{ e.username }}</td>{% endif %}
+        <td>
+          {% if e.kind == "success" %}<span class="dn-status on">{{ e.get_kind_display }}</span>
+          {% elif e.kind == "failed" or e.kind == "locked" %}<span class="dn-status off">{{ e.get_kind_display }}</span>
+          {% else %}{{ e.get_kind_display }}{% endif %}
+          {% if e.reason %}<div class="small text-muted">{{ e.reason }}</div>{% endif %}
+        </td>
+        <td class="small">{{ e.method|default:"–" }}</td>
+        <td class="small text-nowrap">{{ e.ip_address|default:"–" }}</td>
+        <td class="small text-muted" title="{{ e.user_agent }}">{{ e.user_agent|truncatechars:40|default:"–" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="small text-muted mb-0">No sign-in events yet.</p>
+{% endif %}

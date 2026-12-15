@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DataNaut – Business Continuity and Disaster Recovery Plan</title>
+<link rel="stylesheet" href="pack.css">
+</head>
+<body>
+<div class="doc">
+<header>
+  <div class="brand">Data<span>N</span>aut</div>
+  <h1>Business Continuity and Disaster Recovery Plan</h1>
+  <div class="meta">Version 1.0 · 15 December 2026 · Owner: Founder · Review: yearly · Classification: Confidential – shared under NDA</div>
+</header>
+
+<h2>1. Purpose and targets</h2>
+<p>This plan describes how DataNaut keeps the platform available and how it restores the service and client data after a disruption.</p>
+<table>
+  <tr><td class="q">Recovery point objective (RPO)</td><td>24 hours – at most one day of changes can be lost.</td></tr>
+  <tr><td class="q">Recovery time objective (RTO)</td><td>24 hours – service restored within one day of the decision to recover.</td></tr>
+  <tr><td class="q">Availability target</td><td>99.5% per calendar month, excluding announced maintenance outside 08:00–18:00 CET on business days.</td></tr>
+  <tr><td class="q">Client impact if the platform is unavailable</td><td>Limited: the platform supports cost control and procurement decisions, not real-time operations. Clients keep their own copies of contracts and invoices; exports (Excel, PDF) can be taken at any time.</td></tr>
+</table>
+
+<h2>2. Architecture relevant to recovery</h2>
+<ul>
+  <li>Application: Django, deployed from a private Git repository. The full code, configuration template and deployment steps are version-controlled, so the application can be rebuilt on any Python hosting in the EU.</li>
+  <li>Data: one database and one folder of encrypted uploaded files on the hosting provider.</li>
+  <li>Backups: daily encrypted archive of the database and all files; 14 copies on the server; 35 days in separate EU object storage with a different provider.</li>
+  <li>Secrets: application secret key, data encryption keys, backup encryption key and account credentials are kept in the server configuration and, as an offline copy, in the founder's password manager.</li>
+</ul>
+
+<h2>3. Scenarios and responses</h2>
+<table>
+  <tr><th>Scenario</th><th>Response</th><th>Expected recovery</th></tr>
+  <tr><td>Application error after a release</td><td>Roll back to the previous Git version and reload.</td><td>Under 1 hour</td></tr>
+  <tr><td>Data deleted or corrupted by mistake</td><td>Restore the affected records from the latest backup into a separate database and copy them back, or restore the whole database.</td><td>Under 8 hours</td></tr>
+  <tr><td>Hosting provider outage (short)</td><td>Monitor the provider's status page; inform clients if longer than 2 hours.</td><td>Provider-dependent</td></tr>
+  <tr><td>Hosting account lost, compromised or provider unavailable for more than 12 hours</td><td>Set up the application at an alternative EU provider from the Git repository; restore the latest off-site backup; move DNS for datanaut.space and client sub-domains.</td><td>Within 24 hours</td></tr>
+  <tr><td>Ransomware or malicious deletion</td><td>Treat as a Critical incident (Incident Response Plan). Rotate all credentials and keys; rebuild from the repository; restore the last clean backup from off-site storage, which the hosting account cannot delete.</td><td>Within 24 hours</td></tr>
+  <tr><td>Loss of the founder's laptop</td><td>No client data is kept on it. Revoke its sessions and keys; continue from another device with the password manager.</td><td>Same day</td></tr>
+  <tr><td>Founder unavailable (illness, accident)</td><td>A sealed instruction letter and emergency access to the password manager are held by a trusted person, who can contact clients, keep the service running with a contracted developer, or hand data back to clients.</td><td>Within 2 business days</td></tr>
+</table>
+
+<h2>4. Backup procedure</h2>
+<ol>
+  <li>A scheduled task runs every day at 06:00: <code>python manage.py backup_data</code>.</li>
+  <li>The command exports all records and all uploaded files, encrypts the archive with the backup key and writes it to the server and to the off-site bucket.</li>
+  <li>Any failure is e-mailed to DataNaut immediately and handled as a Medium incident.</li>
+  <li>The off-site bucket keeps each backup for 35 days (lifecycle rule) and is reachable only with a key restricted to that bucket.</li>
+</ol>
+
+<h2>5. Restore procedure</h2>
+<ol>
+  <li>Prepare an empty database and the application (same version as the backup, from Git).</li>
+  <li><code>python manage.py migrate</code></li>
+  <li><code>python manage.py restore_backup &lt;backup-file&gt; --yes</code> (or <code>--from-offsite</code> to download it first). The command decrypts the archive, loads every record and re-encrypts the uploaded files with the current data key.</li>
+  <li>Check: sign in, open a contract file, compare record counts with the backup log, run <code>python manage.py check</code>.</li>
+  <li>Inform affected clients of the restore point (date and time of the backup).</li>
+</ol>
+
+<h2>6. Testing</h2>
+<ul>
+  <li><strong>Monthly:</strong> decrypt and unpack the latest backup (<code>restore_backup --extract-to</code>) and check that data and files are complete. Record the date and result.</li>
+  <li><strong>Yearly:</strong> full restore into a separate environment from off-site storage, timed against the RTO. Record the result and any improvement.</li>
+</ul>
+
+<h2>7. Exit and return of data</h2>
+<p>If DataNaut stops providing the service, or a client's contract ends, each client receives a full export of its records and files (ZIP: JSON and original documents) and a transition period of at least 90 days for a regulated client, as set out in the ICT Services Annex. Data is then deleted and the deletion confirmed in writing.</p>
+
+<h2>Annex – test log</h2>
+<table>
+  <tr><th>Date</th><th>Test</th><th>Backup used</th><th>Result</th><th>Time taken</th><th>By</th></tr>
+  <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+
+<footer>DataNaut · Business Continuity and Disaster Recovery Plan · v1.0 · Confidential</footer>
+</div>
+</body>
+</html>

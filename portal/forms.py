@@ -55,6 +55,48 @@ def validate_upload(f):
         )
     if f.size and f.size > MAX_UPLOAD_BYTES:
         raise forms.ValidationError("The file is larger than 20 MB.")
+    if not _content_matches(f, ext):
+        raise forms.ValidationError(
+            "The file content does not match its type (%s). Save it again in the right format and upload it." % ext
+        )
+
+
+_OLE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"   # .doc, .xls, .msg
+_ZIP = (b"PK\x03\x04", b"PK\x05\x06")          # .docx, .xlsx, .zip
+_SIGNATURES = {
+    ".pdf": (b"%PDF-",),
+    ".doc": (_OLE,), ".xls": (_OLE,), ".msg": (_OLE,),
+    ".docx": _ZIP, ".xlsx": _ZIP, ".zip": _ZIP,
+    ".png": (b"\x89PNG\r\n\x1a\n",),
+    ".jpg": (b"\xff\xd8\xff",), ".jpeg": (b"\xff\xd8\xff",),
+}
+_TEXT_TYPES = {".csv", ".txt", ".eml"}
+
+
+def _content_matches(f, ext) -> bool:
+    """Check the first bytes, so a renamed executable or HTML page is refused."""
+    try:
+        pos = f.tell()
+    except Exception:
+        pos = 0
+    try:
+        f.seek(0)
+        head = f.read(4096) or b""
+    finally:
+        try:
+            f.seek(pos)
+        except Exception:
+            pass
+    if isinstance(head, str):
+        head = head.encode("utf-8", "replace")
+    if ext in _SIGNATURES:
+        return head.startswith(_SIGNATURES[ext])
+    if ext in _TEXT_TYPES:
+        if b"\x00" in head and not head.startswith((b"\xff\xfe", b"\xfe\xff")):
+            return False  # binary content (UTF-16 text with a BOM is fine)
+        lowered = head.lstrip()[:200].lower()
+        return not lowered.startswith((b"<!doctype html", b"<html", b"<script", b"mz"))
+    return True
 
 
 class ContractUploadForm(forms.ModelForm):

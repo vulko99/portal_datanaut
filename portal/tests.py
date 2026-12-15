@@ -685,6 +685,12 @@ class MicrosoftSignInTests(OrgTestCase):
                 return self._data
 
         class FakeSession:
+            def __enter__(self):
+                return self
+            def __exit__(self, *exc):
+                return False
+            def post(self, url, **kw):
+                return self.request("POST", url, **kw)
             def request(self, method, url, **kw):
                 return Resp({"access_token": "at", "token_type": "Bearer", "expires_in": 3600, "id_token": id_token})
             def get(self, url, **kw):
@@ -1365,3 +1371,127 @@ class SalesReadinessTests(OrgTestCase):
         with use_organization(demo):
             review = usage_mod.licence_review(organization=demo)
         self.assertGreater(review["unused_cost"], 0)
+
+
+class SecurityHardeningTests(Fixture):
+    """Encryption at rest, backups, sign-in history, idle time-out, uploads, headers, offboarding."""
+
+    def setUp(self):
+        super().setUp()
+        import tempfile
+        from django.core.cache import cache
+        cache.clear()
+        self.tmp = tempfile.mkdtemp()
+        self._media = override_settings(MEDIA_ROOT=self.tmp, BACKUP_DIR=self.tmp + "/backups")
+        self._media.enable()
+
+    def tearDown(self):
+        import shutil
+        self._media.disable()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        super().tearDown()
+
+    def _attach(self, content=b"%PDF-1.4 secret terms"):
+        from django.core.files.base import ContentFile
+        self.contract.file.save("msa.pdf", ContentFile(content), save=True)
+
+    def test_uploaded_files_are_encrypted_on_disk_and_open_in_clear(self):
+        import pathlib
+        self._attach()
+        on_disk = (pathlib.Path(self.tmp) / self.contract.file.name).read_bytes()
+        self.assertNotIn(b"secret terms", on_disk)
+        self.assertTrue(on_disk.startswith(b"gAAAAA"))
+        with self.contract.file.open("rb") as fh:
+            self.assertEqual(fh.read(), b"%PDF-1.4 secret terms")
+
+    def test_existing_plain_files_still_open_and_get_encrypted(self):
+        import pathlib
+        self._attach()
+        path = pathlib.Path(self.tmp) / self.contract.file.name
+        path.write_bytes(b"%PDF-1.4 old plain file")
+        with self.contract.file.open("rb") as fh:
+            self.assertEqual(fh.read(), b"%PDF-1.4 old plain file")
+        call_command("encrypt_files", stdout=StringIO())
+        self.assertTrue(path.read_bytes().startswith(b"gAAAAA"))
+        with self.contract.file.open("rb") as fh:
+            self.assertEqual(fh.read(), b"%PDF-1.4 old plain file")
+
+    def test_backup_is_encrypted_and_restores_files(self):
+        import pathlib
+        self._attach()
+        call_command("backup_data", "--no-offsite", stdout=StringIO())
+        backups = list((pathlib.Path(self.tmp) / "backups").glob("datanaut-backup-*.dnb"))
+        self.assertEqual(len(backups), 1)
+        blob = backups[0].read_bytes()
+        self.assertNotIn(b"Bloomberg", blob)
+        out = pathlib.Path(self.tmp) / "check"
+        call_command("restore_backup", str(backups[0]), "--extract-to", str(out), stdout=StringIO())
+        self.assertEqual((out / "media" / self.contract.file.name).read_bytes(), b"%PDF-1.4 secret terms")
+        import gzip
+        self.assertIn(b"Bloomberg MSA", gzip.decompress((out / "data.json.gz").read_bytes()))
+
+    def test_sign_in_history_records_success_and_failure(self):
+        from .models import LoginEvent
+        url = reverse("portal_login")
+        self.client.post(url, {"username": "owner", "password": "wrong"})
+        self.client.post(url, {"username": "owner", "password": "pw-123456789"})
+        kinds = list(LoginEvent.objects.order_by("occurred_at").values_list("kind", "username", "organization"))
+        self.assertEqual(kinds, [("failed", "owner", self.org.pk), ("success", "owner", self.org.pk)])
+        r = self.client.get(reverse("portal:security"))
+        self.assertContains(r, "Your recent sign-ins")
+        self.assertContains(r, "Failed sign-in")
+
+    def test_idle_timeout_signs_out(self):
+        import time
+        from .models import LoginEvent
+        self.org.idle_timeout_minutes = 15
+        self.org.save()
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get(reverse("portal:contracts")).status_code, 200)
+        session = self.client.session
+        session["dn_last_seen"] = int(time.time()) - 16 * 60
+        session.save()
+        r = self.client.get(reverse("portal:contracts"))
+        self.assertEqual(r.status_code, 302)
+        self.assertIn(reverse("portal_login"), r["Location"])
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertTrue(LoginEvent.objects.filter(kind="timeout", user=self.owner).exists())
+
+    def test_upload_content_must_match_extension(self):
+        from django import forms as djforms
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from .forms import validate_upload
+        validate_upload(SimpleUploadedFile("a.pdf", b"%PDF-1.7 ok"))
+        validate_upload(SimpleUploadedFile("a.csv", "Име;Сума\nИван;10\n".encode()))
+        for name, content in (("fake.pdf", b"MZ\x90\x00 exe"), ("page.csv", b"<html><script>x</script>"),
+                              ("x.xlsx", b"%PDF-1.4"), ("bin.txt", b"ab\x00\x01cd")):
+            with self.assertRaises(djforms.ValidationError, msg=name):
+                validate_upload(SimpleUploadedFile(name, content))
+
+    def test_security_headers(self):
+        r = self.client.get(reverse("portal_login"))
+        csp = r["Content-Security-Policy"]
+        self.assertIn("default-src 'self'", csp)
+        self.assertIn("frame-ancestors 'none'", csp)
+        self.assertNotIn("googleapis", csp)
+        self.assertIn("camera=()", r["Permissions-Policy"])
+        self.assertNotIn("fonts.googleapis.com", r.content.decode())
+        self.assertNotIn("cdn.jsdelivr.net", r.content.decode())
+
+    def test_offboard_exports_then_deletes_only_that_client(self):
+        import pathlib
+        import zipfile
+        self._attach()
+        with use_organization(self.other_org):
+            Vendor.objects.create(name="Rival vendor")
+        out = pathlib.Path(self.tmp) / "export"
+        call_command("offboard_organization", "acme", "--export", str(out), "--delete", "--confirm", "acme",
+                     stdout=StringIO())
+        zf = zipfile.ZipFile(next(out.glob("acme-export-*.zip")))
+        self.assertIn(f"files/{self.contract.file.name}", zf.namelist())
+        self.assertEqual(zf.read(f"files/{self.contract.file.name}"), b"%PDF-1.4 secret terms")
+        self.assertNotIn("password", zf.read("users.json").decode())
+        self.assertFalse(Organization.objects.filter(slug="acme").exists())
+        self.assertFalse(Contract.all_objects.filter(contract_name="Bloomberg MSA").exists())
+        self.assertFalse(User.objects.filter(username="owner").exists())
+        self.assertTrue(Vendor.all_objects.filter(name="Rival vendor").exists())
