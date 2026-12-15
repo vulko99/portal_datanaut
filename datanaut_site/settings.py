@@ -52,10 +52,10 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
 
 ALLOWED_HOSTS = [
     ".pythonanywhere.com",
-    "datanaut.space",
-    "www.datanaut.space",
-    "portal.datanaut.space",
-    ".datanaut.space",  # client portals: axpo.datanaut.space, …
+    "datanauthq.com",
+    "www.datanauthq.com",
+    "portal.datanauthq.com",
+    ".datanauthq.com",  # client portals: axpo.datanauthq.com, …
     "127.0.0.1",
     "localhost",
 ]
@@ -63,12 +63,12 @@ ALLOWED_HOSTS = [
 # ако по-късно знаем точния адрес в pythonanywhere (примерно yourname.pythonanywhere.com),
 # ще го сложим и в CSRF_TRUSTED_ORIGINS
 CSRF_TRUSTED_ORIGINS = [
-    "https://datanaut.space",
-    "https://www.datanaut.space",
-    "https://portal.datanaut.space",
-    "https://*.datanaut.space",
+    "https://datanauthq.com",
+    "https://www.datanauthq.com",
+    "https://portal.datanauthq.com",
+    "https://*.datanauthq.com",
 ]
-# Extra client domains outside datanaut.space (e.g. portal.client.com), comma-separated in .env
+# Extra client domains outside datanauthq.com (e.g. portal.client.com), comma-separated in .env
 for _h in filter(None, (h.strip().lower() for h in os.environ.get("EXTRA_CLIENT_DOMAINS", "").split(","))):
     ALLOWED_HOSTS.append(_h)
     CSRF_TRUSTED_ORIGINS.append(f"https://{_h}")
@@ -241,10 +241,10 @@ EMAIL_BACKEND = (
     if EMAIL_HOST
     else "django.core.mail.backends.console.EmailBackend"
 )
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "no-reply@datanaut.space")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "no-reply@datanauthq.com")
 
 # Public address of the site, used for links in emails.
-SITE_URL = os.environ.get("SITE_URL", "https://datanaut.space")
+SITE_URL = os.environ.get("SITE_URL", "https://datanauthq.com")
 
 # Extra recipients for contract renewal reminders (comma-separated).
 RENEWAL_REMINDER_CC = [e for e in os.environ.get("RENEWAL_REMINDER_CC", "").split(",") if e.strip()]
@@ -264,7 +264,7 @@ BACKUP_S3_SECRET_KEY = os.environ.get("BACKUP_S3_SECRET_KEY", "")
 CONTACT_NOTIFY_EMAIL = os.environ.get("CONTACT_NOTIFY_EMAIL", "clients.datanaut@outlook.com")
 
 # Public details shown on the website, in the legal pages and in exported reports (.env overrides).
-PUBLIC_CONTACT_EMAIL = os.environ.get("PUBLIC_CONTACT_EMAIL", "hello@datanaut.space")
+PUBLIC_CONTACT_EMAIL = os.environ.get("PUBLIC_CONTACT_EMAIL", "hello@datanauthq.com")
 PRIVACY_EMAIL = os.environ.get("PRIVACY_EMAIL", PUBLIC_CONTACT_EMAIL)
 COMPANY_LEGAL_NAME = os.environ.get("COMPANY_LEGAL_NAME", "DataNaut")
 COMPANY_REG_NUMBER = os.environ.get("COMPANY_REG_NUMBER", "")  # ЕИК
@@ -280,7 +280,7 @@ FOUNDER_LINKEDIN_URL = os.environ.get("FOUNDER_LINKEDIN_URL", "")
 # Sign-in links on that site point here, where the portal keeps running.
 PORTAL_BASE_URL = os.environ.get("PORTAL_BASE_URL", "https://vulko99.pythonanywhere.com").rstrip("/")
 # Public address of the static site (used in /.well-known/security.txt).
-STATIC_SITE_URL = os.environ.get("STATIC_SITE_URL", "https://datanaut.space").rstrip("/")
+STATIC_SITE_URL = os.environ.get("STATIC_SITE_URL", "https://datanauthq.com").rstrip("/")
 # Set to True only while export_static renders the pages.
 STATIC_EXPORT = False
 

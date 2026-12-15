@@ -98,7 +98,7 @@ def organization_of(user) -> Optional["models.Model"]:
 
 
 def normalize_host(value) -> str:
-    """'https://Axpo.DataNaut.space:443/x' -> 'axpo.datanaut.space'."""
+    """'https://Axpo.DataNautHQ.com:443/x' -> 'axpo.datanauthq.com'."""
     v = (value or "").strip().lower()
     if "://" in v:
         v = v.split("://", 1)[1]
