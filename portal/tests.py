@@ -404,10 +404,10 @@ class TenancyAndRoleTests(OrgTestCase):
 
 
 class ClientDomainTests(OrgTestCase):
-    """A client with its own address (axpo.datanaut.space) only lets its own users in."""
+    """A client with its own address (axpo.datanauthq.com) only lets its own users in."""
     def setUp(self):
         super().setUp()
-        self.org.domain = "https://Acme.DataNaut.space/"
+        self.org.domain = "https://Acme.DataNautHQ.com/"
         self.org.save()
         self.ann = make_user("ann", "ann@example.com", "pw-123456789", role="admin")
         self.rival = make_user("rival", password="pw-123456789", org=self.other_org)
@@ -415,24 +415,24 @@ class ClientDomainTests(OrgTestCase):
         cache.clear()
 
     def test_domain_is_normalized(self):
-        self.assertEqual(self.org.domain, "acme.datanaut.space")
-        self.assertEqual(self.org.portal_url(), "https://acme.datanaut.space")
+        self.assertEqual(self.org.domain, "acme.datanauthq.com")
+        self.assertEqual(self.org.portal_url(), "https://acme.datanauthq.com")
 
     def test_own_user_signs_in_and_sees_client_name(self):
         url = reverse("portal_login")
-        self.assertContains(self.client.get(url, HTTP_HOST="acme.datanaut.space"), "Acme Bank")
-        r = self.client.post(url, {"username": "ann", "password": "pw-123456789"}, HTTP_HOST="acme.datanaut.space")
+        self.assertContains(self.client.get(url, HTTP_HOST="acme.datanauthq.com"), "Acme Bank")
+        r = self.client.post(url, {"username": "ann", "password": "pw-123456789"}, HTTP_HOST="acme.datanauthq.com")
         self.assertEqual(r.status_code, 302)
 
     def test_other_client_cannot_sign_in_on_this_address(self):
         r = self.client.post(reverse("portal_login"), {"username": "rival", "password": "pw-123456789"},
-                             HTTP_HOST="acme.datanaut.space")
+                             HTTP_HOST="acme.datanauthq.com")
         self.assertEqual(r.status_code, 200)
         self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_session_from_other_client_shows_nothing_here(self):
         self.client.force_login(self.rival)
-        r = self.client.get(reverse("portal:contracts"), HTTP_HOST="acme.datanaut.space")
+        r = self.client.get(reverse("portal:contracts"), HTTP_HOST="acme.datanauthq.com")
         self.assertEqual(r.status_code, 403)
         self.assertContains(r, "Acme Bank portal", status_code=403)
 
@@ -444,8 +444,8 @@ class ClientDomainTests(OrgTestCase):
     def test_invite_links_to_client_address(self):
         self.client.force_login(self.ann)
         self.client.post(reverse("portal:users"), {"action": "create", "new_username": "carol", "new_email": "carol@example.com"},
-                         HTTP_HOST="acme.datanaut.space")
-        self.assertIn("https://acme.datanaut.space/", mail.outbox[0].body)
+                         HTTP_HOST="acme.datanauthq.com")
+        self.assertIn("https://acme.datanauthq.com/", mail.outbox[0].body)
 
 
 TOTP_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"  # base32 of "12345678901234567890" (RFC 6238 test key)

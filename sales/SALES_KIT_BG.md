@@ -68,7 +68,7 @@
 >
 > Поздрави,
 > [Вашето име]
-> DataNaut · datanaut.space
+> DataNaut · datanauthq.com
 
 ### 4.2. LinkedIn покана (до 300 знака)
 
@@ -92,11 +92,11 @@
 
 На български:
 
-> Получавате този имейл, защото ролята ви подсказва, че DataNaut може да е полезен за организацията ви. Ако не желаете да получавате съобщения от нас, отговорете с „отписване“ и няма да се свържем с вас отново. Политика за поверителност: https://datanaut.space/bg/privacy/
+> Получавате този имейл, защото ролята ви подсказва, че DataNaut може да е полезен за организацията ви. Ако не желаете да получавате съобщения от нас, отговорете с „отписване“ и няма да се свържем с вас отново. Политика за поверителност: https://datanauthq.com/bg/privacy/
 
 На английски:
 
-> You are receiving this email because your role suggests DataNaut may be relevant to your organisation. If you would prefer not to hear from us, reply "unsubscribe" and we will not contact you again. Privacy Policy: https://datanaut.space/en/privacy/
+> You are receiving this email because your role suggests DataNaut may be relevant to your organisation. If you would prefer not to hear from us, reply "unsubscribe" and we will not contact you again. Privacy Policy: https://datanauthq.com/en/privacy/
 
 ---
 

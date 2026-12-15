@@ -17,7 +17,7 @@
 
 - [ ] Сайтът и порталът са на **eu.pythonanywhere.com** (сървър във Франкфурт). В `.env`: `DATA_REGION=EU – Frankfurt, Germany`.
 - [ ] Бекъпът се качва в **Backblaze B2, EU Central** (DEPLOY_BG.md, раздел 20).
-- [ ] Пощата `hello@datanaut.space` е в **Microsoft 365**. Ако е при друг доставчик, смени реда „Microsoft (Exchange Online)“ в документи 1 и 4 и в политиката за поверителност.
+- [ ] Пощата `hello@datanauthq.com` е в **Microsoft 365**. Ако е при друг доставчик, смени реда „Microsoft (Exchange Online)“ в документи 1 и 4 и в политиката за поверителност.
 - [ ] Ключовете за криптиране са в `.env` и в password manager.
 - [ ] Двуфакторна защита е включена на: PythonAnywhere, GitHub, Backblaze, Microsoft 365, регистратора на домейна.
 - [ ] Лаптопът ти е с криптиран диск (BitLocker / FileVault) и заключване на екрана.

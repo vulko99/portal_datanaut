@@ -27,7 +27,7 @@ class Organization(models.Model):
     )
     domain = models.CharField(
         max_length=253, unique=True, null=True, blank=True,
-        help_text="Own portal address for this client, e.g. axpo.datanaut.space (no https://). "
+        help_text="Own portal address for this client, e.g. axpo.datanauthq.com (no https://). "
                   "On this address only this client's users can sign in. Leave empty to use the main portal address.",
     )
     require_2fa = models.BooleanField(
