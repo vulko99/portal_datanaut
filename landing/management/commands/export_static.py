@@ -76,7 +76,7 @@ SAME_IN_ALL_LANGUAGES = re.compile(
     r"^(DataNaut|English|Български|Deutsch|EN|BG|DE|EUR|€|404|Website|"
     r"Microsoft 365|Microsoft Entra ID|Excel|PDF|CSV|SaaS|ISO 27001|SOC 2|GDPR|DORA|NIS2|"
     r"Bloomberg|Refinitiv|LSEG|FactSet|S&P|ICE|CME|Eurex|EEX|Adobe|Salesforce|Oracle|SAP|"
-    r"[\w.+-]+@[\w.-]+|https?://\S+|[\d\s.,:%€+–-]+)$",
+    r"[\w.+-]+@[\w.-]+|https?://\S+|[a-z0-9-]+(\.[a-z0-9-]+)+|[\d\s.,:%€+–-]+)$",
     re.IGNORECASE,
 )
 

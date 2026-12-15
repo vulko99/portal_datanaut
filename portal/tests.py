@@ -35,12 +35,12 @@ def make_user(username, email="", password=None, role=None, org=None, **extra):
 
 
 class OrgTestCase(TestCase):
-    """Every test runs inside organization "Acme Bank"; records created in the test belong to it."""
+    """Every test runs inside organization "Meridian Bank"; records created in the test belong to it."""
     current_org = None
 
     def setUp(self):
-        self.org = Organization.objects.create(name="Acme Bank", slug="acme")
-        self.other_org = Organization.objects.create(name="Rival Bank", slug="rival")
+        self.org = Organization.objects.create(name="Meridian Bank", slug="meridian")
+        self.other_org = Organization.objects.create(name="Northwind Bank", slug="northwind")
         OrgTestCase.current_org = self.org
         self._org_token = set_current_organization(self.org)
         super().setUp()
@@ -55,14 +55,14 @@ class Fixture(OrgTestCase):
     def setUp(self):
         super().setUp()
         self.owner = make_user("owner", "owner@example.com", "pw-123456789")
-        self.vendor = Vendor.objects.create(name="Bloomberg")
+        self.vendor = Vendor.objects.create(name="Northwind Data")
         self.terminal = Service.objects.create(
             vendor=self.vendor, name="Terminal", category=Service.TERMINAL,
             default_billing_frequency=Service.BILLING_QUARTERLY, list_price=Decimal("24000"),
             default_currency="USD",
         )
         self.contract = Contract.objects.create(
-            vendor=self.vendor, contract_name="Bloomberg MSA", annual_value=Decimal("100000"),
+            vendor=self.vendor, contract_name="Northwind Data MSA", annual_value=Decimal("100000"),
             currency="USD", start_date=date(2026, 1, 1), end_date=date(2026, 12, 31), owner=self.owner,
         )
 
@@ -227,15 +227,15 @@ class LoginThrottleTests(OrgTestCase):
 
 
 class QaRegressionTests(OrgTestCase):
-    """alice (editor) and boss (admin) work for Acme; bob works for another client."""
+    """alice (editor) and boss (admin) work for Meridian; bob works for another client."""
     def setUp(self):
         super().setUp()
         self.admin = make_user("boss", "boss@example.com", "pw-123456789", is_staff=True)
         self.alice = make_user("alice", "alice@example.com", "pw-123456789")
         self.bob = make_user("bob", "bob@example.com", "pw-123456789", org=self.other_org)
-        self.vendor = Vendor.objects.create(name="Bloomberg")
+        self.vendor = Vendor.objects.create(name="Northwind Data")
         with use_organization(self.other_org):
-            self.bob_vendor = Vendor.objects.create(name="Refinitiv")
+            self.bob_vendor = Vendor.objects.create(name="Meridian Feeds")
             self.bob_contract = Contract.objects.create(vendor=self.bob_vendor, contract_name="Bob only", owner=self.bob, annual_value=Decimal("5"))
 
     def test_cannot_link_invoice_to_someone_elses_contract(self):
@@ -299,8 +299,8 @@ class QaRegressionTests(OrgTestCase):
 
     def test_duplicate_vendor_name_refused(self):
         self.client.force_login(self.alice)
-        self.client.post(reverse("portal:vendors"), {"name": "bloomberg", "vendor_type": "market_data"})
-        self.assertEqual(Vendor.objects.filter(name__iexact="bloomberg").count(), 1)
+        self.client.post(reverse("portal:vendors"), {"name": "northwind data", "vendor_type": "market_data"})
+        self.assertEqual(Vendor.objects.filter(name__iexact="northwind data").count(), 1)
 
     def test_bad_selected_param_is_not_a_server_error(self):
         self.client.force_login(self.alice)
@@ -348,14 +348,14 @@ class TenancyAndRoleTests(OrgTestCase):
 
     def test_new_records_are_stamped_with_organization(self):
         self.client.force_login(self.ann)
-        self.client.post(reverse("portal:vendors"), {"name": "FactSet", "vendor_type": "market_data"})
-        self.assertEqual(Vendor.all_objects.get(name="FactSet").organization, self.org)
+        self.client.post(reverse("portal:vendors"), {"name": "Northwind Analytics", "vendor_type": "market_data"})
+        self.assertEqual(Vendor.all_objects.get(name="Northwind Analytics").organization, self.org)
 
     def test_viewer_cannot_change_anything(self):
         self.client.force_login(self.viewer)
         self.assertEqual(self.client.get(reverse("portal:contracts")).status_code, 200)
-        self.client.post(reverse("portal:vendors"), {"name": "FactSet", "vendor_type": "market_data"})
-        self.assertFalse(Vendor.all_objects.filter(name="FactSet").exists())
+        self.client.post(reverse("portal:vendors"), {"name": "Northwind Analytics", "vendor_type": "market_data"})
+        self.assertFalse(Vendor.all_objects.filter(name="Northwind Analytics").exists())
 
     def test_requester_only_uses_self_service(self):
         self.client.force_login(self.requester)
@@ -403,49 +403,38 @@ class TenancyAndRoleTests(OrgTestCase):
         self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
 
 
-class ClientDomainTests(OrgTestCase):
-    """A client with its own address (axpo.datanauthq.com) only lets its own users in."""
+class SinglePortalAddressTests(OrgTestCase):
+    """Every client uses the same portal address; the organization comes from the account."""
     def setUp(self):
         super().setUp()
-        self.org.domain = "https://Acme.DataNautHQ.com/"
-        self.org.save()
         self.ann = make_user("ann", "ann@example.com", "pw-123456789", role="admin")
         self.rival = make_user("rival", password="pw-123456789", org=self.other_org)
         from django.core.cache import cache
         cache.clear()
 
-    def test_domain_is_normalized(self):
-        self.assertEqual(self.org.domain, "acme.datanauthq.com")
-        self.assertEqual(self.org.portal_url(), "https://acme.datanauthq.com")
+    @override_settings(SITE_URL="https://app.datanauthq.com")
+    def test_portal_url_is_the_shared_address(self):
+        self.assertEqual(self.org.portal_url(), "https://app.datanauthq.com")
+        self.assertEqual(self.other_org.portal_url(), "https://app.datanauthq.com")
 
-    def test_own_user_signs_in_and_sees_client_name(self):
+    def test_users_of_both_clients_sign_in_on_the_same_address(self):
         url = reverse("portal_login")
-        self.assertContains(self.client.get(url, HTTP_HOST="acme.datanauthq.com"), "Acme Bank")
-        r = self.client.post(url, {"username": "ann", "password": "pw-123456789"}, HTTP_HOST="acme.datanauthq.com")
-        self.assertEqual(r.status_code, 302)
+        for name in ("ann", "rival"):
+            self.client.logout()
+            r = self.client.post(url, {"username": name, "password": "pw-123456789"}, HTTP_HOST="app.datanauthq.com")
+            self.assertEqual(r.status_code, 302, name)
 
-    def test_other_client_cannot_sign_in_on_this_address(self):
-        r = self.client.post(reverse("portal_login"), {"username": "rival", "password": "pw-123456789"},
-                             HTTP_HOST="acme.datanauthq.com")
+    def test_each_user_sees_only_their_own_organization(self):
+        self.client.force_login(self.rival)
+        r = self.client.get(reverse("portal:contracts"), HTTP_HOST="app.datanauthq.com")
         self.assertEqual(r.status_code, 200)
-        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertNotContains(r, "Meridian Bank")
 
-    def test_session_from_other_client_shows_nothing_here(self):
-        self.client.force_login(self.rival)
-        r = self.client.get(reverse("portal:contracts"), HTTP_HOST="acme.datanauthq.com")
-        self.assertEqual(r.status_code, 403)
-        self.assertContains(r, "Acme Bank portal", status_code=403)
-
-    def test_main_address_still_works(self):
-        self.client.force_login(self.rival)
-        self.assertEqual(self.client.get(reverse("portal:contracts")).status_code, 200)
-
-    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
-    def test_invite_links_to_client_address(self):
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", SITE_URL="https://app.datanauthq.com")
+    def test_invite_links_to_the_shared_address(self):
         self.client.force_login(self.ann)
-        self.client.post(reverse("portal:users"), {"action": "create", "new_username": "carol", "new_email": "carol@example.com"},
-                         HTTP_HOST="acme.datanauthq.com")
-        self.assertIn("https://acme.datanauthq.com/", mail.outbox[0].body)
+        self.client.post(reverse("portal:users"), {"action": "create", "new_username": "carol", "new_email": "carol@example.com"})
+        self.assertIn("https://app.datanauthq.com/", mail.outbox[0].body)
 
 
 TOTP_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"  # base32 of "12345678901234567890" (RFC 6238 test key)
@@ -610,7 +599,7 @@ class MicrosoftSignInTests(OrgTestCase):
         super().setUp()
         self.org.microsoft_tenant_id = self.TID.upper()
         self.org.save()
-        self.ann = make_user("ann", "Ann@Acme.example", "pw-123456789")
+        self.ann = make_user("ann", "Ann@Meridian.example", "pw-123456789")
 
     def id_token(self, tid=None, aud="client-1", iss=None):
         import jwt
@@ -636,28 +625,27 @@ class MicrosoftSignInTests(OrgTestCase):
         request = RequestFactory().get("/")
         request.session = SessionStore()
         request.user = __import__("django.contrib.auth.models", fromlist=["AnonymousUser"]).AnonymousUser()
-        request.host_organization = None
         PortalSocialAccountAdapter(request).pre_social_login(request, sl)
 
     def test_first_login_links_to_portal_user_by_email_in_tenant(self):
-        sl = self.sociallogin("ann@acme.example", self.TID)
+        sl = self.sociallogin("ann@meridian.example", self.TID)
         self.run_adapter(sl)
         self.assertEqual(sl.user.pk, self.ann.pk)
         self.assertTrue(sl.is_existing)
 
     def test_other_tenant_is_refused_even_with_same_email(self):
         from allauth.core.exceptions import ImmediateHttpResponse
-        sl = self.sociallogin("ann@acme.example", "00000000-0000-0000-0000-000000000000")
+        sl = self.sociallogin("ann@meridian.example", "00000000-0000-0000-0000-000000000000")
         with self.assertRaises(ImmediateHttpResponse):
             self.run_adapter(sl)
-        sl = self.sociallogin("ann@acme.example", None)
+        sl = self.sociallogin("ann@meridian.example", None)
         with self.assertRaises(ImmediateHttpResponse):
             self.run_adapter(sl)
 
     def test_unknown_email_is_refused(self):
         from allauth.core.exceptions import ImmediateHttpResponse
         with self.assertRaises(ImmediateHttpResponse):
-            self.run_adapter(self.sociallogin("stranger@acme.example", self.TID))
+            self.run_adapter(self.sociallogin("stranger@meridian.example", self.TID))
 
     def test_user_of_other_client_cannot_be_reached_through_this_tenant(self):
         from allauth.core.exceptions import ImmediateHttpResponse
@@ -694,7 +682,7 @@ class MicrosoftSignInTests(OrgTestCase):
             def request(self, method, url, **kw):
                 return Resp({"access_token": "at", "token_type": "Bearer", "expires_in": 3600, "id_token": id_token})
             def get(self, url, **kw):
-                return Resp({"id": "oid-1", "mail": "ann@acme.example", "userPrincipalName": "ann@acme.example", "givenName": "Ann"})
+                return Resp({"id": "oid-1", "mail": "ann@meridian.example", "userPrincipalName": "ann@meridian.example", "givenName": "Ann"})
 
         r = self.client.post("/accounts/microsoft/login/")
         self.assertEqual(r.status_code, 302)
@@ -719,11 +707,11 @@ class UsageReportTests(OrgTestCase):
         self.ben = make_user("ben", "ben.ivanov@bank.example", "pw-123456789", first_name="Ben", last_name="Ivanov")
         self.cat = make_user("cat", "cat@bank.example", "pw-123456789")
         self.viewer = make_user("vic", password="pw-123456789", role="viewer")
-        self.bbg = Vendor.objects.create(name="Bloomberg")
-        self.terminal = Service.objects.create(vendor=self.bbg, name="Terminal", category=Service.TERMINAL,
+        self.northwind = Vendor.objects.create(name="Northwind Data")
+        self.terminal = Service.objects.create(vendor=self.northwind, name="Terminal", category=Service.TERMINAL,
                                                list_price=Decimal("24000"), default_currency="EUR")
-        self.lseg = Vendor.objects.create(name="LSEG")
-        self.workspace = Service.objects.create(vendor=self.lseg, name="Workspace", category=Service.TERMINAL,
+        self.markets = Vendor.objects.create(name="Meridian Markets")
+        self.workspace = Service.objects.create(vendor=self.markets, name="Workspace", category=Service.TERMINAL,
                                                 list_price=Decimal("12000"), default_currency="EUR")
         for u in (self.ann, self.ben, self.cat):
             ServiceAssignment.objects.create(user=u, service=self.terminal)
@@ -731,7 +719,7 @@ class UsageReportTests(OrgTestCase):
     def upload(self, content, name="report.csv", vendor=None, service=None, user=None, **extra):
         from django.core.files.uploadedfile import SimpleUploadedFile
         self.client.force_login(user or self.ann)
-        data = {"vendor": (vendor or self.bbg).pk, "file": SimpleUploadedFile(name, content if isinstance(content, bytes) else content.encode())}
+        data = {"vendor": (vendor or self.northwind).pk, "file": SimpleUploadedFile(name, content if isinstance(content, bytes) else content.encode())}
         if service:
             data["service"] = service.pk
         data.update(extra)
@@ -741,15 +729,15 @@ class UsageReportTests(OrgTestCase):
         from .usage import licence_review
         return licence_review(organization=self.org)
 
-    def test_bloomberg_style_report_with_title_rows(self):
+    def test_report_with_title_rows(self):
         report = (
-            "Bloomberg Terminal Usage Report\n"
-            "Account: ACME BANK,,,,\n"
+            "Northwind Terminal Usage Report\n"
+            "Account: MERIDIAN BANK,,,,\n"
             "\n"
             "UUID,Name,Product,Last Login Date,Login Count\n"
-            "1234567,\"Petrova, Anna\",Bloomberg Terminal,28/11/2026,41\n"
-            "2345678,Ben Ivanov,Bloomberg Terminal,02/05/2026,3\n"
-            "9999999,Ghost User,Bloomberg Terminal,27/11/2026,12\n"
+            "1234567,\"Petrova, Anna\",Northwind Terminal,28/11/2026,41\n"
+            "2345678,Ben Ivanov,Northwind Terminal,02/05/2026,3\n"
+            "9999999,Ghost User,Northwind Terminal,27/11/2026,12\n"
             "Total,,,,56\n"
         )
         r = self.upload(report, period_end="2026-11-30")
@@ -761,7 +749,7 @@ class UsageReportTests(OrgTestCase):
         self.assertEqual(rv["unused_cost"], Decimal("48000"))
         self.assertEqual([i["record"].account_name for i in rv["unknown"]], ["Ghost User"])
 
-    def test_lseg_style_semicolon_csv_with_emails_and_hours(self):
+    def test_semicolon_csv_with_emails_and_hours(self):
         report = (
             "User Email;First Name;Last Name;Application;Last Access Date;Hours\n"
             "anna.petrova@bank.example;Anna;Petrova;Workspace;2026-11-20;120,5\n"
@@ -769,7 +757,7 @@ class UsageReportTests(OrgTestCase):
         )
         ServiceAssignment.objects.create(user=self.ann, service=self.workspace)
         ServiceAssignment.objects.create(user=self.ben, service=self.workspace)
-        self.upload(report, vendor=self.lseg, period_end="2026-11-30")
+        self.upload(report, vendor=self.markets, period_end="2026-11-30")
         rv = self.review()
         ws_unused = [i for i in rv["unused"] if i["assignment"].service_id == self.workspace.pk]
         self.assertEqual(ws_unused, [])
@@ -838,7 +826,7 @@ class UsageReportTests(OrgTestCase):
         r = self.client.get(reverse("portal:licence_usage_upload"))
         self.assertNotContains(r, "report.csv")
         self.assertEqual(self.client.post(reverse("portal:licence_usage_delete", args=[up.pk])).status_code, 404)
-        r = self.client.post(reverse("portal:licence_usage_upload"), {"vendor": self.bbg.pk})
+        r = self.client.post(reverse("portal:licence_usage_upload"), {"vendor": self.northwind.pk})
         self.assertEqual(UsageUpload.all_objects.count(), 1)
         r = self.client.get(reverse("portal:licence_usage"))
         self.assertNotContains(r, "anna")
@@ -864,26 +852,26 @@ class ExchangeDeclarationTests(OrgTestCase):
         self.ben = make_user("ben", "ben@bank.example", "pw-123456789")
         self.cat = make_user("cat", "cat@bank.example", "pw-123456789")
         self.viewer = make_user("vic", password="pw-123456789", role="viewer")
-        self.bbg = Vendor.objects.create(name="Bloomberg")
-        self.lseg = Vendor.objects.create(name="LSEG")
-        self.lse = Exchange.objects.create(name="London Stock Exchange", code="LSE")
+        self.northwind = Vendor.objects.create(name="Northwind Data")
+        self.markets = Vendor.objects.create(name="Meridian Markets")
+        self.nwx = Exchange.objects.create(name="Northwind Exchange", code="NWX")
         E = ExchangeEntitlement
-        E.objects.create(user=self.ann, exchange=self.lse, vendor=self.bbg, start_date=date(2026, 1, 1))
-        E.objects.create(user=self.ann, exchange=self.lse, vendor=self.lseg, start_date=date(2026, 6, 1))   # 2 platforms, 1 user
-        E.objects.create(user=self.ben, exchange=self.lse, vendor=self.bbg, start_date=date(2026, 1, 1), end_date=date(2026, 11, 3))
-        E.objects.create(user=self.cat, exchange=self.lse, vendor=self.bbg, start_date=date(2026, 11, 20),
+        E.objects.create(user=self.ann, exchange=self.nwx, vendor=self.northwind, start_date=date(2026, 1, 1))
+        E.objects.create(user=self.ann, exchange=self.nwx, vendor=self.markets, start_date=date(2026, 6, 1))   # 2 platforms, 1 user
+        E.objects.create(user=self.ben, exchange=self.nwx, vendor=self.northwind, start_date=date(2026, 1, 1), end_date=date(2026, 11, 3))
+        E.objects.create(user=self.cat, exchange=self.nwx, vendor=self.northwind, start_date=date(2026, 11, 20),
                          subscriber_type=E.NON_PROFESSIONAL)
 
     def test_counts_users_once_with_any_day_in_month(self):
         from datetime import date
         from .declarations import compute
-        r = compute(self.lse, date(2026, 11, 1))
+        r = compute(self.nwx, date(2026, 11, 1))
         self.assertEqual(r["total_users"], 3)                       # ben ended on 3 Nov: still billable in November
-        self.assertEqual(dict(r["by_vendor"]), {"Bloomberg": 3, "LSEG": 1})
+        self.assertEqual(dict(r["by_vendor"]), {"Northwind Data": 3, "Meridian Markets": 1})
         self.assertEqual(dict(r["categories"]), {"Professional · display": 2, "Non-professional · display": 1})
         self.assertEqual(r["multi_platform"], 1)
         self.assertEqual(r["added"], ["cat"])
-        d = compute(self.lse, date(2026, 12, 1))
+        d = compute(self.nwx, date(2026, 12, 1))
         self.assertEqual(d["total_users"], 2)
         self.assertEqual(d["removed_ids"], {self.ben.pk})
 
@@ -891,30 +879,30 @@ class ExchangeDeclarationTests(OrgTestCase):
         from datetime import date
         from .models import ExchangeDeclaration, ExchangeEntitlement
         self.client.force_login(self.ann)
-        self.client.post(reverse("portal:exchange_declarations"), {"action": "submit", "exchange_id": self.lse.pk, "month": "2026-11", "reference": "LSE-123"})
+        self.client.post(reverse("portal:exchange_declarations"), {"action": "submit", "exchange_id": self.nwx.pk, "month": "2026-11", "reference": "NWX-123"})
         d = ExchangeDeclaration.objects.get()
-        self.assertEqual((d.total_users, d.reference, d.month), (3, "LSE-123", date(2026, 11, 1)))
+        self.assertEqual((d.total_users, d.reference, d.month), (3, "NWX-123", date(2026, 11, 1)))
         self.assertEqual(sorted(u["username"] for u in d.data["users"]), ["ann", "ben", "cat"])
         r = self.client.get(reverse("portal:exchange_declarations") + "?month=2026-11")
         self.assertContains(r, "Submitted")
         self.assertNotContains(r, "Access changed since submission")
-        ExchangeEntitlement.objects.create(user=self.viewer, exchange=self.lse, vendor=self.bbg, start_date=date(2026, 11, 2))
+        ExchangeEntitlement.objects.create(user=self.viewer, exchange=self.nwx, vendor=self.northwind, start_date=date(2026, 11, 2))
         r = self.client.get(reverse("portal:exchange_declarations") + "?month=2026-11")
         self.assertContains(r, "Access changed since submission")
         # second submit for the same month is refused
-        self.client.post(reverse("portal:exchange_declarations"), {"action": "submit", "exchange_id": self.lse.pk, "month": "2026-11"})
+        self.client.post(reverse("portal:exchange_declarations"), {"action": "submit", "exchange_id": self.nwx.pk, "month": "2026-11"})
         self.assertEqual(ExchangeDeclaration.objects.count(), 1)
 
     def test_viewer_cannot_submit_and_other_client_sees_nothing(self):
         from .models import ExchangeDeclaration
         self.client.force_login(self.viewer)
-        self.client.post(reverse("portal:exchange_declarations"), {"action": "submit", "exchange_id": self.lse.pk, "month": "2026-11"})
+        self.client.post(reverse("portal:exchange_declarations"), {"action": "submit", "exchange_id": self.nwx.pk, "month": "2026-11"})
         self.assertFalse(ExchangeDeclaration.objects.exists())
         rival = make_user("rival", password="pw-123456789", org=self.other_org)
         self.client.force_login(rival)
         r = self.client.get(reverse("portal:exchange_declarations") + "?month=2026-11")
-        self.assertNotContains(r, "London Stock Exchange")
-        r = self.client.post(reverse("portal:exchange_declarations"), {"action": "submit", "exchange_id": self.lse.pk, "month": "2026-11"})
+        self.assertNotContains(r, "Northwind Exchange")
+        r = self.client.post(reverse("portal:exchange_declarations"), {"action": "submit", "exchange_id": self.nwx.pk, "month": "2026-11"})
         self.assertEqual(r.status_code, 404)
 
     def test_deactivated_user_with_open_access_is_warned(self):
@@ -922,7 +910,7 @@ class ExchangeDeclarationTests(OrgTestCase):
         self.cat.save()
         self.client.force_login(self.ann)
         r = self.client.get(reverse("portal:exchange_declarations") + "?month=2026-11")
-        self.assertContains(r, "deactivated user still has LSE access")
+        self.assertContains(r, "deactivated user still has NWX access")
 
     def test_excel_export(self):
         import openpyxl
@@ -930,9 +918,9 @@ class ExchangeDeclarationTests(OrgTestCase):
         self.client.force_login(self.viewer)
         r = self.client.get(reverse("portal:exchange_declaration_export") + "?month=2026-11")
         wb = openpyxl.load_workbook(BytesIO(r.content))
-        self.assertEqual(wb.sheetnames, ["Summary", "LSE"])
+        self.assertEqual(wb.sheetnames, ["Summary", "NWX"])
         self.assertEqual(wb["Summary"]["C4"].value, 3)
-        self.assertEqual(wb["LSE"].max_row, 4)
+        self.assertEqual(wb["NWX"].max_row, 4)
 
     def test_import_add_and_end(self):
         from datetime import date
@@ -940,15 +928,15 @@ class ExchangeDeclarationTests(OrgTestCase):
         from .models import Exchange, ExchangeEntitlement
         csv_data = (
             "Email,Exchange,Vendor,Subscriber type,Use,Start date,End date\n"
-            "ben@bank.example,EUREX,LSEG,Non-professional,Non-display,01.10.2026,\n"
-            "nobody@bank.example,EUREX,LSEG,,,2026-10-01,\n"
-            "ann@bank.example,EUREX,Unknown Vendor,,,2026-10-01,\n"
+            "ben@bank.example,MRX,Meridian Markets,Non-professional,Non-display,01.10.2026,\n"
+            "nobody@bank.example,MRX,Meridian Markets,,,2026-10-01,\n"
+            "ann@bank.example,MRX,Unknown Vendor,,,2026-10-01,\n"
         )
         self.client.force_login(self.ann)
         self.client.post(reverse("portal:exchange_entitlements"), {"action": "import", "file": SimpleUploadedFile("e.csv", csv_data.encode())})
-        e = ExchangeEntitlement.objects.get(exchange__code="EUREX")
+        e = ExchangeEntitlement.objects.get(exchange__code="MRX")
         self.assertEqual((e.user, e.subscriber_type, e.use_type, e.start_date), (self.ben, "non_professional", "non_display", date(2026, 10, 1)))
-        self.assertTrue(Exchange.objects.filter(code="EUREX").exists())
+        self.assertTrue(Exchange.objects.filter(code="MRX").exists())
         self.client.post(reverse("portal:exchange_entitlements"), {"action": "end", "entitlement_id": e.pk, "end_date": "2026-12-31"})
         e.refresh_from_db()
         self.assertEqual(e.end_date, date(2026, 12, 31))
@@ -970,11 +958,11 @@ class ChargebackTests(OrgTestCase):
             p = UserProfile.all_objects.get(user=u)
             p.cost_center = cc
             p.save()
-        self.vendor = Vendor.objects.create(name="Bloomberg")
+        self.vendor = Vendor.objects.create(name="Northwind Data")
         self.terminal = Service.objects.create(vendor=self.vendor, name="Terminal", category=Service.TERMINAL)
         self.feed = Service.objects.create(vendor=self.vendor, name="B-PIPE", category=Service.DATA_FEED,
                                            allocation_split="60% Rates Trading / 40% CC-400")
-        self.contract = Contract.objects.create(vendor=self.vendor, contract_name="BBG", owning_cost_center=self.risk, owner=self.ann)
+        self.contract = Contract.objects.create(vendor=self.vendor, contract_name="NWD", owning_cost_center=self.risk, owner=self.ann)
         self.d = date(2026, 11, 10)
 
     def invoice(self, number, amount, currency="EUR", tax="0", contract=None, d=None):
@@ -1056,7 +1044,7 @@ class ProvisioningApprovalTests(OrgTestCase):
         p.manager = self.boss
         p.save()
         self.rival_team = make_user("rt", "rt@example.com", "pw-123456789", role="admin", org=self.other_org)
-        self.vendor = Vendor.objects.create(name="Bloomberg")
+        self.vendor = Vendor.objects.create(name="Northwind Data")
         self.svc = Service.objects.create(vendor=self.vendor, name="Terminal", list_price=Decimal("24000"), default_currency="EUR")
 
     def ask(self, user, svc=None):
@@ -1219,7 +1207,7 @@ class ReportsTests(OrgTestCase):
             p.cost_center = cc
             p.save()
         UserProfile.all_objects.get(user=self.head).report_departments.set([self.gas])
-        self.vendor = Vendor.objects.create(name="Bloomberg")
+        self.vendor = Vendor.objects.create(name="Northwind Data")
         self.term = Service.objects.create(vendor=self.vendor, name="Terminal", category=Service.TERMINAL,
                                            list_price=Decimal("20000"), default_currency="USD")
         self.feed = Service.objects.create(vendor=Vendor.objects.create(name="ICE"), name="Metals Feed",
@@ -1227,7 +1215,7 @@ class ReportsTests(OrgTestCase):
         ServiceAssignment.objects.create(user=self.gus, service=self.term)
         ServiceAssignment.objects.create(user=self.mel, service=self.term)
         ServiceAssignment.objects.create(user=self.mel, service=self.feed)
-        self.gas_contract = Contract.objects.create(vendor=self.vendor, contract_name="Gas BBG", owner=self.team,
+        self.gas_contract = Contract.objects.create(vendor=self.vendor, contract_name="Gas NWD", owner=self.team,
                                                     owning_cost_center=self.gas, annual_value=Decimal("40000"), currency="USD",
                                                     end_date=date.today() + timedelta(days=200), notice_period_days=90)
         self.metal_contract = Contract.objects.create(vendor=self.feed.vendor, contract_name="Metal ICE", owner=self.team,
@@ -1258,7 +1246,7 @@ class ReportsTests(OrgTestCase):
 
     def test_renewals_show_notice_deadline(self):
         r = self.get(self.team, "contracts_renewals")
-        row = next(x for x in r.context["report"].rows if x["contract"] == "Gas BBG")
+        row = next(x for x in r.context["report"].rows if x["contract"] == "Gas NWD")
         self.assertEqual(row["notice"], self.gas_contract.end_date - timedelta(days=90))
         self.assertEqual(row["value"], Decimal("20000"))
 
@@ -1270,7 +1258,7 @@ class ReportsTests(OrgTestCase):
         self.assertEqual([x["service"] for x in r.context["report"].rows], ["Terminal"])
         self.assertEqual(r.context["report"].rows[0]["users"], 1)
         r = self.get(self.head, "contracts_renewals")
-        self.assertEqual([x["contract"] for x in r.context["report"].rows], ["Gas BBG"])
+        self.assertEqual([x["contract"] for x in r.context["report"].rows], ["Gas NWD"])
         r = self.get(self.head, "builder", dataset="user_access", export="csv")
         body = r.content.decode()
         self.assertIn("gus", body)
@@ -1305,17 +1293,17 @@ class ReportsTests(OrgTestCase):
 
 
 class BroaderMarketTests(TestCase):
-    def test_microsoft_365_usage_export_is_recognised(self):
+    def test_office_suite_admin_export_is_recognised(self):
         from . import usage
         data = ("User Principal Name,Display Name,Last Activity Date,Assigned Products\n"
-                "ana@example.com,Ana Petrova,2026-11-02,Microsoft 365 E3\n"
-                "ivan@example.com,Ivan Ivanov,,Microsoft 365 E3\n").encode()
+                "ana@example.com,Ana Petrova,2026-11-02,Northwind Office E3\n"
+                "ivan@example.com,Ivan Ivanov,,Northwind Office E3\n").encode()
         rows, mapping = usage.parse_report(data, "m365.csv")
         self.assertEqual(set(mapping.values()), {"email", "name", "last_active", "product"})
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0].email, "ana@example.com")
         self.assertEqual(str(rows[0].last_active), "2026-11-02")
-        self.assertEqual(rows[0].product, "Microsoft 365 E3")
+        self.assertEqual(rows[0].product, "Northwind Office E3")
         self.assertIsNone(rows[1].last_active)
 
     def test_software_and_mobile_count_as_per_user_licences(self):
@@ -1350,8 +1338,8 @@ class SalesReadinessTests(OrgTestCase):
         from .models import ProvisioningRequest
         self.org.approvals_team_name = "IT team"
         self.org.save()
-        vendor = Vendor.objects.create(name="Microsoft")
-        svc = Service.objects.create(vendor=vendor, name="Microsoft 365 E3", category="software_license")
+        vendor = Vendor.objects.create(name="Northwind Software")
+        svc = Service.objects.create(vendor=vendor, name="Northwind Office E3", category="software_license")
         req = ProvisioningRequest.objects.create(requester=self.admin, service=svc, stage="team")
         self.assertEqual(req.waiting_for, "IT team")
 
@@ -1423,12 +1411,12 @@ class SecurityHardeningTests(Fixture):
         backups = list((pathlib.Path(self.tmp) / "backups").glob("datanaut-backup-*.dnb"))
         self.assertEqual(len(backups), 1)
         blob = backups[0].read_bytes()
-        self.assertNotIn(b"Bloomberg", blob)
+        self.assertNotIn(b"Northwind Data", blob)
         out = pathlib.Path(self.tmp) / "check"
         call_command("restore_backup", str(backups[0]), "--extract-to", str(out), stdout=StringIO())
         self.assertEqual((out / "media" / self.contract.file.name).read_bytes(), b"%PDF-1.4 secret terms")
         import gzip
-        self.assertIn(b"Bloomberg MSA", gzip.decompress((out / "data.json.gz").read_bytes()))
+        self.assertIn(b"Northwind Data MSA", gzip.decompress((out / "data.json.gz").read_bytes()))
 
     def test_sign_in_history_records_success_and_failure(self):
         from .models import LoginEvent
@@ -1485,13 +1473,13 @@ class SecurityHardeningTests(Fixture):
         with use_organization(self.other_org):
             Vendor.objects.create(name="Rival vendor")
         out = pathlib.Path(self.tmp) / "export"
-        call_command("offboard_organization", "acme", "--export", str(out), "--delete", "--confirm", "acme",
+        call_command("offboard_organization", "meridian", "--export", str(out), "--delete", "--confirm", "meridian",
                      stdout=StringIO())
-        zf = zipfile.ZipFile(next(out.glob("acme-export-*.zip")))
+        zf = zipfile.ZipFile(next(out.glob("meridian-export-*.zip")))
         self.assertIn(f"files/{self.contract.file.name}", zf.namelist())
         self.assertEqual(zf.read(f"files/{self.contract.file.name}"), b"%PDF-1.4 secret terms")
         self.assertNotIn("password", zf.read("users.json").decode())
-        self.assertFalse(Organization.objects.filter(slug="acme").exists())
-        self.assertFalse(Contract.all_objects.filter(contract_name="Bloomberg MSA").exists())
+        self.assertFalse(Organization.objects.filter(slug="meridian").exists())
+        self.assertFalse(Contract.all_objects.filter(contract_name="Northwind Data MSA").exists())
         self.assertFalse(User.objects.filter(username="owner").exists())
         self.assertTrue(Vendor.all_objects.filter(name="Rival vendor").exists())

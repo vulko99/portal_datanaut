@@ -3,7 +3,7 @@
 
 {% block title %}{% trans "Data processing · DataNaut" %}{% endblock %}
 {% block legal_title %}{% trans "Data processing" %}{% endblock %}
-{% block legal_updated %}{% trans "Last updated: 14 December 2026" %}{% endblock %}
+{% block legal_updated %}{% trans "Last updated: 15 December 2026" %}{% endblock %}
 
 {% block legal_body %}
 {% if LANGUAGE_CODE == "bg" %}
@@ -53,7 +53,7 @@
   <tbody>
     <tr><td>{{ site.hosting }}</td><td>Хостинг на платформата и базата данни</td><td>{{ site.data_region|default:"–" }}</td></tr>
     {% if site.backup_provider %}<tr><td>{{ site.backup_provider }}</td><td>Съхранение на криптирани бекъпи</td><td>ЕС</td></tr>{% endif %}
-    <tr><td>Доставчик на имейл услуги</td><td>Известия от платформата (напр. напомняния за подновяване, заявки за достъп)</td><td>–</td></tr>
+    <tr><td>Zoho Corporation B.V.</td><td>Известия от платформата (напр. напомняния за подновяване, заявки за достъп)</td><td>ЕС</td></tr>
   </tbody>
 </table>
 <p>Уведомяваме ви предварително за нов подизпълнител и имате право да възразите. Когато клиент изисква данните да се съхраняват в ЕС, използваме сървър в ЕС.</p>
@@ -108,7 +108,7 @@
   <tbody>
     <tr><td>{{ site.hosting }}</td><td>Hosting of the platform and database</td><td>{{ site.data_region|default:"–" }}</td></tr>
     {% if site.backup_provider %}<tr><td>{{ site.backup_provider }}</td><td>Storage of encrypted backups</td><td>EU</td></tr>{% endif %}
-    <tr><td>E-mail provider</td><td>Platform notifications (e.g. renewal reminders, access requests)</td><td>–</td></tr>
+    <tr><td>Zoho Corporation B.V.</td><td>Platform notifications (e.g. renewal reminders, access requests)</td><td>EU</td></tr>
   </tbody>
 </table>
 <p>We tell you in advance about any new sub-processor and you may object. Where a client requires data to be stored in the EU, we use a server in the EU.</p>

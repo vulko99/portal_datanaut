@@ -50,7 +50,6 @@ def portal_role_context(request):
         "can_edit": role in ("admin", "editor"),
         "is_org_admin": role == "admin",
         "organization": getattr(request, "organization", None),
-        "host_organization": getattr(request, "host_organization", None),
     }
 
 

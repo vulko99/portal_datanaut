@@ -2,7 +2,7 @@
 """
 Monthly exchange declarations.
 
-Exchanges (LSE, Eurex, Nasdaq, ...) charge per user who can see their data and
+Exchanges charge per user who can see their data and
 audit the monthly declarations. For each exchange and month this module lists
 every user with access at any time during the month (the usual rule: access
 on any day of the month makes the month billable), counted once per user and

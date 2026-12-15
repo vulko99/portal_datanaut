@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.db.models import Q, Sum  # Q си го имаше, добавих Sum
 
-from .tenancy import TenantModel, normalize_host
+from .tenancy import TenantModel
 
 User = get_user_model()
 
@@ -24,11 +24,6 @@ class Organization(models.Model):
     is_active = models.BooleanField(
         default=True,
         help_text="Inactive organizations cannot sign in to the portal.",
-    )
-    domain = models.CharField(
-        max_length=253, unique=True, null=True, blank=True,
-        help_text="Own portal address for this client, e.g. axpo.datanauthq.com (no https://). "
-                  "On this address only this client's users can sign in. Leave empty to use the main portal address.",
     )
     require_2fa = models.BooleanField(
         "Require two-factor authentication", default=False,
@@ -73,15 +68,12 @@ class Organization(models.Model):
         ordering = ["name"]
 
     def save(self, *args, **kwargs):
-        self.domain = normalize_host(self.domain) or None
         self.microsoft_tenant_id = (self.microsoft_tenant_id or "").strip().lower()
         super().save(*args, **kwargs)
 
     def portal_url(self) -> str:
-        """Base address for links in e-mails to this client's users."""
+        """Base address for links in e-mails: the one portal address shared by every client."""
         from django.conf import settings
-        if self.domain:
-            return f"https://{self.domain}"
         return getattr(settings, "SITE_URL", "").rstrip("/")
 
     def __str__(self) -> str:
@@ -1144,7 +1136,7 @@ class RecoveryCode(models.Model):
 # ---------- VENDOR USAGE REPORTS ----------
 
 class UsageUpload(TenantModel):
-    """One vendor usage report (Bloomberg, LSEG, FactSet, ... export) uploaded to the portal."""
+    """One vendor usage report (the vendor's own usage export) uploaded to the portal."""
     vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE, related_name="usage_uploads")
     default_service = models.ForeignKey(
         Service, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
@@ -1189,9 +1181,9 @@ class UsageRecord(TenantModel):
 # ---------- EXCHANGE DECLARATIONS ----------
 
 class Exchange(TenantModel):
-    """A trading venue whose market data must be declared monthly (e.g. LSE, Eurex, Nasdaq)."""
+    """A trading venue whose market data must be declared monthly."""
     name = models.CharField(max_length=255)
-    code = models.CharField(max_length=30, help_text="Short code used in imports, e.g. LSE, XETRA, NASDAQ.")
+    code = models.CharField(max_length=30, help_text="Short code used in imports, e.g. NWX.")
     notes = models.TextField(blank=True, help_text="Reporting rules, contact, deadline (e.g. 15th of the following month).")
     is_active = models.BooleanField(default=True)
 
@@ -1217,7 +1209,7 @@ class ExchangeEntitlement(TenantModel):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="exchange_entitlements")
     exchange = models.ForeignKey(Exchange, on_delete=models.CASCADE, related_name="entitlements")
     vendor = models.ForeignKey(Vendor, on_delete=models.PROTECT, related_name="exchange_entitlements",
-                               help_text="Platform delivering the data, e.g. Bloomberg, LSEG.")
+                               help_text="Platform delivering the data, e.g. Northwind Data.")
     subscriber_type = models.CharField(max_length=20, choices=SUBSCRIBER_CHOICES, default=PROFESSIONAL)
     use_type = models.CharField(max_length=20, choices=USE_CHOICES, default=DISPLAY)
     start_date = models.DateField()

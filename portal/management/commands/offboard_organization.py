@@ -2,10 +2,10 @@
 End of contract: hand a client its data back, then delete it.
 
     # 1. Export: one ZIP with every record (JSON) and every uploaded file (decrypted)
-    python manage.py offboard_organization acme --export /home/vulko99/exports
+    python manage.py offboard_organization meridian --export /home/vulko99/exports
 
     # 2. Delete everything of that client (after the client confirmed receipt)
-    python manage.py offboard_organization acme --delete --confirm acme
+    python manage.py offboard_organization meridian --delete --confirm meridian
 
 The export contains no passwords, 2FA secrets or recovery codes. Deleting
 removes all of the client's records, its uploaded files, its users (unless

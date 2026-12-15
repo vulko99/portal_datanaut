@@ -69,7 +69,7 @@
     <div class="lg-form">
       {% block auth %}
       <h1>{% trans "Sign in to your account" %}</h1>
-      <p class="sub">{% if host_organization %}{{ host_organization.name }} · {% endif %}{% trans "Client portal" %}</p>
+      <p class="sub">{% trans "Client portal" %}</p>
 
       {% if messages %}
         <ul class="errorlist" role="alert">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>

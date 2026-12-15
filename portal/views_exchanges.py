@@ -223,7 +223,7 @@ def exchange_entitlements(request):
 @login_required
 @trading_only
 def exchange_import_template(request):
-    body = ",".join(IMPORT_HEADERS) + "\r\nanna.petrova@bank.example,LSE,Bloomberg,Professional,Display,2026-01-01,\r\n"
+    body = ",".join(IMPORT_HEADERS) + "\r\nanna.petrova@meridian.example,NWX,Northwind Data,Professional,Display,2026-01-01,\r\n"
     resp = HttpResponse(body, content_type="text/csv; charset=utf-8")
     resp["Content-Disposition"] = 'attachment; filename="exchange_entitlements_template.csv"'
     return resp

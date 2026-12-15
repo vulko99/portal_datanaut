@@ -43,6 +43,7 @@ def site(request):
     return {"site": {
         "email": settings.PUBLIC_CONTACT_EMAIL,
         "privacy_email": settings.PRIVACY_EMAIL,
+        "security_email": settings.SECURITY_EMAIL,
         "company": settings.COMPANY_LEGAL_NAME,
         "reg_number": settings.COMPANY_REG_NUMBER,
         "address": settings.COMPANY_ADDRESS,

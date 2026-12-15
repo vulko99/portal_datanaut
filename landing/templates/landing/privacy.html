@@ -3,7 +3,7 @@
 
 {% block title %}{% trans "Privacy policy · DataNaut" %}{% endblock %}
 {% block legal_title %}{% trans "Privacy policy" %}{% endblock %}
-{% block legal_updated %}{% trans "Effective date: 14 December 2026 · Last updated: 14 December 2026" %}{% endblock %}
+{% block legal_updated %}{% trans "Effective date: 14 December 2026 · Last updated: 15 December 2026" %}{% endblock %}
 
 {% block legal_body %}
 {% if LANGUAGE_CODE == "bg" %}
@@ -52,7 +52,7 @@
 <p>Попълването на задължителните полета е необходимо, за да ви отговорим. Без тях не можем да обработим запитването.</p>
 
 <h3>4.3 Калкулатор на спестяванията</h3>
-<p>Калкулаторът извършва изчисленията във вашия браузър. Въведените стойности (име на компанията, брой служители, разходи по категории, текущ начин на проследяване) не се съхраняват на нашите сървъри. Ако изтеглите резултата в Excel или PDF, стойностите се изпращат до сървъра само за да се генерира файлът; нито стойностите, нито файлът се запазват.</p>
+<p>Калкулаторът извършва изчисленията във вашия браузър. Въведените стойности (име на компанията, брой служители, разходи по категории, текущ начин на проследяване) не се съхраняват на нашите сървъри. {% if site.static_export %}Ако изтеглите резултата в Excel или PDF, файлът се създава във вашия браузър; стойностите не се изпращат до нас.{% else %}Ако изтеглите резултата в Excel или PDF, стойностите се изпращат до сървъра само за да се генерира файлът; нито стойностите, нито файлът се запазват.{% endif %}</p>
 <p>Ако изпратите имейла си в раздела „Искате реалната сума?“, обработваме този имейл и показаните до него стойности от калкулатора, за да се свържем с вас относно оценка на разходите, на основание чл. 6, пар. 1, б. „б“ от ОРЗД (стъпки по ваше искане преди сключване на договор).</p>
 
 <h3>4.4 Профили в клиентския портал</h3>
@@ -72,11 +72,11 @@
 <p>За съществуващи клиенти обработваме имената, длъжностите и служебните данни за контакт на лицата за връзка, заедно с договорите и фактурите, за да изпълним договора – чл. 6, пар. 1, б. „б“, и за да спазим счетоводните и данъчните си задължения – чл. 6, пар. 1, б. „в“ от ОРЗД.</p>
 
 <h2>5. Бисквитки</h2>
-<p>Използваме само бисквитки, които са строго необходими за работата на сайта:</p>
+<p>Публичният сайт не поставя бисквитки. Клиентският портал използва само бисквитки, които са строго необходими за работата му:</p>
 <table>
   <thead><tr><th>Бисквитка</th><th>Цел</th><th>Срок</th></tr></thead>
   <tbody>
-    <tr><td><code>csrftoken</code></td><td>Защитава формите от фалшифицирани заявки (CSRF)</td><td>До 1 година</td></tr>
+    <tr><td><code>csrftoken</code></td><td>Защитава формите в портала от фалшифицирани заявки (CSRF)</td><td>До 1 година</td></tr>
     <tr><td><code>sessionid</code></td><td>Поддържа влизането ви в клиентския портал</td><td>За сесията или до 2 седмици</td></tr>
     <tr><td><code>django_language</code></td><td>Запомня избрания език</td><td>До 1 година</td></tr>
   </tbody>
@@ -88,9 +88,12 @@
 <table>
   <thead><tr><th>Получател</th><th>Услуга</th></tr></thead>
   <tbody>
-    <tr><td>{{ site.hosting }}</td><td>Хостинг на сайта и платформата</td></tr>
+    <tr><td>{{ site.hosting }}</td><td>Хостинг на клиентския портал, неговата база данни и качените файлове</td></tr>
+    <tr><td>Zoho Corporation B.V. (ЕС)</td><td>Електронна поща – получаване и изпращане на имейлите ни, включително известията от платформата</td></tr>
+    <tr><td>Cloudflare, Inc.</td><td>DNS и доставка на публичния сайт; обработва технически данни като IP адреса ви при посещение на сайта</td></tr>
+    <tr><td>Zapier, Inc.</td><td>Предаване към нас на данните, изпратени чрез формата за контакт и калкулатора</td></tr>
     {% if site.backup_provider %}<tr><td>{{ site.backup_provider }}</td><td>Съхранение на криптирани бекъпи</td></tr>{% endif %}
-    <tr><td>Microsoft</td><td>Имейл и, ако го изберете, вход с Microsoft акаунт</td></tr>
+    <tr><td>Microsoft</td><td>Само ако организацията ви избере вход с Microsoft акаунт: удостоверяване на акаунта</td></tr>
   </tbody>
 </table>
 <p>Можем да разкрием лични данни и когато това се изисква по закон или от компетентен орган, или когато е необходимо за установяване, упражняване или защита на правни претенции.</p>
@@ -101,6 +104,7 @@
   <li>решение на Европейската комисия за адекватно ниво на защита (чл. 45 от ОРЗД), включително решението относно Обединеното кралство и, за сертифицирани получатели в САЩ, Рамката за защита на данните между ЕС и САЩ; или</li>
   <li>стандартни договорни клаузи, приети от Европейската комисия (чл. 46, пар. 2, б. „в“ от ОРЗД).</li>
 </ul>
+<p>Zapier, Inc. и Cloudflare, Inc. са установени в САЩ. Предаването на данни към тях се основава на Рамката за защита на данните между ЕС и САЩ и на стандартни договорни клаузи, приети от Европейската комисия. Zoho Corporation B.V. обработва имейлите ни в ЕС.</p>
 <p>Можете да поискате информация за приложените гаранции, като ни пишете.</p>
 
 <h2>8. Колко дълго пазим личните данни</h2>
@@ -192,7 +196,7 @@ Email: <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a></p
 <p>Providing the fields marked as required is necessary for us to respond. If you do not provide them, we cannot process your request.</p>
 
 <h3>4.3 ROI calculator</h3>
-<p>The ROI calculator performs its calculations in your browser. The figures you enter (company name, number of employees, spend by category, current tracking method) are not stored on our servers. If you export the results to Excel or PDF, the figures are sent to our server only to generate the file; neither the figures nor the file are retained.</p>
+<p>The ROI calculator performs its calculations in your browser. The figures you enter (company name, number of employees, spend by category, current tracking method) are not stored on our servers. {% if site.static_export %}If you export the results to Excel or PDF, the file is created in your browser; the figures are not sent to us.{% else %}If you export the results to Excel or PDF, the figures are sent to our server only to generate the file; neither the figures nor the file are retained.{% endif %}</p>
 <p>If you submit your email address in the “Want the real figure?” section, we process that email address and the calculator inputs shown with it in order to contact you about a cost assessment, on the basis of Art. 6(1)(b) GDPR (steps at your request prior to a contract).</p>
 
 <h3>4.4 Client portal accounts</h3>
@@ -212,11 +216,11 @@ Email: <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a></p
 <p>For existing clients, we process contact persons’ names, roles, and business contact details, together with contract and invoicing records, to perform the contract – Art. 6(1)(b) GDPR – and to comply with accounting and tax obligations – Art. 6(1)(c) GDPR.</p>
 
 <h2>5. Cookies</h2>
-<p>We use only cookies that are strictly necessary for the website to function:</p>
+<p>The public website sets no cookies. The client portal uses only cookies that are strictly necessary for it to function:</p>
 <table>
   <thead><tr><th>Cookie</th><th>Purpose</th><th>Duration</th></tr></thead>
   <tbody>
-    <tr><td><code>csrftoken</code></td><td>Protects forms against cross-site request forgery</td><td>Up to 1 year</td></tr>
+    <tr><td><code>csrftoken</code></td><td>Protects the portal's forms against cross-site request forgery</td><td>Up to 1 year</td></tr>
     <tr><td><code>sessionid</code></td><td>Keeps you signed in to the client portal</td><td>Session or up to 2 weeks</td></tr>
     <tr><td><code>django_language</code></td><td>Remembers your chosen language</td><td>Up to 1 year</td></tr>
   </tbody>
@@ -228,9 +232,12 @@ Email: <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a></p
 <table>
   <thead><tr><th>Recipient</th><th>Service</th></tr></thead>
   <tbody>
-    <tr><td>{{ site.hosting }}</td><td>Website and platform hosting</td></tr>
+    <tr><td>{{ site.hosting }}</td><td>Hosting of the client portal, its database and uploaded files</td></tr>
+    <tr><td>Zoho Corporation B.V. (EU)</td><td>Email – receiving and sending our email, including notifications from the platform</td></tr>
+    <tr><td>Cloudflare, Inc.</td><td>DNS and delivery of the public website; processes technical data such as your IP address when you visit the website</td></tr>
+    <tr><td>Zapier, Inc.</td><td>Forwarding to us the details submitted through the contact form and the ROI calculator</td></tr>
     {% if site.backup_provider %}<tr><td>{{ site.backup_provider }}</td><td>Storage of encrypted backups</td></tr>{% endif %}
-    <tr><td>Microsoft</td><td>Email and, where you choose it, Microsoft account sign-in</td></tr>
+    <tr><td>Microsoft</td><td>Only if your organisation chooses Microsoft account sign-in: authentication of that account</td></tr>
   </tbody>
 </table>
 <p>We may also disclose personal data where required by law or by an order of a competent authority, or where necessary to establish, exercise, or defend legal claims.</p>
@@ -241,6 +248,7 @@ Email: <a href="mailto:{{ site.privacy_email }}">{{ site.privacy_email }}</a></p
   <li>an adequacy decision of the European Commission (Art. 45 GDPR), including the decision regarding the United Kingdom and, for certified US recipients, the EU–US Data Privacy Framework; or</li>
   <li>Standard Contractual Clauses adopted by the European Commission (Art. 46(2)(c) GDPR).</li>
 </ul>
+<p>Zapier, Inc. and Cloudflare, Inc. are established in the United States. Transfers to them rely on the EU–US Data Privacy Framework and on Standard Contractual Clauses adopted by the European Commission. Zoho Corporation B.V. processes our email in the EU.</p>
 <p>You may request information about the safeguards applied by contacting us.</p>
 
 <h2>8. How long we keep personal data</h2>

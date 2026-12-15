@@ -138,9 +138,9 @@ class MemberInline(admin.TabularInline):
 
 @admin.register(Organization)
 class OrganizationAdmin(admin.ModelAdmin):
-    list_display = ("name", "slug", "domain", "is_active", "require_2fa", "microsoft_sign_in", "manager_approval", "trading_features", "member_count", "created_at")
+    list_display = ("name", "slug", "is_active", "require_2fa", "microsoft_sign_in", "manager_approval", "trading_features", "member_count", "created_at")
     list_filter = ("is_active",)
-    search_fields = ("name", "slug", "domain")
+    search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
     inlines = [MemberInline]
 

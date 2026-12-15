@@ -95,21 +95,3 @@ def organization_of(user) -> Optional["models.Model"]:
         except Exception:
             profile = None
     return getattr(profile, "organization", None) if profile else None
-
-
-def normalize_host(value) -> str:
-    """'https://Axpo.DataNautHQ.com:443/x' -> 'axpo.datanauthq.com'."""
-    v = (value or "").strip().lower()
-    if "://" in v:
-        v = v.split("://", 1)[1]
-    v = v.split("/", 1)[0].split(":", 1)[0]
-    return v.rstrip(".")
-
-
-def organization_for_host(host):
-    """The active organization whose own domain is `host`, or None."""
-    from .models import Organization
-    h = normalize_host(host)
-    if not h:
-        return None
-    return Organization.objects.filter(domain=h, is_active=True).first()

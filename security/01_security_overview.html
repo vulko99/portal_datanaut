@@ -21,7 +21,7 @@
   <tr><td class="q">Delivery model</td><td>Multi-tenant SaaS, accessed with a web browser. No software is installed at the client.</td></tr>
   <tr><td class="q">Location of the company</td><td>Sofia, Bulgaria (EU). Governing law: Bulgarian law.</td></tr>
   <tr><td class="q">Typical classification under DORA</td><td>An ICT service that supports cost control and procurement. In our experience clients classify it as <strong>not</strong> supporting a critical or important function. The contract annex (document 4) covers Art. 30(2) DORA in full and offers the Art. 30(3) elements on request.</td></tr>
-  <tr><td class="q">Security contact</td><td>hello@datanauthq.com · /.well-known/security.txt on our website</td></tr>
+  <tr><td class="q">Security contact</td><td>security@datanauthq.com · /.well-known/security.txt on our website</td></tr>
 </table>
 
 <h2>2. Data processed</h2>
@@ -39,7 +39,7 @@
   <tr><th>Sub-processor</th><th>Purpose</th><th>Location</th><th>Data</th></tr>
   <tr><td>PythonAnywhere LLP (on Amazon Web Services)</td><td>Hosting of the application, database and uploaded files</td><td>EU – Frankfurt, Germany</td><td>All client data</td></tr>
   <tr><td>Backblaze, Inc.</td><td>Storage of encrypted backups</td><td>EU – Amsterdam, the Netherlands</td><td>Encrypted archives only; Backblaze has no key</td></tr>
-  <tr><td>Microsoft (Exchange Online)</td><td>E-mail notifications from the platform</td><td>EU Data Boundary</td><td>Recipient e-mail, notification text</td></tr>
+  <tr><td>Zoho Corporation B.V.</td><td>E-mail notifications from the platform</td><td>EU</td><td>Recipient e-mail, notification text</td></tr>
 </table>
 <p>Clients are notified at least 30 days before a new sub-processor is used and may object.</p>
 
@@ -47,7 +47,7 @@
 <table>
   <tr><td class="q">How are clients separated?</td><td>Every record belongs to an organization. Data access goes through a database manager that limits every query to the signed-in user's organization; a user without an organization sees nothing. Cross-organization access exists only in the internal administration area, reserved for DataNaut staff with two-factor authentication.</td></tr>
   <tr><td class="q">Is the isolation tested?</td><td>Yes. The automated test suite includes tests that users of one organization cannot read, change or download another organization's records and files.</td></tr>
-  <tr><td class="q">Dedicated address</td><td>Each client can have its own portal address (e.g. company.datanauthq.com). On that address only that client's users can sign in.</td></tr>
+  <tr><td class="q">Portal address</td><td>One address for all clients: app.datanauthq.com. The organization is determined by the user account at sign-in; every query is limited to that organization (see section 4).</td></tr>
 </table>
 
 <h2>5. Identity and access management</h2>
