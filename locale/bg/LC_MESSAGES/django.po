@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 09:20+0000\n"
+"POT-Creation-Date: 2026-12-15 10:44+0000\n"
 "PO-Revision-Date: 2025-11-30 17:30+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Bulgarian <LL@li.org>\n"
@@ -17,15 +17,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: datanaut_site/settings.py:195
+#: datanaut_site/settings.py:189
 msgid "English"
 msgstr "Английски"
 
-#: datanaut_site/settings.py:196
+#: datanaut_site/settings.py:190
 msgid "Bulgarian"
 msgstr "Български"
 
-#: datanaut_site/settings.py:197
+#: datanaut_site/settings.py:191
 msgid "German"
 msgstr "Немски"
 
@@ -989,9 +989,10 @@ msgstr "Заявете оценка на разходите"
 msgid "Data processing · DataNaut"
 msgstr "Обработване на данни · DataNaut"
 
-#: landing/templates/landing/dpa.html:6 landing/templates/landing/terms.html:6
-msgid "Last updated: 14 December 2026"
-msgstr "Последна промяна: 14 декември 2026 г."
+#: landing/templates/landing/dpa.html:6
+#: landing/templates/landing/security.html:7
+msgid "Last updated: 15 December 2026"
+msgstr "Последна промяна: 15 декември 2026 г."
 
 #: landing/templates/landing/for_cfo.html:4
 msgid "For CFO & finance · DataNaut"
@@ -2983,8 +2984,8 @@ msgid "Integration with internal systems and BI tooling"
 msgstr "Интеграция с вътрешни системи и BI инструменти"
 
 #: landing/templates/landing/pricing.html:72
-msgid "Single sign-on with Microsoft and your own domain"
-msgstr "Вход с Microsoft акаунт и собствен домейн"
+msgid "Single sign-on with Microsoft"
+msgstr "Единен вход с Microsoft"
 
 #: landing/templates/landing/pricing.html:73
 msgid "Support through consolidation and transformation work"
@@ -3104,9 +3105,9 @@ msgid "Privacy policy · DataNaut"
 msgstr "Политика за поверителност · DataNaut"
 
 #: landing/templates/landing/privacy.html:6
-msgid "Effective date: 14 December 2026 · Last updated: 14 December 2026"
+msgid "Effective date: 14 December 2026 · Last updated: 15 December 2026"
 msgstr ""
-"В сила от: 14 декември 2026 г. · Последна промяна: 14 декември 2026 г."
+"В сила от: 14 декември 2026 г. · Последна промяна: 15 декември 2026 г."
 
 #: landing/templates/landing/roi_calculator.html:4
 msgid "Savings calculator · DataNaut"
@@ -3403,13 +3404,13 @@ msgstr "Сигурност · DataNaut"
 msgid "Trust"
 msgstr "Доверие"
 
-#: landing/templates/landing/security.html:7
-msgid "Last updated: 15 December 2026"
-msgstr "Последна промяна: 15 декември 2026 г."
-
 #: landing/templates/landing/terms.html:4
 msgid "Terms of use · DataNaut"
 msgstr "Условия за ползване · DataNaut"
+
+#: landing/templates/landing/terms.html:6
+msgid "Last updated: 14 December 2026"
+msgstr "Последна промяна: 14 декември 2026 г."
 
 #: landing/views.py:28
 msgid "Trading / dealing desks"

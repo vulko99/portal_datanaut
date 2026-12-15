@@ -49,10 +49,6 @@ class PortalSocialAccountAdapter(DefaultSocialAccountAdapter):
                 "Sign in with your username and password, or ask your administrator.",
             )
 
-        host_org = getattr(request, "host_organization", None)
-        if host_org is not None and host_org.pk != org.pk:
-            _refuse(request, "Wrong portal", f"This is the {host_org.name} portal. Use your own organization's portal address.")
-
         User = get_user_model()
         if sociallogin.is_existing:
             user = sociallogin.user

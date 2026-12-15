@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 09:20+0000\n"
+"POT-Creation-Date: 2026-12-15 10:44+0000\n"
 "PO-Revision-Date: 2025-11-30 17:30+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: German <LL@li.org>\n"
@@ -17,15 +17,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: datanaut_site/settings.py:195
+#: datanaut_site/settings.py:189
 msgid "English"
 msgstr "Englisch"
 
-#: datanaut_site/settings.py:196
+#: datanaut_site/settings.py:190
 msgid "Bulgarian"
 msgstr "Bulgarisch"
 
-#: datanaut_site/settings.py:197
+#: datanaut_site/settings.py:191
 msgid "German"
 msgstr "Deutsch"
 
@@ -1003,9 +1003,10 @@ msgstr "Kostenanalyse buchen"
 msgid "Data processing · DataNaut"
 msgstr "Auftragsverarbeitung · DataNaut"
 
-#: landing/templates/landing/dpa.html:6 landing/templates/landing/terms.html:6
-msgid "Last updated: 14 December 2026"
-msgstr "Zuletzt aktualisiert: 14. Dezember 2026"
+#: landing/templates/landing/dpa.html:6
+#: landing/templates/landing/security.html:7
+msgid "Last updated: 15 December 2026"
+msgstr "Zuletzt aktualisiert: 15. Dezember 2026"
 
 #: landing/templates/landing/for_cfo.html:4
 msgid "For CFO & finance · DataNaut"
@@ -3024,8 +3025,8 @@ msgid "Integration with internal systems and BI tooling"
 msgstr "Integration in interne Systeme und BI-Tools"
 
 #: landing/templates/landing/pricing.html:72
-msgid "Single sign-on with Microsoft and your own domain"
-msgstr "Single Sign-on mit Microsoft und Ihrer eigenen Domain"
+msgid "Single sign-on with Microsoft"
+msgstr "Single Sign-on mit Microsoft"
 
 #: landing/templates/landing/pricing.html:73
 msgid "Support through consolidation and transformation work"
@@ -3148,9 +3149,9 @@ msgid "Privacy policy · DataNaut"
 msgstr "Datenschutzerklärung · DataNaut"
 
 #: landing/templates/landing/privacy.html:6
-msgid "Effective date: 14 December 2026 · Last updated: 14 December 2026"
+msgid "Effective date: 14 December 2026 · Last updated: 15 December 2026"
 msgstr ""
-"Gültig ab: 14. Dezember 2026 · Zuletzt aktualisiert: 14. Dezember 2026"
+"Gültig ab: 14. Dezember 2026 · Zuletzt aktualisiert: 15. Dezember 2026"
 
 #: landing/templates/landing/roi_calculator.html:4
 msgid "Savings calculator · DataNaut"
@@ -3455,13 +3456,13 @@ msgstr "Sicherheit · DataNaut"
 msgid "Trust"
 msgstr "Vertrauen"
 
-#: landing/templates/landing/security.html:7
-msgid "Last updated: 15 December 2026"
-msgstr "Zuletzt aktualisiert: 15. Dezember 2026"
-
 #: landing/templates/landing/terms.html:4
 msgid "Terms of use · DataNaut"
 msgstr "Nutzungsbedingungen · DataNaut"
+
+#: landing/templates/landing/terms.html:6
+msgid "Last updated: 14 December 2026"
+msgstr "Zuletzt aktualisiert: 14. Dezember 2026"
 
 #: landing/views.py:28
 msgid "Trading / dealing desks"

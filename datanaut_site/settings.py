@@ -52,10 +52,9 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
 
 ALLOWED_HOSTS = [
     ".pythonanywhere.com",
+    "app.datanauthq.com",  # the client portal: one address for every client
     "datanauthq.com",
     "www.datanauthq.com",
-    "portal.datanauthq.com",
-    ".datanauthq.com",  # client portals: axpo.datanauthq.com, …
     "127.0.0.1",
     "localhost",
 ]
@@ -63,15 +62,10 @@ ALLOWED_HOSTS = [
 # ако по-късно знаем точния адрес в pythonanywhere (примерно yourname.pythonanywhere.com),
 # ще го сложим и в CSRF_TRUSTED_ORIGINS
 CSRF_TRUSTED_ORIGINS = [
+    "https://app.datanauthq.com",
     "https://datanauthq.com",
     "https://www.datanauthq.com",
-    "https://portal.datanauthq.com",
-    "https://*.datanauthq.com",
 ]
-# Extra client domains outside datanauthq.com (e.g. portal.client.com), comma-separated in .env
-for _h in filter(None, (h.strip().lower() for h in os.environ.get("EXTRA_CLIENT_DOMAINS", "").split(","))):
-    ALLOWED_HOSTS.append(_h)
-    CSRF_TRUSTED_ORIGINS.append(f"https://{_h}")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -228,7 +222,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ---------- EMAIL / CONTACT ----------
 
-# SMTP is used when EMAIL_HOST is set (e.g. smtp.office365.com, smtp.gmail.com);
+# SMTP is used when EMAIL_HOST is set (Zoho Mail EU: smtp.zoho.eu, port 587);
 # otherwise emails are printed to the console (development).
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
@@ -241,10 +235,12 @@ EMAIL_BACKEND = (
     if EMAIL_HOST
     else "django.core.mail.backends.console.EmailBackend"
 )
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "no-reply@datanauthq.com")
+# Sender of system e-mails (renewal reminders, access requests, sign-in codes).
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "support@datanauthq.com")
 
-# Public address of the site, used for links in emails.
-SITE_URL = os.environ.get("SITE_URL", "https://datanauthq.com")
+# Address of the client portal, used for links in e-mails. Every client uses the
+# same address; the organization is determined by the account at sign-in.
+SITE_URL = os.environ.get("SITE_URL", "https://app.datanauthq.com").rstrip("/")
 
 # Extra recipients for contract renewal reminders (comma-separated).
 RENEWAL_REMINDER_CC = [e for e in os.environ.get("RENEWAL_REMINDER_CC", "").split(",") if e.strip()]
@@ -261,10 +257,12 @@ BACKUP_S3_SECRET_KEY = os.environ.get("BACKUP_S3_SECRET_KEY", "")
 
 # Where new website leads are sent. Every lead is also stored in the database
 # (Django admin → Landing → Contact requests), so nothing is lost if email fails.
-CONTACT_NOTIFY_EMAIL = os.environ.get("CONTACT_NOTIFY_EMAIL", "clients.datanaut@outlook.com")
+CONTACT_NOTIFY_EMAIL = os.environ.get("CONTACT_NOTIFY_EMAIL", "clients@datanauthq.com")
 
 # Public details shown on the website, in the legal pages and in exported reports (.env overrides).
-PUBLIC_CONTACT_EMAIL = os.environ.get("PUBLIC_CONTACT_EMAIL", "hello@datanauthq.com")
+PUBLIC_CONTACT_EMAIL = os.environ.get("PUBLIC_CONTACT_EMAIL", "clients@datanauthq.com")
+# Contact for vulnerability reports (/.well-known/security.txt, Security page).
+SECURITY_EMAIL = os.environ.get("SECURITY_EMAIL", "security@datanauthq.com")
 PRIVACY_EMAIL = os.environ.get("PRIVACY_EMAIL", PUBLIC_CONTACT_EMAIL)
 COMPANY_LEGAL_NAME = os.environ.get("COMPANY_LEGAL_NAME", "DataNaut")
 COMPANY_REG_NUMBER = os.environ.get("COMPANY_REG_NUMBER", "")  # ЕИК
@@ -277,8 +275,8 @@ FOUNDER_LINKEDIN_URL = os.environ.get("FOUNDER_LINKEDIN_URL", "")
 
 # ---------- STATIC MARKETING SITE (Cloudflare Pages) ----------
 # `python manage.py export_static` writes the public website to ./static_site.
-# Sign-in links on that site point here, where the portal keeps running.
-PORTAL_BASE_URL = os.environ.get("PORTAL_BASE_URL", "https://vulko99.pythonanywhere.com").rstrip("/")
+# Sign-in links on that site point to the client portal.
+PORTAL_BASE_URL = os.environ.get("PORTAL_BASE_URL", SITE_URL).rstrip("/")
 # Public address of the static site (used in /.well-known/security.txt).
 STATIC_SITE_URL = os.environ.get("STATIC_SITE_URL", "https://datanauthq.com").rstrip("/")
 # Set to True only while export_static renders the pages.

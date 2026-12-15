@@ -18,7 +18,7 @@ import logging
 from .models import ContactRequest
 
 # Bump when the wording of the consent checkbox or the privacy policy changes.
-CONSENT_VERSION = "privacy-2026-12-14"
+CONSENT_VERSION = "privacy-2026-12-15"
 
 logger = logging.getLogger(__name__)
 
@@ -163,7 +163,7 @@ def security_txt_body(base: str) -> str:
     from datetime import timedelta
     expires = (timezone.now() + timedelta(days=365)).replace(microsecond=0)
     return (
-        f"Contact: mailto:{settings.PUBLIC_CONTACT_EMAIL}\n"
+        f"Contact: mailto:{settings.SECURITY_EMAIL}\n"
         f"Expires: {expires.strftime('%Y-%m-%dT%H:%M:%SZ')}\n"
         "Preferred-Languages: en, bg\n"
         f"Policy: {base}/en/security/\n"

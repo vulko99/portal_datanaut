@@ -48,7 +48,7 @@ def record(request, kind, *, user=None, username="", method="", reason=""):
             # so the client's administrator sees them.
             from django.contrib.auth import get_user_model
             user = get_user_model().objects.filter(username__iexact=username).first()
-        org = _organization_of(user) or getattr(request, "host_organization", None)
+        org = _organization_of(user)
         return LoginEvent.objects.create(
             organization=org,
             user=user,

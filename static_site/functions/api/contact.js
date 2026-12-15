@@ -14,7 +14,7 @@
  */
 
 const LANGS = ['en', 'bg', 'de'];
-const CONSENT_VERSION = 'privacy-2026-12-14';
+const CONSENT_VERSION = 'privacy-2026-12-15';
 const PERSONAS = ["trading", "cfo", "investor", "other"];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

@@ -2,8 +2,7 @@
 """
 Vendor usage reports: import and licence review.
 
-Vendors export usage in their own formats (Bloomberg, LSEG Workspace, FactSet,
-S&P, ...). Rather than one parser per vendor, the importer recognises the
+Vendors export usage in their own formats. Rather than one parser per vendor, the importer recognises the
 usual column names (e-mail, login / UUID, name, product, last login, logins,
 hours / minutes), finds the header row even below title lines, and accepts
 CSV (comma, semicolon or tab) and Excel.

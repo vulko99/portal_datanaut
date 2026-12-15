@@ -92,13 +92,6 @@ class PortalAuthenticationForm(ThrottledLoginMixin, AuthenticationForm):
                 "%(org)s signs in with Microsoft only. Use the “Sign in with Microsoft” button.",
                 code="sso_only", params={"org": org.name},
             )
-        host_org = getattr(self.request, "host_organization", None)
-        if host_org is None:
-            return
-        if not UserProfile.all_objects.filter(user=user, organization=host_org).exists():
-            # Same message as a wrong password: do not reveal that the account exists elsewhere.
-            raise ValidationError(self.error_messages["invalid_login"], code="invalid_login",
-                                  params={"username": self.username_field.verbose_name})
 
 
 class AdminLoginForm(ThrottledLoginMixin, AdminAuthenticationForm):

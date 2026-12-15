@@ -268,7 +268,7 @@ class VendorCreateForm(forms.ModelForm):
         widgets = {
             "name": forms.TextInput(attrs={
                 "class": "form-control form-control-sm",
-                "placeholder": "e.g. Bloomberg, Refinitiv…",
+                "placeholder": "e.g. Northwind Data, Meridian Feeds…",
             }),
             "vendor_type": forms.Select(attrs={
                 "class": "form-select form-select-sm",

@@ -125,21 +125,18 @@ FX_RATES_AS_OF=Dec 2026
 | Viewer | Само гледа всичко и тегли отчети |
 | Requester | Само заявява достъп до услуги (Provisioning Hub) |
 
-## 10. Собствен адрес за всеки клиент (напр. `axpo.datanauthq.com`)
+## 10. Адрес на портала: `app.datanauthq.com` (един за всички клиенти)
 
-На собствения си адрес клиентът вижда името си на входа. Там могат да влязат **само** неговите хора. Ако служител на друг клиент въведе вярна парола, получава „грешно име или парола“. Главният адрес `portal.datanauthq.com` продължава да работи за всички.
+Всички клиенти влизат на **https://app.datanauthq.com**. Организацията се определя от акаунта при вход: всеки потребител вижда само данните на своята организация. Поддомейни за отделни клиенти няма (PythonAnywhere не поддържа wildcard поддомейни).
 
-**В портала:** `/admin/` → Organizations → клиентът → поле **Domain**: `axpo.datanauthq.com` → Save.
-
-**В PythonAnywhere** (всеки адрес е отделно web app; колко web apps имаш зависи от плана):
-1. Web → **Add a new web app** → въведи `axpo.datanauthq.com` → **Manual configuration** → същата версия на Python като сегашния сайт.
+**В PythonAnywhere** (нужен е платен план за собствен домейн):
+1. Web → **Add a new web app** → въведи `app.datanauthq.com` → **Manual configuration** → същата версия на Python като сегашния сайт.
 2. **Virtualenv:** `/home/vulko99/.virtualenvs/portal_portal`.
 3. **Static files:** URL `/static/` → `/home/vulko99/portal_datanaut/staticfiles`.
-4. Отвори **WSGI configuration file** на новото web app. Замени съдържанието му с това от WSGI файла на сегашния сайт: същият код, същата база.
-5. Горе в таба Web има адрес от вида `webapp-XXXX.pythonanywhere.com`. При регистратора на домейна добави DNS запис **CNAME**: име `axpo`, стойност този адрес.
-6. След като DNS заработи (до няколко часа): Web → секция HTTPS → **Enable** с безплатен Let's Encrypt сертификат → **Reload**.
-
-Домейн извън `datanauthq.com` (напр. `portal.axpo.com`) се добавя и в `.env`: `EXTRA_CLIENT_DOMAINS=portal.axpo.com` (няколко домейна се разделят със запетая).
+4. Отвори **WSGI configuration file** на новото web app и сложи същото съдържание като в WSGI файла на сегашния сайт: същият код, същата база.
+5. Горе в таба Web има адрес от вида `webapp-XXXX.pythonanywhere.com`. В Cloudflare (DNS на `datanauthq.com`) добави запис **CNAME**: име `app`, стойност този адрес, **Proxy status: DNS only** (сиво облаче).
+6. След като DNS заработи: Web → секция HTTPS → **Enable** с безплатен Let's Encrypt сертификат → **Force HTTPS** → **Reload**.
+7. В `.env`: `SITE_URL=https://app.datanauthq.com` (линковете в имейлите и в публичния сайт водят тук).
 
 ## 11. Двуфакторна защита (2FA) и вход с Microsoft
 
@@ -153,8 +150,8 @@ FX_RATES_AS_OF=Dec 2026
 1. Отвори https://portal.azure.com → **Microsoft Entra ID** → **App registrations** → **New registration**.
    - Name: `DataNaut`
    - Supported account types: **Accounts in any organizational directory (Multitenant)**
-   - Redirect URI: **Web** → `https://portal.datanauthq.com/accounts/microsoft/login/callback/`
-2. В приложението → **Authentication** → добави същия адрес за всеки клиентски домейн, напр. `https://axpo.datanauthq.com/accounts/microsoft/login/callback/`.
+   - Redirect URI: **Web** → `https://app.datanauthq.com/accounts/microsoft/login/callback/`
+2. Докато порталът е още и на `vulko99.pythonanywhere.com`: в **Authentication** добави и `https://vulko99.pythonanywhere.com/accounts/microsoft/login/callback/`.
 3. **Certificates & secrets** → **New client secret** (24 месеца) → копирай **Value**. Запиши си датата на изтичане, преди нея трябва нов secret.
 4. В `.env` на сървъра:
    ```
@@ -281,15 +278,20 @@ cd ~/portal_datanaut && /home/vulko99/.virtualenvs/portal_portal/bin/python mana
 
 Повторното пускане не дублира нищо.
 
-## 19. Правни страници, съгласие и домейн datanauthq.com
+## 19. Правни страници, съгласие, домейн и поща
 
 Нови страници: `/bg/privacy/`, `/bg/terms/`, `/bg/data-processing/` (линкове във footer-а). Формата за контакт и калкулаторът искат отметка за съгласие; датата се пази в `consent_at` (миграция `landing 0004`).
 
 Добави в `.env` на PythonAnywhere (празните ги попълни):
 
 ```
-PUBLIC_CONTACT_EMAIL=hello@datanauthq.com
-PRIVACY_EMAIL=hello@datanauthq.com
+PUBLIC_CONTACT_EMAIL=clients@datanauthq.com
+PRIVACY_EMAIL=clients@datanauthq.com
+SECURITY_EMAIL=security@datanauthq.com
+DEFAULT_FROM_EMAIL=support@datanauthq.com
+SERVER_EMAIL=support@datanauthq.com
+CONTACT_NOTIFY_EMAIL=clients@datanauthq.com
+SITE_URL=https://app.datanauthq.com
 COMPANY_LEGAL_NAME=DataNaut
 COMPANY_REG_NUMBER=
 COMPANY_ADDRESS=Sofia, Bulgaria
@@ -300,13 +302,25 @@ FOUNDER_LINKEDIN_URL=
 
 Снимка на основателя: сложи квадратна снимка като `landing/static/landing/founder.jpg`, после `collectstatic` и Reload. Без снимка страницата „За DataNaut“ просто я пропуска.
 
-Преместване на сайта на datanauthq.com:
-1. PythonAnywhere трябва да е платен план (Hacker или по-горе), за да има собствен домейн.
-2. Web → Add a new web app → Manual configuration → домейн `www.datanauthq.com` (същият virtualenv и WSGI настройки като сега).
-3. При регистратора на домейна: CNAME запис `www` → `webapp-XXXX.pythonanywhere.com` (адресът го показва PythonAnywhere). За голия `datanauthq.com` – пренасочване към `www.datanauthq.com`.
-4. Web → HTTPS certificate → Let's Encrypt, после включи Force HTTPS.
-5. Създай пощата `hello@datanauthq.com` (напр. Zoho Mail или Microsoft 365 при регистратора).
-6. За банки и енергийни компании е по-добре хостингът да е в ЕС: акаунт в eu.pythonanywhere.com.
+Пощи (Zoho Mail, център за данни в ЕС – zoho.eu):
+
+| Адрес | За какво е |
+|---|---|
+| `clients@datanauthq.com` | публичен контакт на сайта, в правните страници и за запитвания |
+| `support@datanauthq.com` | подател на системните писма (напомняния, заявки за достъп, покани) |
+| `security@datanauthq.com` | доклади за уязвимости (`security.txt`, страницата „Сигурност“) |
+
+1. zoho.eu → Mail → добави домейна `datanauthq.com` и трите пощи. DNS записите (MX, SPF, DKIM), които Zoho показва, се добавят в Cloudflare → DNS.
+2. В `.env` на PythonAnywhere (паролата е app password от Zoho, не основната):
+   ```
+   EMAIL_HOST=smtp.zoho.eu
+   EMAIL_PORT=587
+   EMAIL_HOST_USER=support@datanauthq.com
+   EMAIL_HOST_PASSWORD=<app password от Zoho>
+   ```
+3. Reload и проба: покани потребител от портала → писмото трябва да дойде от `support@datanauthq.com`.
+
+Публичният сайт (`datanauthq.com`) е в Cloudflare Pages (раздел 22). Порталът е на `app.datanauthq.com` (раздел 10). За банки и енергийни компании е по-добре хостингът на портала да е в ЕС: акаунт в eu.pythonanywhere.com.
 
 ## 20. Сигурност: криптиране, бекъп извън сървъра, проверки
 
@@ -354,7 +368,7 @@ BACKUP_S3_SECRET_KEY=<applicationKey>
 
 ### Имейл при грешка
 
-В `.env`: `ERROR_EMAILS=hello@datanauthq.com` (може няколко, със запетая). Нужен е попълнен `EMAIL_HOST`. Идва имейл при грешка 500 на сървъра и при неуспешен бекъп.
+В `.env`: `ERROR_EMAILS=support@datanauthq.com` (може няколко, със запетая). Нужен е попълнен `EMAIL_HOST`. Идва имейл при грешка 500 на сървъра и при неуспешен бекъп.
 
 ### Автоматична задача (смени командата в Tasks)
 
@@ -424,7 +438,7 @@ python manage.py export_static
 1. zapier.com → **Create Zap** → тригер **Webhooks by Zapier → Catch Hook**. Webhooks е платено приложение в Zapier (план Professional).
 2. Копирай адреса, който Zapier показва (`https://hooks.zapier.com/hooks/catch/...`).
 3. Действия в същия Zap, например:
-   - **Email by Zapier** или Outlook → писмо до теб с полетата name, email, company, message;
+   - **Email by Zapier** → писмо до `clients@datanauthq.com` с полетата name, email, company, message;
    - **Google Sheets → Create Row**, за да се пазят всички запитвания (вместо базата в PythonAnywhere).
 
 Полета, които идват: `name, email, company, message, consent_version, submitted_at, page, lang, role, persona, marketing_opt_in`.
@@ -459,7 +473,7 @@ python manage.py export_static
 
 ### Настройки в `.env` (по избор)
 
-- `PORTAL_BASE_URL=https://vulko99.pythonanywhere.com`: накъде водят линковете „Client portal“. Смени го, когато порталът мине на собствен адрес (например `https://app.datanauthq.com`), и пусни `export_static` отново.
+- `PORTAL_BASE_URL`: накъде водят линковете „Client portal“. По подразбиране е същото като `SITE_URL` (`https://app.datanauthq.com`). Докато `app.datanauthq.com` не работи, сложи `PORTAL_BASE_URL=https://vulko99.pythonanywhere.com` и пусни `export_static` отново.
 - `STATIC_SITE_URL=https://datanauthq.com`: адресът на сайта в `security.txt`.
 
 ### Разлики спрямо сайта в PythonAnywhere

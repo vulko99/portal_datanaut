@@ -28,7 +28,7 @@
 
       {% if not review.services_covered %}
         <div class="alert alert-light border mb-0">
-          No usage report yet. Export the usage report from the vendor (for example Bloomberg, LSEG Workspace or FactSet)
+          No usage report yet. Export the usage report from the vendor's admin console
           and <a href="{% url 'portal:licence_usage_upload' %}">upload it here</a>. CSV and Excel are accepted.
         </div>
       {% else %}

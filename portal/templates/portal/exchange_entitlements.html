@@ -39,8 +39,8 @@
           <h2 class="h6">Add exchange</h2>
           <form method="post" class="d-flex gap-2">
             {% csrf_token %}<input type="hidden" name="action" value="add_exchange">
-            <input class="form-control form-control-sm" name="name" placeholder="London Stock Exchange" required>
-            <input class="form-control form-control-sm" name="code" placeholder="LSE" style="max-width:100px" required>
+            <input class="form-control form-control-sm" name="name" placeholder="Northwind Exchange" required>
+            <input class="form-control form-control-sm" name="code" placeholder="NWX" style="max-width:100px" required>
             <button class="btn btn-ghost btn-sm" type="submit">Add</button>
           </form>
         </div>
