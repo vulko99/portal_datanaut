@@ -7,3 +7,4 @@ class PortalConfig(AppConfig):
 
     def ready(self):
         from . import auth_views  # noqa: F401  (signal receivers)
+        from . import security_log  # noqa: F401  (sign-in history)

@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
 from .models import (
+    LoginEvent,
     Organization,
     RecoveryCode,
     TwoFactorDevice,
@@ -202,3 +203,17 @@ class TwoFactorDeviceAdmin(admin.ModelAdmin):
     def delete_queryset(self, request, queryset):
         RecoveryCode.objects.filter(user__in=queryset.values("user")).delete()
         super().delete_queryset(request, queryset)
+
+
+@admin.register(LoginEvent)
+class LoginEventAdmin(admin.ModelAdmin):
+    list_display = ("occurred_at", "organization", "username", "kind", "method", "reason", "ip_address")
+    list_filter = ("kind", "method", "organization")
+    search_fields = ("username", "ip_address", "reason")
+    date_hierarchy = "occurred_at"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

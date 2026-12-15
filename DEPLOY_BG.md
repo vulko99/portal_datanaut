@@ -307,3 +307,92 @@ FOUNDER_LINKEDIN_URL=
 4. Web → HTTPS certificate → Let's Encrypt, после включи Force HTTPS.
 5. Създай пощата `hello@datanaut.space` (напр. Zoho Mail или Microsoft 365 при регистратора).
 6. За банки и енергийни компании е по-добре хостингът да е в ЕС: акаунт в eu.pythonanywhere.com.
+
+## 20. Сигурност: криптиране, бекъп извън сървъра, проверки
+
+### Еднократно, при първото качване на тази версия
+
+1. Обнови кода и **библиотеките** (има поправки на уязвимости). Тази версия изисква `pip install`:
+
+```bash
+cd ~/portal_datanaut && git pull && /home/vulko99/.virtualenvs/portal_portal/bin/pip install -r requirements.txt && /home/vulko99/.virtualenvs/portal_portal/bin/python manage.py migrate && /home/vulko99/.virtualenvs/portal_portal/bin/python manage.py collectstatic --noinput
+```
+
+2. Създай ключове за криптиране:
+
+```bash
+cd ~/portal_datanaut && /home/vulko99/.virtualenvs/portal_portal/bin/python manage.py generate_keys
+```
+
+Копирай двата реда (`DATA_ENCRYPTION_KEYS=...` и `BACKUP_ENCRYPTION_KEY=...`) в `.env`. **Запази ги и в password manager (Bitwarden, 1Password).** Без тях бекъпите не могат да се възстановят.
+
+3. Web → **Reload**, после криптирай вече качените файлове:
+
+```bash
+cd ~/portal_datanaut && /home/vulko99/.virtualenvs/portal_portal/bin/python manage.py encrypt_files --rotate
+```
+
+### Бекъп извън сървъра (Backblaze B2 – 10 GB безплатно, сървъри в ЕС)
+
+1. Регистрация в backblaze.com → при създаване на акаунта избери регион **EU Central**.
+2. **Buckets → Create a Bucket**: име `datanaut-backups-<нещо-уникално>`, **Private**, Default Encryption: **Enable**.
+3. В bucket-а → **Lifecycle Settings** → „Keep only the last version“ и изтриване след 35 дни.
+4. **Application Keys → Add a New Application Key**: достъп само до този bucket, Read and Write. Запиши `keyID` и `applicationKey` (показва се веднъж).
+5. В `.env`:
+
+```
+BACKUP_S3_ENDPOINT=https://s3.eu-central-003.backblazeb2.com
+BACKUP_S3_REGION=eu-central-003
+BACKUP_S3_BUCKET=datanaut-backups-...
+BACKUP_S3_ACCESS_KEY=<keyID>
+BACKUP_S3_SECRET_KEY=<applicationKey>
+```
+
+(Endpoint-ът се вижда в страницата на bucket-а; цифрите след `eu-central-` може да са различни.) Безплатният акаунт в PythonAnywhere не стига до външни адреси извън списъка им – за това трябва платен план.
+
+6. Проба: `python manage.py backup_data` трябва да напише „Off-site copy: …“.
+
+### Имейл при грешка
+
+В `.env`: `ERROR_EMAILS=hello@datanaut.space` (може няколко, със запетая). Нужен е попълнен `EMAIL_HOST`. Идва имейл при грешка 500 на сървъра и при неуспешен бекъп.
+
+### Автоматична задача (смени командата в Tasks)
+
+```
+cd /home/vulko99/portal_datanaut && /home/vulko99/.virtualenvs/portal_portal/bin/python manage.py send_renewal_reminders && /home/vulko99/.virtualenvs/portal_portal/bin/python manage.py backup_data && /home/vulko99/.virtualenvs/portal_portal/bin/python manage.py purge_old_logs
+```
+
+`purge_old_logs` трие историята на входовете по-стара от 90 дни (така пише в политиката за поверителност).
+
+### Веднъж месечно: проба за възстановяване
+
+```bash
+cd ~/portal_datanaut && /home/vulko99/.virtualenvs/portal_portal/bin/python manage.py restore_backup $(ls -t backups/*.dnb | head -1) --extract-to /tmp/restore-test && ls -R /tmp/restore-test | head && rm -rf /tmp/restore-test
+```
+
+Ако се разархивира без грешка, бекъпът е годен. Запиши датата – банките питат кога е тестван последно.
+
+### Край на договор с клиент
+
+```bash
+cd ~/portal_datanaut && /home/vulko99/.virtualenvs/portal_portal/bin/python manage.py offboard_organization <slug> --export ~/exports
+```
+
+Изпрати ZIP-а на клиента по защитен канал. След потвърждение от тях:
+
+```bash
+cd ~/portal_datanaut && /home/vulko99/.virtualenvs/portal_portal/bin/python manage.py offboard_organization <slug> --delete --confirm <slug>
+```
+
+Изпрати им писмено потвърждение за изтриването. Копията в бекъпите изчезват сами до 35 дни.
+
+### Какво се промени за потребителите
+
+- Изход след 30 минути без активност. Администраторът на клиента го сменя в **Security** (15 мин – 2 часа).
+- В **Security** всеки вижда последните си входове, администраторът – историята на цялата организация (вкл. неуспешни опити и блокирания).
+- Качените файлове се проверяват по съдържание, не само по разширение.
+- Шрифтовете, Bootstrap и Chart.js вече са на нашия сървър – няма заявки към Google или CDN.
+
+### GitHub
+
+При всяко качване GitHub пуска тестовете и проверка за уязвими библиотеки (таб **Actions**). Веднъж седмично Dependabot отваря pull request, ако има поправка на библиотека. В репото → **Settings → Code security** включи **Dependabot alerts**.

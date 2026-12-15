@@ -94,6 +94,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "portal.security_headers.SecurityHeadersMiddleware",  # CSP, Permissions-Policy, no-store
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -102,6 +103,7 @@ MIDDLEWARE = [
     "allauth.account.middleware.AccountMiddleware",  # важно за allauth
     "django.contrib.messages.middleware.MessageMiddleware",
     "portal.middleware.OrganizationMiddleware",  # client separation + roles
+    "portal.idle.IdleTimeoutMiddleware",  # sign out after inactivity
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -213,6 +215,14 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# Uploaded files are encrypted on disk (portal/storage.py, portal/crypto.py).
+STORAGES = {
+    "default": {"BACKEND": "portal.storage.EncryptedFileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+DATA_ENCRYPTION_KEYS = os.environ.get("DATA_ENCRYPTION_KEYS", "")
+BACKUP_ENCRYPTION_KEY = os.environ.get("BACKUP_ENCRYPTION_KEY", "")
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ---------- EMAIL / CONTACT ----------
@@ -241,6 +251,12 @@ RENEWAL_REMINDER_CC = [e for e in os.environ.get("RENEWAL_REMINDER_CC", "").spli
 # Where backups are written (python manage.py backup_data).
 BACKUP_DIR = Path(os.environ.get("BACKUP_DIR", BASE_DIR / "backups"))
 BACKUP_KEEP = int(os.environ.get("BACKUP_KEEP", "14"))
+# Off-site copy of each backup (S3-compatible storage, portal/offsite.py)
+BACKUP_S3_ENDPOINT = os.environ.get("BACKUP_S3_ENDPOINT", "")
+BACKUP_S3_REGION = os.environ.get("BACKUP_S3_REGION", "")
+BACKUP_S3_BUCKET = os.environ.get("BACKUP_S3_BUCKET", "")
+BACKUP_S3_ACCESS_KEY = os.environ.get("BACKUP_S3_ACCESS_KEY", "")
+BACKUP_S3_SECRET_KEY = os.environ.get("BACKUP_S3_SECRET_KEY", "")
 
 # Where new website leads are sent. Every lead is also stored in the database
 # (Django admin → Landing → Contact requests), so nothing is lost if email fails.
@@ -274,6 +290,8 @@ LOGIN_LOCKOUT_SECONDS = 15 * 60   # … within this window, then paused for it
 
 # Sessions end after 8 hours, and when the browser is closed.
 SESSION_COOKIE_AGE = 8 * 60 * 60
+SESSION_IDLE_TIMEOUT_MINUTES = int(os.environ.get("SESSION_IDLE_TIMEOUT_MINUTES", "30"))
+LOGIN_EVENT_RETENTION_DAYS = int(os.environ.get("LOGIN_EVENT_RETENTION_DAYS", "90"))
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
 # Failed-login counters must be shared by all web workers, so they live in the
@@ -297,11 +315,33 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "31536000"))
     SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT", "0") == "1"  # PythonAnywhere: use "Force HTTPS" in the Web tab instead
 
+# Server errors (HTTP 500) and failed backups are e-mailed to ERROR_EMAILS
+# (comma-separated; default: CONTACT_NOTIFY_EMAIL). Needs EMAIL_HOST.
+ADMINS = [
+    ("DataNaut", e.strip())
+    for e in os.environ.get("ERROR_EMAILS", CONTACT_NOTIFY_EMAIL).split(",")
+    if e.strip()
+]
+SERVER_EMAIL = os.environ.get("SERVER_EMAIL", DEFAULT_FROM_EMAIL)
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "filters": {"require_debug_false": {"()": "django.utils.log.RequireDebugFalse"}},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler"},
+        "mail_admins": {
+            "class": "django.utils.log.AdminEmailHandler",
+            "level": "ERROR",
+            "filters": ["require_debug_false"],
+            "include_html": False,  # never e-mail request data (may contain client data)
+        },
+    },
     "root": {"handlers": ["console"], "level": "WARNING"},
+    "loggers": {
+        "django.request": {"handlers": ["console", "mail_admins"], "level": "ERROR", "propagate": False},
+        "portal": {"handlers": ["console", "mail_admins"], "level": "WARNING", "propagate": False},
+    },
 }
 
 # ---------- AUTH / PORTАЛ / SSO ----------

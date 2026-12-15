@@ -49,6 +49,10 @@ class Organization(models.Model):
         help_text="Access requests go to the requester's line manager first, then to the approving team. "
                   "Requests from users without a line manager go straight to the team.",
     )
+    idle_timeout_minutes = models.PositiveSmallIntegerField(
+        "Sign out after inactivity (minutes)", default=30,
+        help_text="Users are signed out after this many minutes without activity. 0 = only the 8-hour session limit.",
+    )
     approvals_team_name = models.CharField(
         "Approving team", max_length=60, default="Market data team",
         help_text="Name shown for the second approval step, e.g. Market data team, IT team, Procurement.",
@@ -1074,6 +1078,46 @@ class RenewalReminder(TenantModel):
 
     def __str__(self) -> str:
         return f"{self.contract} · {self.kind} {self.deadline} · {self.days_before}d"
+
+
+class LoginEvent(models.Model):
+    """
+    Sign-in history: every successful and failed sign-in, lock-out, sign-out
+    and inactivity time-out, with IP address and browser. Kept 90 days
+    (python manage.py purge_old_logs).
+    """
+    SUCCESS = "success"
+    FAILED = "failed"
+    LOCKED = "locked"
+    LOGOUT = "logout"
+    TIMEOUT = "timeout"
+    KIND_CHOICES = [
+        (SUCCESS, "Signed in"),
+        (FAILED, "Failed sign-in"),
+        (LOCKED, "Blocked (too many attempts)"),
+        (LOGOUT, "Signed out"),
+        (TIMEOUT, "Signed out after inactivity"),
+    ]
+
+    organization = models.ForeignKey(
+        "Organization", on_delete=models.CASCADE, null=True, blank=True, related_name="login_events",
+    )
+    user = models.ForeignKey(
+        get_user_model(), on_delete=models.SET_NULL, null=True, blank=True, related_name="login_events",
+    )
+    username = models.CharField(max_length=150, blank=True)
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES, db_index=True)
+    method = models.CharField(max_length=20, blank=True, help_text="password, microsoft, 2fa, admin")
+    reason = models.CharField(max_length=120, blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.CharField(max_length=300, blank=True)
+    occurred_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ["-occurred_at"]
+
+    def __str__(self):
+        return f"{self.occurred_at:%Y-%m-%d %H:%M} {self.username} {self.kind}"
 
 
 class TwoFactorDevice(models.Model):

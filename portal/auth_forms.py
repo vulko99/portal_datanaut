@@ -48,13 +48,27 @@ class ThrottledLoginMixin:
         ip_key = _key("ip", _client_ip(self.request))
         window = _limit("LOGIN_LOCKOUT_SECONDS", 900)
 
+        from . import security_log
+        from .models import LoginEvent
+        method = "admin" if isinstance(self, AdminAuthenticationForm) else "password"
+
         if (user_key and cache.get(user_key, 0) >= _limit("LOGIN_MAX_FAILURES", 5)) or \
                 cache.get(ip_key, 0) >= _limit("LOGIN_MAX_FAILURES_PER_IP", 20):
+            security_log.record(self.request, LoginEvent.LOCKED, username=username, method=method,
+                                reason="Too many failed attempts")
             raise ValidationError(self.lockout_message, code="locked", params={"minutes": window // 60})
 
+        if self.request is not None:
+            setattr(self.request, security_log.LOGGED_FLAG, True)
         try:
             cleaned = super().clean()
-        except ValidationError:
+        except ValidationError as exc:
+            codes = {getattr(e, "code", "") for e in getattr(exc, "error_list", [exc])}
+            reason = {
+                "sso_only": "Password sign-in switched off (Microsoft only)",
+                "inactive": "Account is disabled",
+            }.get(next(iter(codes - {"invalid_login"}), ""), "Wrong username or password")
+            security_log.record(self.request, LoginEvent.FAILED, username=username, method=method, reason=reason)
             for k in filter(None, (user_key, ip_key)):
                 try:
                     cache.incr(k)
