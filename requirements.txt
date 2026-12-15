@@ -8,7 +8,7 @@ django-allauth==65.23.1
 idna==3.22
 openpyxl==3.1.5
 pillow==13.0.0
-psycopg[binary]==3.2.13
+psycopg[binary]==3.3.10
 pycparser==2.23
 PyJWT==2.15.1
 reportlab==5.1.3
