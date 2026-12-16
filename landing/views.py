@@ -18,7 +18,7 @@ import logging
 from .models import ContactRequest
 
 # Bump when the wording of the consent checkbox or the privacy policy changes.
-CONSENT_VERSION = "privacy-2026-12-15"
+CONSENT_VERSION = "privacy-2026-12-16"
 
 logger = logging.getLogger(__name__)
 

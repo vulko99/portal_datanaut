@@ -19,7 +19,7 @@
 - [ ] Бекъпът се качва в **Backblaze B2, EU Central** (DEPLOY_BG.md, раздел 20).
 - [ ] Пощите `clients@`, `support@` и `security@datanauthq.com` са създадени в **Zoho Mail (EU, zoho.eu)**.
 - [ ] Ключовете за криптиране са в `.env` и в password manager.
-- [ ] Двуфакторна защита е включена на: PythonAnywhere, GitHub, Backblaze, Zoho Mail, Cloudflare, Zapier, регистратора на домейна.
+- [ ] Двуфакторна защита е включена на: PythonAnywhere, GitHub, Backblaze, Zoho Mail, Cloudflare, Resend, регистратора на домейна.
 - [ ] Лаптопът ти е с криптиран диск (BitLocker / FileVault) и заключване на екрана.
 - [ ] Направен е поне един тест за възстановяване и е записан в таблицата в края на документ 3.
 - [ ] Има доверено лице с плик с инструкции и авариен достъп до password manager (документ 3, „Founder unavailable“).

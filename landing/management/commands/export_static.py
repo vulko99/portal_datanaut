@@ -9,7 +9,7 @@ written to static_site/<path>/index.html. Static files go to static_site/static/
 The client portal is not exported: its links point to settings.PORTAL_BASE_URL.
 
 Also written:
-  functions/api/contact.js   Cloudflare Pages Function for the contact forms (-> Zapier)
+  functions/api/contact.js   Cloudflare Pages Function for the contact forms (-> e-mail via Resend)
   _redirects, _headers, _routes.json, 404.html, .well-known/security.txt
 
 After writing, every page is checked for broken internal links, links to the
@@ -75,7 +75,7 @@ LEGAL_ENGLISH_ONLY = {"de": {"privacy", "terms", "data-processing", "security"}}
 SAME_IN_ALL_LANGUAGES = re.compile(
     r"^(DataNaut|English|Български|Deutsch|EN|BG|DE|EUR|€|404|Website|"
     r"Microsoft 365|Microsoft Entra ID|Excel|PDF|CSV|SaaS|ISO 27001|SOC 2|GDPR|DORA|NIS2|"
-    r"Bloomberg|Refinitiv|LSEG|FactSet|S&P|ICE|CME|Eurex|EEX|Adobe|Salesforce|Oracle|SAP|"
+    r"Plus Five Five, Inc\. \(Resend\)|Bloomberg|Refinitiv|LSEG|FactSet|S&P|ICE|CME|Eurex|EEX|Adobe|Salesforce|Oracle|SAP|"
     r"[\w.+-]+@[\w.-]+|https?://\S+|[a-z0-9-]+(\.[a-z0-9-]+)+|[\d\s.,:%€+–-]+)$",
     re.IGNORECASE,
 )
@@ -247,6 +247,8 @@ class Command(BaseCommand):
         js = source.read_text(encoding="utf-8")
         js = js.replace("__CONSENT_VERSION__", CONSENT_VERSION)
         js = js.replace("__PERSONAS__", json.dumps([c[0] for c in ContactRequest.PERSONA_CHOICES]))
+        js = js.replace("__CONTACT_FROM__", f"DataNaut website <{settings.DEFAULT_FROM_EMAIL}>")
+        js = js.replace("__CONTACT_TO__", settings.CONTACT_NOTIFY_EMAIL)
         dest = out / "functions" / "api" / "contact.js"
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(js, encoding="utf-8")

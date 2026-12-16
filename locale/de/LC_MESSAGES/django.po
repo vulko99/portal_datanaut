@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 10:48+0000\n"
+"POT-Creation-Date: 2026-12-16 06:43+0000\n"
 "PO-Revision-Date: 2025-11-30 17:30+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: German <LL@li.org>\n"
@@ -3148,9 +3148,9 @@ msgid "Privacy policy · DataNaut"
 msgstr "Datenschutzerklärung · DataNaut"
 
 #: landing/templates/landing/privacy.html:6
-msgid "Effective date: 14 December 2026 · Last updated: 15 December 2026"
+msgid "Effective date: 14 December 2026 · Last updated: 16 December 2026"
 msgstr ""
-"Gültig ab: 14. Dezember 2026 · Zuletzt aktualisiert: 15. Dezember 2026"
+"Gültig ab: 14. Dezember 2026 · Zuletzt aktualisiert: 16. Dezember 2026"
 
 #: landing/templates/landing/roi_calculator.html:4
 msgid "Savings calculator · DataNaut"
