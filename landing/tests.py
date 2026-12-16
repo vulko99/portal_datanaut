@@ -191,7 +191,10 @@ class StaticExportTests(TestCase):
                 self.assertIn(h, headers)
             fn = (out / "functions" / "api" / "contact.js").read_text()
             self.assertNotIn("__CONSENT_VERSION__", fn)
-            self.assertIn("env.ZAPIER_HOOK_URL", fn)
+            self.assertIn("env.RESEND_API_KEY", fn)
+            self.assertNotIn("__CONTACT_", fn)
+            self.assertIn("'clients@datanauthq.com'", fn)
+            self.assertIn("<support@datanauthq.com>", fn)
 
     def test_django_site_keeps_server_forms(self):
         with translation.override("en"):

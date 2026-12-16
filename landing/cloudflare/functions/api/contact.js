@@ -2,10 +2,11 @@
  * Cloudflare Pages Function: POST /api/contact
  *
  * Receives the contact form and the ROI-calculator e-mail form of the static
- * DataNaut website and forwards each request to Zapier (env.ZAPIER_HOOK_URL).
+ * DataNaut website and e-mails each request to us through the Resend API
+ * (secret env.RESEND_API_KEY).
  *
  *   - checks the required fields, the Privacy Policy consent and the honeypot;
- *   - posts JSON to Zapier;
+ *   - sends one plain-text e-mail to CONTACT_TO (Reply-To = the visitor);
  *   - answers with a redirect to the thank-you page in the visitor's language
  *     (or JSON when the request sends "Accept: application/json").
  *
@@ -16,6 +17,9 @@
 const LANGS = ['en', 'bg', 'de'];
 const CONSENT_VERSION = '__CONSENT_VERSION__';
 const PERSONAS = __PERSONAS__;
+const CONTACT_FROM = '__CONTACT_FROM__';
+const CONTACT_TO = '__CONTACT_TO__';
+const RESEND_API = 'https://api.resend.com/emails';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function field(form, name, max) {
@@ -79,40 +83,55 @@ export async function onRequestPost({ request, env }) {
     try { page = new URL(request.headers.get('Referer') || '').pathname; } catch (e) { page = ''; }
   }
 
-  const payload = {
-    name: data.name,
-    email: data.email,
-    company: data.company,
-    message: data.message,
-    consent_version: `${CONSENT_VERSION}/${lang}`,
-    submitted_at: new Date().toISOString(),
-    page,
-    lang,
-    role: data.role,
-    persona: data.persona,
-    marketing_opt_in: form.get('marketing') === 'on',
-  };
+  const consentVersion = `${CONSENT_VERSION}/${lang}`;
+  const marketing = form.get('marketing') === 'on';
+  const text = [
+    `Name: ${data.name}`,
+    `Company: ${data.company}`,
+    `Role: ${data.role}`,
+    `Email: ${data.email}`,
+    `Persona: ${data.persona}`,
+    `Product updates: ${marketing ? 'yes' : 'no'}`,
+    '',
+    'Message:',
+    data.message,
+    '',
+    '--',
+    `Page: ${page}`,
+    `Language: ${lang}`,
+    `Consent: ${consentVersion}`,
+    `Submitted: ${new Date().toISOString()}`,
+  ].join('\n');
 
-  if (!env.ZAPIER_HOOK_URL) {
-    console.error('ZAPIER_HOOK_URL is not set');
+  if (!env.RESEND_API_KEY) {
+    console.error('RESEND_API_KEY is not set');
     return reply(request, wantsJson, lang, 'send');
   }
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
-    const res = await fetch(env.ZAPIER_HOOK_URL, {
+    const res = await fetch(env.RESEND_API_URL || RESEND_API, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      headers: {
+        'Authorization': `Bearer ${env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: env.CONTACT_FROM || CONTACT_FROM,
+        to: [env.CONTACT_TO || CONTACT_TO],
+        reply_to: data.email,
+        subject: `[DataNaut] ${data.name} – ${data.company}`.replace(/[\r\n]+/g, ' '),
+        text,
+      }),
       signal: controller.signal,
     });
     if (!res.ok) {
-      console.error('Zapier answered', res.status);
+      console.error('Resend answered', res.status, (await res.text()).slice(0, 300));
       return reply(request, wantsJson, lang, 'send');
     }
   } catch (e) {
-    console.error('Zapier request failed', e && e.message);
+    console.error('Resend request failed', e && e.message);
     return reply(request, wantsJson, lang, 'send');
   } finally {
     clearTimeout(timer);

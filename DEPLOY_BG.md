@@ -433,15 +433,14 @@ python manage.py export_static
 
 Командата прави папка `static_site/` с всички страници на трите езика. Накрая проверява за счупени линкове, стари адреси и непреведен текст. Ако напише `Check passed`, качи промяната в GitHub (commit + push). Cloudflare публикува сам.
 
-### Еднократно: Zapier (получава запитванията от формите)
+### Еднократно: Resend (праща запитванията от формите на имейл)
 
-1. zapier.com → **Create Zap** → тригер **Webhooks by Zapier → Catch Hook**. Webhooks е платено приложение в Zapier (план Professional).
-2. Копирай адреса, който Zapier показва (`https://hooks.zapier.com/hooks/catch/...`).
-3. Действия в същия Zap, например:
-   - **Email by Zapier** → писмо до `clients@datanauthq.com` с полетата name, email, company, message;
-   - **Google Sheets → Create Row**, за да се пазят всички запитвания (вместо базата в PythonAnywhere).
+Формата за контакт и формата в ROI калкулатора пращат по едно писмо до `clients@datanauthq.com`. Подател е `support@datanauthq.com`, а Reply-To е имейлът на клиента, така че „Отговори“ отива директно при него. Resend е безплатен до 3000 писма месечно.
 
-Полета, които идват: `name, email, company, message, consent_version, submitted_at, page, lang, role, persona, marketing_opt_in`.
+1. resend.com → регистрация → **Domains → Add domain** → `datanauthq.com`, регион **EU (Ireland)**.
+2. Resend показва 3–4 DNS записа (DKIM, SPF и MX за поддомейна `send`). Добави ги в Cloudflare → `datanauthq.com` → **DNS → Records**, всеки като **DNS only** (сиво облаче). Те не пипат MX записите на Zoho за самия домейн.
+3. В Resend натисни **Verify**. Изчакай статус **Verified** (обикновено няколко минути).
+4. **API Keys → Create API key** → Permission: **Sending access**, Domain: `datanauthq.com`. Копирай ключа (`re_...`). Показва се само веднъж.
 
 ### Еднократно: Cloudflare Pages
 
@@ -451,8 +450,9 @@ python manage.py export_static
    - Build command: *(празно)*
    - Build output directory: `/`
    - Root directory (Advanced): `static_site`
-3. **Settings → Variables and Secrets → Add** (Production): име `ZAPIER_HOOK_URL`, тип **Secret**, стойност = адресът от Zapier. После **Deployments → Retry deployment**.
-4. Проба: отвори `https://<проект>.pages.dev/bg/contact/`, изпрати запитване. Трябва да видиш страницата „Запитването е получено“ и данните да пристигнат в Zapier.
+3. **Settings → Variables and Secrets → Add** (Production): име `RESEND_API_KEY`, тип **Secret**, стойност = ключът от Resend. После **Deployments → Retry deployment**.
+4. Проба: отвори `https://datanauthq.com/bg/contact/`, изпрати запитване. Трябва да видиш страницата „Запитването е получено“ и писмото да пристигне в `clients@datanauthq.com`. Ако излезе грешка: **Deployments → последният → Functions → Real-time logs**. `RESEND_API_KEY is not set` значи, че ключът липсва или деплоймънтът е отпреди него. `Resend answered 403` значи, че домейнът още не е Verified.
+   - По избор: Secret/променлива `CONTACT_TO` праща писмата на друг адрес, например докато пощата в Zoho не е готова.
 5. Собствен домейн: **Custom domains → Set up a domain → datanauthq.com**.
 
 Алтернатива без Git: `cd static_site` и после `npx wrangler pages deploy . --project-name datanaut`. Командата трябва да се пусне от папката `static_site`, за да се качи и функцията за формата.
@@ -463,7 +463,7 @@ python manage.py export_static
 |---|---|
 | `en/ bg/ de/…/index.html` | страниците (48 бр.) |
 | `static/` | шрифтове, картинки, JS на калкулатора |
-| `functions/api/contact.js` | приема формите и ги праща към Zapier |
+| `functions/api/contact.js` | приема формите и ги праща на имейл през Resend |
 | `_redirects` | `/` → `/en/` |
 | `_headers` | защитни хедъри (HSTS, X-Frame-Options, CSP…) |
 | `404.html` | страница „Не е намерена“ |
@@ -478,6 +478,6 @@ python manage.py export_static
 
 ### Разлики спрямо сайта в PythonAnywhere
 
-- Запитванията отиват в Zapier, не в Django admin.
+- Запитванията идват като имейл в `clients@`, не се пазят в Django admin.
 - В ROI калкулатора Excel файлът се прави в браузъра. Бутонът за PDF отваря печат („Запази като PDF“).
 - Правните страници на немски са на английски, с бележка, че английската версия е обвързваща.
